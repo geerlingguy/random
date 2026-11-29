@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rubidium Fountain Clock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Scroll through one shot of a USNO rubidium fountain atomic clock in 3D: laser cooling, launch, Ramsey pulses and detection.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm bench instrument that teaches; numbers first, caveats flagged in place.
+   IDEA: USNO's cutaway illustration, made walkable: scroll = which step, time = the atoms moving.
+   PICTURE: the half-cut physics package (silver shields, copper tube) with the atom cloud inside.
+   COLOUR and TYPE: same graphite/paper ground and magenta accent as Antenna Pattern Lab; IBM Plex Sans + Mono.
+   LAYOUT: story | model on desktop; model pinned on top, story underneath on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#eceeed,#111315);--pn:light-dark(#fbfbfa,#191c20);--ln:light-dark(#d6dbd9,#2a3036);--ink:light-dark(#141a1d,#e7ebee);--dim:light-dark(#5d686e,#8e99a2);--ac:light-dark(#b0164f,#ff6b9c);--grid:light-dark(#b4bdc1,#3b434b);--chip:light-dark(#e3e7e5,#23272c);--chipon:light-dark(#141a1d,#e7ebee);--chipink:light-dark(#fbfbfa,#111315);
+ --f2:#f5c211;--f1:#18a5c8;--sup:#9a78ff;--las:#e5383b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.num,output,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--ln);background:var(--pn)}
+header h1{font-size:17px;font-weight:600;margin:0;white-space:nowrap}
+header p{margin:0;color:var(--dim);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid var(--ln);border-radius:8px;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--dim)}.crumb{color:var(--dim);font-weight:400;text-decoration:none}a.crumb:hover{color:var(--ac)}.hs{display:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+.story{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr)}
+#steps{grid-column:1;grid-row:1;background:var(--pn);border-right:1px solid var(--ln);padding:0 22px}
+#view{grid-column:2;grid-row:1;position:sticky;top:0;height:100dvh;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+#view canvas.gl{display:block;position:absolute;inset:0}
+.step{min-height:112dvh;opacity:.32;transition:opacity .4s}
+.step.on{opacity:1}
+.step .in{position:sticky;top:20px;padding:6px 0 30px}
+.step:last-child{min-height:0;padding-bottom:40px}
+.tag{font:500 12px/1 "IBM Plex Mono",monospace;color:var(--ac);letter-spacing:.02em;text-transform:uppercase}
+.step h2{font-size:25px;line-height:1.2;font-weight:600;margin:8px 0 12px;text-wrap:balance}
+.step p{margin:0 0 11px;font-size:15px}
+.sub{color:var(--dim);font-size:13px}
+sup{font-size:11px;line-height:0}sup a{text-decoration:none;padding:0 1px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.nums div{background:var(--bg);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--dim)}
+.nums b{display:block;font:500 16px/1.3 "IBM Plex Mono",monospace;color:var(--ink)}
+.flag{border-left:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 7%,transparent);border-radius:0 10px 10px 0;padding:8px 12px;margin:12px 0;font-size:13.5px}
+.flag.info{border-color:var(--dim);background:var(--bg)}.flag.info b{color:var(--ink)}
+.flag b{display:block;font-size:12px;color:var(--ac);font-weight:600;margin-bottom:2px}
+.widget{background:var(--bg);border-radius:10px;padding:10px 12px;margin:12px 0}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}
+.big output{font-size:19px;font-weight:500;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--dim)}
+.chip{font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:999px;padding:0 11px;min-height:32px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--chipon);color:var(--chipink)}
+#fringe{display:block;width:100%;height:150px;margin-top:6px}
+#scope{display:block;width:88px;height:26px;border-radius:4px;margin:3px 0 2px;background:#0b1410}
+#pbar{height:16px;border-radius:4px;background:var(--f1);overflow:hidden;margin:2px 0 4px}#pfill{display:block;height:100%;background:var(--f2)}
+.widget .sub{margin:4px 0}
+.chain{display:grid;gap:0;margin:12px 0}.chain div{background:var(--bg);border-radius:10px;padding:7px 11px;font-size:13.5px}.chain div b{display:block;font-size:14px}
+.chain i{font-style:normal;font-size:12px;color:var(--dim);padding:2px 12px}.chain i::before{content:"↓ "}
+.refs{padding-left:20px}.refs li{margin-bottom:9px;font-size:14px}
+ul.plain{padding-left:18px;margin:0 0 11px}ul.plain li{margin-bottom:7px;font-size:14px}
+/* HUD */
+.hud{position:absolute;font-size:12px;color:var(--dim);background:color-mix(in srgb,var(--pn) 82%,transparent);border-radius:10px;padding:8px 10px;pointer-events:none}
+#stg{left:12px;top:12px}#stg b{display:block;color:var(--ink);font-weight:500;font-size:13.5px}
+#side{right:12px;top:12px;display:grid;gap:6px;justify-items:center;text-align:center}
+#side canvas{width:112px;height:112px;display:block}
+#cnt{display:grid;grid-template-columns:auto auto;gap:0 10px;text-align:left;font-size:12px}#cnt b{color:var(--ink);font-weight:500;text-align:right}
+#legend{left:12px;bottom:54px;display:grid;gap:3px}
+#legend span{display:flex;align-items:center;gap:6px}#legend i{width:9px;height:9px;border-radius:50%;flex:none}
+#tl{left:12px;right:12px;bottom:12px;padding:6px 8px;display:flex;gap:8px;align-items:center;pointer-events:auto}
+#pp{font:inherit;font-size:12px;min-height:28px;min-width:58px;border-radius:7px;border:1px solid var(--ln);background:var(--chip);color:var(--ink);cursor:pointer}
+#bar{position:relative;flex:1;height:22px;display:flex;border-radius:5px;overflow:hidden;background:var(--chip)}
+#bar span{font-size:10.5px;line-height:22px;padding-left:4px;white-space:nowrap;overflow:hidden;border-left:1px solid var(--pn);color:var(--dim)}
+#win{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ac) 22%,transparent);pointer-events:none}
+#cur{position:absolute;top:0;bottom:0;width:2px;background:var(--ac);pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font-size:12px;line-height:1.25;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--pn) 88%,transparent);border:1px solid var(--ln);border-radius:6px;padding:2px 7px;transition:opacity .3s;opacity:0}
+.lb::before{content:"";position:absolute;right:100%;top:50%;width:14px;border-top:1px solid var(--ink)}
+.lb.l::before{right:auto;left:100%}
+#facts{position:absolute;inset:0;overflow:auto;padding:22px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;cursor:auto}
+#view.facts #facts{opacity:1;visibility:visible}
+#view.facts .hud,#view.facts #labels{opacity:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;max-width:1000px;margin:0 auto}
+.fgrid h3{grid-column:1/-1;margin:0;font-size:20px}
+.fact{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.fact b{display:block;font:500 17px/1.3 "IBM Plex Mono",monospace;margin-bottom:3px}
+#finline{display:none}
+dialog{max-width:min(720px,92vw);border:1px solid var(--ln);border-radius:14px;background:var(--pn);color:var(--ink);padding:0}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .in{padding:20px 22px;max-height:80dvh;overflow:auto}
+dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-bottom:8px}dialog ul{padding-left:20px}
+.close{float:right}
+@media(max-width:860px){
+ header p,.crumb{display:none}header{padding:0 12px;gap:8px}header h1{font-size:16px;flex:1}.hm{display:none}.hs{display:inline}
+ .story{display:block}
+ #view{height:50dvh;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+ #steps{border-right:0;padding:0 16px}
+ .step{min-height:0;padding:22px 0 0;margin-bottom:42dvh}.step .in{position:static;padding:0}
+ .step h2{font-size:22px}
+ #legend{display:none}#side canvas{width:84px;height:84px}
+ #facts{display:none}#finline{display:grid;gap:8px}#view.facts .hud,#view.facts #labels{opacity:1}
+ .lb{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.step,.lb,#facts{transition:none}}
+</style></head><body>
+<header><h1><a class="crumb" href="https://random.jeffgeerling.com/">random</a><span class="crumb"> / </span>Rubidium Fountain Clock</h1><p>One shot of a U.S. Naval Observatory atomic fountain, step by step</p>
+<button class="btn" id="noteBtn">Model <span class="hm">notes</span></button><a class="btn" href="#refs"><span class="hm">References</span><span class="hs">Refs</span></a></header>
+<div class="story">
+<section id="view" aria-label="3D model of a rubidium fountain clock">
+ <div id="labels"></div>
+ <div class="hud" id="stg"><b id="stn"></b><span class="mono" id="clk"></span></div>
+ <div class="hud" id="side"><canvas id="bloch" width="224" height="224"></canvas><span id="bcap"></span><div id="cnt" class="mono"></div></div>
+ <div class="hud" id="legend"><span><i style="background:var(--f2)"></i>Atom in F = 2</span><span><i style="background:var(--f1)"></i>Atom in F = 1</span><span><i style="background:var(--sup)"></i>Superposition of both</span><span><i style="background:#a8adb2"></i>Atom stuck to a wall</span><span><i style="background:var(--las)"></i>Laser light (really infrared)</span><span><i style="background:var(--ac)"></i>Microwave field</span></div>
+ <div class="hud" id="tl"><button id="pp" aria-label="Pause animation">Pause</button><div id="bar"></div></div>
+ <div id="facts"><div class="fgrid" id="fgrid"></div></div>
+</section>
+<main id="steps">
+
+<section class="step" data-s="top"><div class="in"><span class="tag">U.S. Naval Observatory</span>
+<h2>A fountain that keeps time</h2>
+<p>This steel cylinder is one of the rubidium fountain clocks behind the USNO Master Clock.<sup><a href="#r1">1</a></sup> Inside it, a cloud of about a hundred million rubidium atoms is tossed upward and falls back, roughly every 1.2 seconds, around the clock, for years.<sup><a href="#r2">2</a>,<a href="#r6">6</a></sup></p>
+<p>Each toss is a <em>shot</em>. A shot doesn't produce a second. It is one measurement of how far a 6.8 GHz microwave signal, made from a quartz oscillator, sits from the rubidium atom's own frequency. The corrections keep a synthesizer on frequency, and its steady 5 MHz output is the clock.<sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></p>
+<p class="sub">Scroll to open it up and follow one shot. Drag the model sideways to turn it.</p>
+<div class="flag"><b>Model vs. reality</b>The outside is modelled on USNO's photo: a polished magnetic shield rising out of a black cabinet, with a plaque reading "Naval Rubidium Fountain #5".<sup><a href="#r1">1</a></sup> Sizes are estimated from that photo.</div>
+</div></section>
+
+<section class="step" data-s="cut"><div class="in"><span class="tag">The physics package</span>
+<h2>Inside the shields</h2>
+<p>Take away the front half, as USNO's cutaway illustration does.<sup><a href="#r1">1</a></sup> From the bottom up, the atoms' path is a laser trap, a small state-selection cavity, a detection block, the main microwave cavity and a tall copper drift tube.</p>
+<p>Four magnetic shields surround that path: three around everything, and a fourth around just the cavity and drift tube, where a stray field would pull the atoms' frequency. Everything inside is non-magnetic: titanium, copper, brass or aluminium.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup></p>
+<p>The drift region is pumped down to about one ten-trillionth of atmospheric pressure, so falling atoms rarely hit anything. The trap chamber runs about 100 times higher, because it holds the rubidium vapour the trap feeds on.<sup><a href="#r1">1</a></sup></p>
+<div class="flag"><b>Model vs. reality</b>USNO publishes no dimensioned drawing. Heights here are scaled from USNO's drawing and photo, then checked against the published 4 m/s launch and 0.5 s drift time. The lasers and electronics fill two more racks, not shown.<sup><a href="#r1">1</a></sup></div>
+</div></section>
+
+<section class="step" data-s="load"><div class="in"><span class="tag">Step 1 · 0 to 350 ms</span>
+<h2>Collect and cool</h2>
+<p>Six laser beams cross in the bottom chamber. An atom moving toward a beam sees that light Doppler-shifted closer to its resonance and scatters more photons from that side, so every direction feels like wading through syrup. This is optical molasses, from the work behind the 1997 Nobel Prize.<sup><a href="#r1">1</a>,<a href="#r8">8</a></sup></p>
+<p>In about 300 ms the trap gathers roughly 10⁸ rubidium-87 atoms out of room-temperature vapour. The trap's magnet coils then switch off, the field takes 40 ms to die away, and 10 ms of pure molasses chills the cloud.<sup><a href="#r2">2</a></sup></p>
+<p>The rubidium is already there: the trap chamber holds a thin rubidium vapour at room temperature, and the trap catches the slowest atoms drifting through the beams.<sup><a href="#r2">2</a>,<a href="#r6">6</a></sup> The black cylinders don't hold rubidium. Each is a lens assembly on the end of an optical fibre that spreads the laser light into a 23 mm beam.<sup><a href="#r2">2</a></sup></p>
+<div class="nums"><div><b>~10⁸</b>atoms per shot</div><div><b>300 ms</b>loading</div><div><b>780 nm</b>laser wavelength</div><div><b>3 up, 3 down</b>beam layout</div></div>
+<div class="flag"><b>USNO's drawing vs. reality</b>USNO's drawing says six lasers "slowed and trapped" the atoms. Molasses only slows. USNO loads a magneto-optical trap, which adds a weak magnetic field gradient (2 to 3 G/cm) so the light also pushes atoms toward the centre.<sup><a href="#r2">2</a>,<a href="#r6">6</a></sup> There is no vertical beam either: the six beams sit like the corners of a cube balanced on one point, three angled up and three angled down.<sup><a href="#r2">2</a></sup></div>
+<div class="flag info"><b>Does it ever need refilling?</b>The supply is finite. Rubidium leaves a reservoir as vapour and ends up buried in the chamber walls or the vacuum pump, and almost none comes back. The shots themselves use almost nothing: 10⁸ atoms every 1.2 s adds up to less than half a microgram of rubidium a year (my arithmetic), and those atoms aren't destroyed. They stick, come off again and rejoin the vapour, where the trap can catch them again. The real drain is vapour slowly lost to the walls and pump, and a room-temperature vapour loses it very slowly. USNO credits that with a long source life, names running out of rubidium as something that would retire a fountain, and mentions no refill in 13 years of running.<sup><a href="#r6">6</a></sup> USNO doesn't say where the reservoir sits; in fountains generally it is a small temperature-controlled container joined to the trap chamber through a valve.<sup><a href="#r10">10</a></sup> It isn't drawn here.</div>
+</div></section>
+
+<section class="step" data-s="launch"><div class="in"><span class="tag">Step 2 · 350 to 353 ms</span>
+<h2>Launch</h2>
+<p>To throw the cloud, the three upward beams are tuned a few megahertz away from the three downward ones. The molasses now only "stands still" for atoms that are moving upward, so it drags the whole cloud up with it.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup></p>
+<p>The cloud reaches 4 m/s in 800 µs, then gets 1.6 ms more cooling on the move before the light ramps off. It leaves at about 1.5 µK, where atoms wander at around a centimetre per second.<sup><a href="#r2">2</a></sup></p>
+<div class="nums"><div><b>4 m/s</b>launch speed</div><div><b>≈ 500 g</b>acceleration</div><div><b>≈ 1.5 µK</b>cloud temperature</div><div><b>≈ 0.8 m</b>height it will reach</div></div>
+<p class="sub">The 500 g and 0.8 m figures are simple kinematics from the published 4 m/s and 800 µs.</p>
+<div class="flag info"><b>Why do some atoms leave the clump?</b>Nothing heats the cloud on the way up. Two things thin it out. Each atom keeps its own leftover random drift of about 1 cm/s, so the cloud slowly swells. And some atoms are struck by fast room-temperature rubidium from the vapour, which knocks them clean out. USNO blames those collisions for the prototype getting about 5% of its atoms back instead of 20%.<sup><a href="#r2">2</a></sup> Those are the dots that streak to a wall and turn grey, mostly low down, where the vapour is.</div>
+</div></section>
+
+<section class="step" data-s="sel"><div class="in"><span class="tag">Steps 3 and 4 · on the way up</span>
+<h2>Keep one state</h2>
+<p>The launched atoms are spread over five magnetic sublevels of the upper ground state, F = 2. Only one of them, m = 0, barely responds to magnetic fields, and that is the one a clock wants.</p>
+<div class="flag info"><b>What F and m mean</b>A rubidium-87 atom has one outer electron, and both the electron and the nucleus behave like tiny spinning magnets. <b style="display:inline;color:inherit">F</b> says how the two combine: adding up (F = 2) or partly cancelling (F = 1). Those two arrangements differ very slightly in energy, and the frequency that matches the difference, 6.834 GHz, is the clock's tick. <b style="display:inline;color:inherit">m</b> says which way the atom's combined magnet points relative to the surrounding magnetic field. F = 2 has five choices (m = −2 to +2) and F = 1 has three. A stray field shifts the energy of every choice except m = 0, which it barely touches. So the clock uses only the pair F = 1, m = 0 and F = 2, m = 0. To go deeper, a university lab guide walks through rubidium's hyperfine levels<sup><a href="#r12">12</a></sup> and Steck's data sheet has every number.<sup><a href="#r11">11</a></sup></div>
+<p>In the small titanium cavity a microwave π pulse flips just those atoms down to F = 1, m = 0. A sheet of laser light just above then shoves everything still in F = 2 out of the way.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup></p>
+<p>The shoved atoms don't vanish. Within a few milliseconds they hit the tube wall and stick (grey dots). Later they come off again as ordinary room-temperature vapour moving at around 270 m/s, far too fast for gravity to pull them back to the bottom, and wander until a wall or the vacuum pump takes them for good.</p>
+<p>With five sublevels filled about equally, that throws away roughly four atoms in five. That fraction is my estimate; USNO gives no figure.</p>
+<p class="sub">The sphere at top right tracks the kept atoms: arrow up is F = 2, arrow down is F = 1.</p>
+</div></section>
+
+<section class="step" data-s="p1"><div class="in"><span class="tag">Step 5 · first pass</span>
+<h2>First microwave pulse</h2>
+<p>The copper cavity is fed at 6.834 GHz. This is the signal the clock is trying to hold on the rubidium resonance. The atoms take a few hundredths of a second to cross it, and the field strength is set so that the crossing adds up to a π/2 pulse: half a flip.<sup><a href="#r1">1</a></sup></p>
+<p>Each atom is now in an equal superposition of F = 1 and F = 2. Think of it as starting a stopwatch hand inside every atom, in step with the microwave source.</p>
+<div class="flag info"><b>What is cavity Q?</b>Q, for quality factor, says how sharply a resonator is tuned: its frequency divided by the width of its resonance. A Q of 6,500 means this cavity responds over a band about 1 MHz wide. That is loose next to the atoms, whose own resonance in this clock is about 1 Hz wide (its linewidth, explained in the next step). The cavity only has to hold a clean, even field. The sharpness comes from the atoms.</div>
+<div class="nums"><div style="grid-column:1/-1"><b>6 834 682 610.904 Hz</b>⁸⁷Rb hyperfine frequency<sup><a href="#r9">9</a></sup></div><div><b>18 mm</b>opening for the atoms<sup><a href="#r2">2</a></sup></div><div><b>≈ 6,500</b>cavity Q<sup><a href="#r2">2</a></sup></div></div>
+</div></section>
+
+<section class="step" data-s="drift"><div class="in"><span class="tag">Step 6 · about 0.5 s</span>
+<h2>Free flight</h2>
+<p>Above the cavity there is only vacuum and a weak, very even magnetic field of about 1 mG.<sup><a href="#r2">2</a></sup> The cloud coasts up, stops, and falls back, spending about half a second in the drift region.<sup><a href="#r1">1</a></sup></p>
+<p>In that half second the atoms' internal phase and the microwave source each go round about 3.4 billion times. Any frequency error makes them slip apart.</p>
+<div class="flag info"><b>Why more time is better</b>Nothing more is done to the atoms during the flight, and no more selecting happens. The flight is just a wait. Compare two watches that differ by one second a day. Watch them for a minute and you can't tell them apart. Look again after a week and one is seven seconds ahead. The error didn't grow; it had time to add up into something you can see. Here, the atoms' phase and the microwave's phase slip apart by the frequency error times the waiting time. A 1 Hz error slips half a turn in 0.5 s, enough to send every atom to the other state. In 10 ms it slips a hundredth of a turn, which changes almost nothing.</div>
+<div class="flag info"><b>Linewidth</b>Linewidth is how far you can mistune the microwaves before the atoms' answer clearly changes. It is the width of the centre peak in step 7's graph, and it is about 1 ÷ (2 × waiting time). In a beam clock the atoms cross a metre-long tube at about 100 m/s, so they wait about 10 ms and the linewidth is about 50 Hz. Here they wait 0.5 s and it is about 1 Hz.<sup><a href="#r1">1</a>,<a href="#r10">10</a></sup> A narrower line lets the clock see a smaller error. The cloud spreading out during the wait is a cost, not the reason.</div>
+<div class="flag info"><b>Why not throw it higher?</b>Flight time grows only as the square root of height, so doubling the 0.5 s would need a drift region four times as tall, all of it shielded and with an even magnetic field. Meanwhile the cloud keeps spreading, so fewer atoms make it back through the opening, and each shot takes longer, so there are fewer measurements per minute. About half a second is typical for fountains.<sup><a href="#r10">10</a></sup></div>
+<div class="flag"><b>USNO's drawing vs. reality: no arcs</b>USNO's original cutaway drawing (reference 1, not this model) shows the atoms as dotted jets that fan out and curve over, like water from a garden fountain. This model shows what really happens: the cloud goes straight up and straight back down the same line, slowly swelling from millimetres to a couple of centimetres. Most atoms miss the 18 mm cavity opening on the way down and land on the cavity's top face, or are knocked into the tube wall by stray gas. Either way they stick (grey dots). USNO's drawing says 5 to 10% return; the prototype measured about 5% where geometry alone predicted about 20%.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup></div>
+<div class="flag"><b>USNO's drawing vs. reality: nothing "oscillates"</b>USNO's drawing says atoms oscillate between the two ground states in flight. Nothing flips up there. Each atom stays in the same 50/50 superposition and only its phase advances. The populations change only inside the cavity.</div>
+</div></section>
+
+<section class="step" data-s="p2"><div class="in"><span class="tag">Step 7 · second pass</span>
+<h2>Second pulse: compare</h2>
+<p>Falling back through the same cavity, the atoms get a second π/2 pulse. If the microwaves stayed exactly in step, two half flips make a whole one and every atom lands in F = 2. If the source is off by 1 Hz, the phases slipped half a turn in 0.5 s, the second pulse undoes the first, and every atom lands back in F = 1.</p>
+<div class="widget">
+ <div class="big"><span>Mistune the microwaves by</span><output id="dv"></output></div>
+ <input type="range" id="det" min="-3" max="3" step="0.05" value="0" aria-label="Microwave detuning in hertz">
+ <div id="pbar"><i id="pfill"></i></div>
+ <div class="sub" id="pst"></div>
+ <canvas id="fringe"></canvas>
+ <div class="chips" id="phs">Phase step <button class="chip" data-p="0">0°</button><button class="chip" data-p="90">+90°</button><button class="chip" data-p="-90">−90°</button><button class="chip" id="scan" style="margin-left:auto">Sweep for me</button></div>
+ <div class="sub" id="pht"></div>
+</div>
+<p><b>Drag the slider.</b> It mistunes the microwaves by up to 3 Hz, less than one part in two billion. The bar shows how the atoms split between the two states. Every slider position also fires one quick shot and plots a purple point: the fraction of that shot's atoms that ended in F = 2. Sweep runs the whole range for you.</p>
+<p>The line is the prediction. It ripples because slipping one whole turn looks the same as not slipping at all, so the pattern repeats every 2 Hz (1 ÷ 0.5 s), as in USNO's plot.<sup><a href="#r1">1</a></sup> The ripples are called Ramsey fringes: Ramsey after Norman Ramsey, who invented the two-pulse method, and fringes by analogy with the bright and dark stripes of interfering light.<sup><a href="#r10">10</a></sup> The centre peak is 1 Hz wide at half height. That is the clock's linewidth.</p>
+<p>The points don't land exactly on the line because each shot here counts only a hundred or so atoms, and each atom ends up in one state or the other at random. The real fountains count far more.</p>
+<p><b>Now try +90° and −90°.</b> A running clock doesn't sit on the peak, where the slope is zero. USNO steps the microwave phase by +90° and −90° on alternate shots, which puts both on the steep half-way points. Any difference between the pair is the error signal.<sup><a href="#r2">2</a></sup></p>
+</div></section>
+
+<section class="step" data-s="det"><div class="in"><span class="tag">Steps 8 and 9 · on the way down</span>
+<h2>Count the atoms</h2>
+<p>Below the cavity the cloud falls through a thin sheet of laser light tuned to F = 2. Those atoms fluoresce, a lens gathers the glow onto a photodiode, and the same light pushes them into the wall, where they stick.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup></p>
+<p>The F = 1 atoms pass through dark. A repumper sheet lifts them to F = 2, and a second zone counts them the same way.<sup><a href="#r2">2</a></sup></p>
+<p>In normal running, the ±90° phase steps from step 7 put about half the atoms in each state, so both zones fire. That is what plays here, +90° on one shot and −90° on the next. With no phase step and no error, every atom would be in F = 2 and the second zone would see nothing.</p>
+<p>Nothing falls back into the trap. The detection light knocks every counted atom into the wall, so each atom's trip ends here. The next shot gathers a fresh cloud from the vapour.</p>
+<p>The shot's result is the fraction N₂ / (N₁ + N₂). Using a fraction cancels shot-to-shot changes in how many atoms were launched.</p>
+<div class="flag"><b>USNO's drawing vs. reality</b>USNO's drawing shows the two detection zones but not the repumper between them. Without it the second zone would see nothing, because F = 1 atoms don't scatter the detection light.<sup><a href="#r2">2</a></sup></div>
+</div></section>
+
+<section class="step" data-s="loop"><div class="in"><span class="tag">Step 10 · every 1.2 s</span>
+<h2>Close the loop</h2>
+<p>A computer turns the two fluorescence signals into a frequency correction, and the next shot starts at once.<sup><a href="#r1">1</a></sup> The prototype's whole cycle took 1.2 s.<sup><a href="#r2">2</a></sup></p>
+<p>One shot pins the 6.8 GHz signal to about a thousandth of a hertz, a few parts in 10¹³. Averaging shots for days brings that to parts in 10¹⁶.<sup><a href="#r1">1</a></sup></p>
+<p>About every 20 s the corrections steer a synthesizer whose 5 MHz output is the fountain's clock signal. A hydrogen maser carries the phase between shots and through any interruption. The next step follows that signal.<sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></p>
+<p class="sub">The bar under the model is the whole shot to scale. Here it plays about 7× slower than life.</p>
+</div></section>
+
+<section class="step" data-s="chain"><div class="in"><span class="tag">Step 11 · the output</span>
+<h2>From atoms to a 5 MHz signal</h2>
+<p>The rubidium atoms never produce a signal you can put on a cable. Each shot they only answer one question: is the microwave frequency high or low, and by how much? The thing that actually oscillates is a hydrogen maser, and every fountain has one to itself.<sup><a href="#r4">4</a></sup></p>
+<div class="chips" id="spd">Playback <button class="chip" data-v="1">Real time</button><button class="chip" data-v="0.33">3× slower</button><button class="chip" data-v="0.15">7× slower</button></div>
+<div class="chain">
+<div><b>Hydrogen maser</b>The flywheel. Steadier than the fountain over seconds, but its frequency drifts over time.<sup><a href="#r4">4</a></sup></div><i>phase lock</i>
+<div><b>Quartz oscillator</b>Locked to the maser. The local signal the electronics run on.<sup><a href="#r4">4</a></sup></div><i>synthesized up</i>
+<div><b>6.834 GHz drive</b>Fed into the cavity for both pulses.<sup><a href="#r6">6</a></sup></div><i>every shot, 1.2 s</i>
+<div><b>The atoms' answer</b>N₂ / (N₁ + N₂) says how far the drive is from the rubidium frequency.</div><i>averaged, every 20 s</i>
+<div><b>Output synthesizer</b>Also referenced to the maser. The computer retunes it by the measured error, and the 6.834 GHz drive is steered with it, so the drive stays on the centre fringe.<sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></div><i>continuous</i>
+<div><b>5 MHz out</b>As smooth as the maser over seconds. Beyond about a minute it follows the rubidium atoms. It is measured against the USNO Master Clock like any other clock.<span class="sub"> One cycle lasts 200 ns. The fountain's corrections shift the frequency by parts in 10¹³, far too little to see on a scope.</span><sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></div>
+</div>
+<div class="flag info"><b>So where does a tick come from?</b>Not from the shots. The 5 MHz signal never stops, and a tick is just the moment a counter reaches five million cycles. The fountain is the tuner: every 1.2 s it checks the pitch, and the electronics correct it. A shot taking longer than a second doesn't matter, any more than a piano tuner has to keep time with the music. In USNO's case the fountains' 5 MHz outputs feed the Master Clock ensemble, which is what produces the timing signals.<sup><a href="#r4">4</a></sup></div>
+<p>If a shot looks unhealthy (too few atoms, or an odd fraction) the computer stops trusting the fountain and holds the synthesizer at the median correction from the past hour. The maser carries the output until the fountain is healthy again.<sup><a href="#r4">4</a></sup></p>
+<div class="flag"><b>Model vs. reality</b>The maser is a generic one: a glass bulb of hydrogen atoms inside a 1.42 GHz cavity and magnetic shields, with the hydrogen source below. USNO doesn't say which model each fountain uses or where it sits. The rack, the cable routes and their colours are illustrative too.</div>
+</div></section>
+
+<section class="step" data-s="facts"><div class="in"><span class="tag">Zoom back out</span>
+<h2>Worth knowing</h2>
+<p>Close it back up. A few more things about these clocks, each with its source.</p>
+<div id="finline"></div>
+</div></section>
+
+<section class="step" data-s="refs" id="refs"><div class="in"><span class="tag">Sources</span>
+<h2>References</h2>
+<ol class="refs">
+<li id="r1"><a href="https://www.cnmoc.usff.navy.mil/Our-Commands/United-States-Naval-Observatory/Precise-Time-Department/The-USNO-Master-Clock/The-USNO-Master-Clock/Rubidium-Fountain-Clocks/">Rubidium Fountain Clocks</a>, U.S. Naval Observatory. The photo and the "USNO Rubidium Atomic Fountain" cutaway illustration this model is styled on, with its ten numbered steps.</li>
+<li id="r2"><a href="https://apps.dtic.mil/sti/tr/pdf/ADA483676.pdf">Design and Preliminary Characterization of the USNO Rubidium Fountain</a>, S. Peil, S. Crane, T. Swanson, C. Ekstrom, IEEE IFCS 2005 (PDF). Cycle timing, launch, beams, cavities, shields and detection for the prototype, NRF1.</li>
+<li id="r3"><a href="https://apps.dtic.mil/sti/pdfs/ADA457741.pdf">Initial Evaluation of the USNO Rubidium Fountain</a>, Peil et al. (PDF). First stability results against a maser and the caesium fountain.</li>
+<li id="r4"><a href="https://arxiv.org/abs/1406.1376">Evaluation of Long Term Performance of Continuously Running Atomic Fountains</a>, Peil et al., Metrologia 2014. Steering, uptime and long-term stability of NRF2 to NRF5.</li>
+<li id="r5"><a href="https://arxiv.org/abs/1607.06776">The USNO rubidium fountains</a>, Peil et al., J. Phys.: Conf. Ser. 723 (2016). 4.5 years of operation, the six fountains and their unexplained frequency steps.</li>
+<li id="r6"><a href="https://arxiv.org/abs/2508.13140">100-ns-level timing holdover after 12 years for rubidium atomic fountains</a>, S. Peil, T. Akin, J. Whalen (2025). Current design summary and 12 years of BIPM data.</li>
+<li id="r7"><a href="https://apps.dtic.mil/sti/tr/pdf/ADA412624.pdf">Atomic Fountain Development at USNO</a>, C. Ekstrom et al. (PDF). Why the Observatory wanted fountains, and why rubidium.</li>
+<li id="r8"><a href="https://www.nobelprize.org/prizes/physics/1997/press-release/">The Nobel Prize in Physics 1997: press release</a>. Laser cooling, optical molasses and atom traps explained for a general reader.</li>
+<li id="r9"><a href="https://www1.bipm.org/documents/20126/69375083/87Rb_6.835GHz_2021.pdf/70065a76-1e50-254e-09b6-c29187263da0">Recommended values of standard frequencies: ⁸⁷Rb</a>, BIPM (PDF). The recommended rubidium hyperfine frequency and its status as a secondary representation of the second.</li>
+<li id="r10"><a href="https://doi.org/10.1088/0026-1394/42/3/S08">Atomic fountain clocks</a>, R. Wynands and S. Weyers, Metrologia 42 (2005). The standard review of how fountains work and what limits them.</li>
+<li id="r11"><a href="https://steck.us/alkalidata/">Rubidium 87 D Line Data</a>, D. A. Steck. The standard reference sheet for rubidium-87's energy levels, hyperfine structure and behaviour in magnetic fields.</li>
+<li id="r12"><a href="https://physics.umd.edu/~beise/public/classes/p405/manual/Spring2009/Phys405-Chapter5.pdf">Hyperfine Structure of Rubidium</a>, University of Maryland Physics 405 lab manual (PDF). A student-level introduction to F, m and how the levels split.</li>
+</ol>
+<p class="sub">Photo and illustration: U.S. Naval Observatory. This page is an independent model, not a USNO product. What it simplifies is listed under <a href="#" id="noteLink">Model notes</a>.</p>
+<p class="sub">More tools at <a href="https://random.jeffgeerling.com/">random.jeffgeerling.com</a>, by <a href="https://www.jeffgeerling.com/">Jeff Geerling</a>.</p>
+</div></section>
+</main>
+</div>
+<dialog id="notes"><div class="in"><button class="btn close" data-close>Close</button><h3>What this model simplifies</h3>
+<ul>
+<li><b>Phase steps.</b> Everywhere except step 7 the animation alternates +90° and −90° phase steps between shots, as the real clock does. Step 7 uses whatever its controls are set to.</li>
+<li><b>Time.</b> Every step is slowed, from about 5× to about 170×. The readout at top left always shows real time within the 1.2 s shot.</li>
+<li><b>Atoms.</b> 9,000 dots stand in for about 10⁸ atoms. The cloud's size, its 1.5 µK spread (1.2 cm/s), the 4 m/s launch and the 18 mm cavity opening are to scale, so the clipping you see at the cavity is real geometry. An extra random loss stands in for collisions with background rubidium vapour. It is weighted toward the bottom of the flight and tuned to land near USNO's drawing's 5 to 10% return.</li>
+<li><b>Lost atoms.</b> Atoms that are pushed, clipped or knocked away fly to the nearest wall, stick and fade. They are steered toward the back half of the cutaway so they land on a surface you can see; in the real tube they hit all the way round. That is general vacuum physics, not something the USNO papers describe. Push and collision speeds are slowed so you can follow them: a real gas collision throws an atom out far faster. Stuck atoms later leave as room-temperature vapour, which is not drawn.</li>
+<li><b>Colour.</b> The 780 nm light is just past the red end of what eyes can see, microwaves are invisible, and atoms don't glow by state. All colours here are codes.</li>
+<li><b>Quantum states.</b> The model colours each atom F = 1 or F = 2 right after the second pulse, by a random draw with the correct probability. In reality each atom stays in a superposition until the detection light measures it.</li>
+<li><b>Dimensions.</b> No dimensioned drawing is public. Heights of the cavities and detection zones are scaled from USNO's illustration. The main cavity sits 0.51 m above the trap because that is what a 4 m/s launch and a 0.5 s drift time require. The paper gives the package footprint as 0.8 m × 0.8 m.</li>
+<li><b>Which fountain.</b> Detailed numbers come from the 2005 prototype, NRF1. The six operational fountains use a revised design and may differ: for example the 2025 paper quotes a 250 ms load and a 3 G/cm trap gradient.</li>
+<li><b>Maser and rack.</b> Step 11's hydrogen maser, electronics rack and cables are generic shapes in made-up positions, there to show the signal path.</li>
+<li><b>Left out.</b> The rubidium reservoir, whose location USNO doesn't give. The C-field solenoid and shim coils, cavity heaters, vacuum pumps, the fluorescence mirrors, and the laser and electronics racks. Magnet coil and optics placement around the trap is illustrative. The block on top is labelled a vacuum pump from how it looks in the photo; the papers don't describe the pumps.</li>
+</ul></div></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const $=id=>document.getElementById(id),PI=Math.PI,D=PI/180,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const cssc=n=>{const s=document.createElement('span');s.style.color=`var(${n})`;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c};
+
+// ---------- shot kinematics (seconds, metres; y = 0 at the trap centre) ----------
+const G=9.80665,V0=4,TL=.300,TD=.340,TM=.350,TA=.3508,T0=.3526,CYC=1.2;   // Peil et al. 2005
+const Y0=.5*V0*(TA-TM)+V0*(T0-TA);
+const yc=t=>t<TM?0:t<TA?.5*V0/(TA-TM)*(t-TM)**2:t<T0?.5*V0*(TA-TM)+V0*(t-TA):Y0+V0*(t-T0)-.5*G*(t-T0)**2;
+const vy=t=>t<TM?0:t<TA?V0*(t-TM)/(TA-TM):t<T0?V0:V0-G*(t-T0);
+const cross=(y,down)=>{const d=Math.sqrt(V0*V0-2*G*(y-Y0));return T0+(V0+(down?d:-d))/G};
+const YS={sel:.12,push:.20,ram:.51,d1:.28,rep:.24,d2:.20},AP=.009;         // heights estimated; aperture 18 mm
+const tSel=cross(YS.sel),tPush=cross(YS.push),tR1=cross(YS.ram),tR2=cross(YS.ram,1),tD1=cross(YS.d1,1),tRep=cross(YS.rep,1),tD2=cross(YS.d2,1),TR=tR2-tR1,tLow=cross(.34);
+
+// ---------- stages ----------
+const ST=[
+ {id:'top',name:'The whole clock',win:[0,CYC],sp:.2,y:.34,h:3,yaw:30,el:9,open:0,lb:[['Outer magnetic shield',.36,.8,0],['Cabinet',.42,-.1,0],['Vacuum pump (assumed)',.06,1.42,0]]},
+ {id:'cut',name:'Cutaway',win:[0,CYC],sp:.2,y:.5,h:2,yaw:16,el:7,open:1,lb:[['Three outer shields',.31,1,-.12],['Fourth shield',.115,.9,0],['Drift tube',.062,.72,0],['Microwave cavity',.085,.53,0],['Detection zones',.05,.26,0],['State-selection cavity',.045,.12,0],['Laser trap',.058,-.01,0],['Support posts',-.2,.1,.07,1]]},
+ {id:'load',name:'Step 1 · Collect and cool',win:[0,.352],sp:.07,y:.005,h:.25,yaw:18,el:13,open:1,lb:[['Beam optics, fed by fibre',.097,.062,-.02],['Magnet coil',.1,-.03,0],['Cold atoms',.006,0,0],['Rubidium vapour',-.04,.02,-.03,1]]},
+ {id:'launch',name:'Step 2 · Launch',win:[.336,.374],sp:.006,y:.035,h:.26,yaw:18,el:10,open:1,lb:[['Cloud',()=>[.008,yc(tc),0]],['Upward beams tuned higher',-.07,-.05,-.03,1]]},
+ {id:'sel',name:'Steps 3–4 · Keep one state',win:[.362,.43],sp:.011,y:.17,h:.36,yaw:14,el:8,open:1,lb:[['π pulse: F=2 → F=1',.045,.12,0],['Light sheet clears the rest',.05,.2,0]]},
+ {id:'p1',name:'Step 5 · First π/2 pulse',win:[tR1-.03,tR1+.035],sp:.011,y:.51,h:.28,yaw:16,el:8,open:1,lb:[['Microwave feed',.105,.525,0],['Cavity, 6.834 GHz',.07,.48,0]]},
+ {id:'drift',name:'Step 6 · Free flight',win:[tR1-.01,tR2+.01],sp:.1,y:.69,h:.82,yaw:12,el:6,open:1,lb:[['Top of flight',()=>[.062,yc(T0+V0/G),0]],['Microwave cavity',.085,.51,0],['Fourth shield',-.115,.95,0,1]]},
+ {id:'p2',name:'Step 7 · Second π/2 pulse',win:[tR2-.03,tR2+.035],sp:.011,y:.51,h:.28,yaw:-10,el:8,open:1,lb:[['Same cavity, 0.5 s later',.07,.48,0]]},
+ {id:'det',name:'Steps 8–9 · Count the atoms',win:[tD1-.035,tD2+.03],sp:.012,y:.24,h:.3,yaw:14,el:8,open:1,lb:[['Counts F = 2',.05,.28,0],['Repumper',.05,.24,0],['Counts F = 1',.05,.2,0],['Lens + photodiode',-.055,.3,-.06,1]]},
+ {id:'loop',name:'Step 10 · The whole shot',win:[0,CYC],sp:.15,y:.46,h:1.55,yaw:14,el:7,open:1,lb:[]},
+ {id:'chain',name:'Step 11 · Signal chain',win:[0,CYC],sp:.15,y:.45,h:2.9,w:4.3,yaw:5,el:11,open:1,ext:1,lb:[['Hydrogen maser',1.55,.5,.3],['Storage bulb in cavity',1.33,.22,0],['Quartz, synthesizers, computer',-1.55,.3,.35,1],['6.834 GHz drive',-.76,.93,.1],['Atom counts',-.8,.3,.15],['Maser reference',.7,-.49,-.68],['5 MHz out',-1.7,1.22,.7,1,1]]},
+ {id:'facts',name:'The whole clock',win:[0,CYC],sp:.2,y:.42,h:2.9,w:4.3,yaw:-18,el:10,open:0,ext:1,lb:[]},
+ {id:'refs',name:'The whole clock',win:[0,CYC],sp:.2,y:.42,h:2.9,w:4.3,yaw:-18,el:10,open:0,ext:1,lb:[]}];
+ST.forEach(s=>{s.ext??=0;s.w??=s.h*.5});
+let si=0,S=ST[0],tc=0,hold=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,det=0,phs=0,dots=[];
+
+// ---------- scene ----------
+const view=$('view'),renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.domElement.className='gl';view.prepend(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.02,30);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+const sun=new THREE.DirectionalLight(0xffffff,1.2);sun.position.set(1.5,3,2.5);scene.add(sun);
+const M=(color,metalness,roughness,o)=>new THREE.MeshStandardMaterial({color,metalness,roughness,side:THREE.DoubleSide,...o});
+const mat={cu:M(0xc7774a,.85,.4),ti:M(0x9ea3a6,.8,.45),olive:M(0x6f7034,.75,.5),shield:M(0xc4c8c3,.85,.5),gold:M(0xd6a31f,.9,.35),blk:M(0x17191b,.3,.4),post:M(0x7a8140,.5,.6),steel:M(0xb9bdc0,.9,.3),coil:M(0xb5651d,.8,.45,{emissive:0xff6a00,emissiveIntensity:0})};
+const cut=new THREE.Group(),front=new THREE.Group();scene.add(cut,front);
+const fade=[];                                   // materials that vanish when the model opens
+const FM=(color,metalness,roughness)=>{const m=M(color,metalness,roughness,{transparent:true});fade.push(m);return m};
+// Revolve polylines about y; phi = 0 faces the viewer (+z), so the default keeps the back half.
+function lathe(paths,m,ps=PI/2,pl=PI,capPts){const g=new THREE.Group();
+  for(const p of paths)g.add(new THREE.Mesh(new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),56,ps,pl),m));
+  if(capPts&&pl<6.2){const sh=new THREE.ShapeGeometry(new THREE.Shape(capPts.map(q=>new THREE.Vector2(q[0],q[1]))));
+    for(const a of[ps,ps+pl]){const c=new THREE.Mesh(sh,m);c.rotation.y=a-PI/2;g.add(c)}}
+  return g}
+const segs=pts=>pts.slice(1).map((p,i)=>[pts[i],p]),wall=(pts,m,ps,pl)=>lathe(segs([...pts,pts[0]]),m,ps,pl,pts);   // closed cross-section, sharp edges
+const cyl=(r,h,m,x,y,z,seg=24)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);c.position.set(x,y,z);return c};
+const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return b};
+
+// magnetic shields: three outer, one inner around the cavity and drift tube
+[[.36,-.28,1.22],[.33,-.25,1.17],[.30,-.22,1.12]].forEach(([R,a,b],i)=>cut.add(lathe(segs([[.03,a],[R,a],[R,b],[.03,b]]),mat.shield,PI/2-.2*i,PI+.4*i)));
+cut.add(lathe(segs([[.03,.385],[.115,.385],[.115,1.04],[.03,1.04]]),mat.shield,PI/2-.5,PI+1));
+front.add(lathe(segs([[.03,-.28],[.36,-.28],[.36,1.22],[.03,1.22]]),FM(0xdfe3e0,.75,.3),-PI/2,PI));
+// vacuum system, bottom to top
+cut.add(wall([[.012,-.2],[.018,-.2],[.018,-.055],[.012,-.055]],mat.steel));
+cut.add(lathe(segs([[.018,-.2],[.27,-.2],[.27,-.212],[.018,-.212]]),mat.ti,0,2*PI));
+{const R=.058,r=.05,o=[],n=[];for(let a=-76;a<=76;a+=4){o.push([R*Math.cos(a*D),R*Math.sin(a*D)]);n.push([r*Math.cos(a*D),r*Math.sin(a*D)])}
+ cut.add(lathe([o,n,[o[0],n[0]],[o.at(-1),n.at(-1)]],mat.olive,PI/2,PI,[...o,...n.reverse()]))}
+cut.add(wall([[.012,.052],[.018,.052],[.018,.09],[.012,.09]],mat.steel));
+cut.add(wall([[AP,.09],[.045,.09],[.045,.15],[AP,.15],[AP,.14],[.03,.14],[.03,.10],[AP,.10]],mat.ti));
+cut.add(wall([[.012,.15],[.018,.15],[.018,.165],[.012,.165]],mat.steel));
+cut.add(wall([[.012,.165],[.05,.165],[.05,.315],[.012,.315],[.012,.30],[.026,.30],[.026,.26],[.012,.26],[.012,.22],[.026,.22],[.026,.18],[.012,.18]],mat.cu));
+cut.add(wall([[.012,.315],[.02,.315],[.02,.34],[.012,.34]],mat.steel));
+cut.add(wall([[.03,.355],[.27,.355],[.27,.367],[.03,.367]],mat.ti));
+cut.add(wall([[AP,.34],[.03,.34],[.03,.47],[AP,.47]],mat.cu));
+cut.add(wall([[AP,.47],[.07,.47],[.07,.55],[AP,.55],[AP,.534],[.03,.534],[.03,.486],[AP,.486]],mat.cu));
+cut.add(wall([[.058,.55],[.062,.55],[.062,1],[.02,1.03],[.016,1.03],[.058,.996]],mat.cu));
+cut.add(wall([[.016,1.03],[.02,1.03],[.02,1.36],[.016,1.36]],mat.steel,0,2*PI));
+for(const y of[1.05,1.125,1.175,1.225])cut.add(cyl(.045,.012,mat.steel,0,y,0));
+cut.add(box(.11,.11,.11,mat.blk,0,1.42,0),cyl(.03,.03,mat.cu,0,1.35,0));
+for(const s of[-1,1]){cut.add(box(.04,.032,.032,mat.gold,s*.088,.51,0),cyl(.004,.2,mat.gold,s*.11,.61,0,8));
+  for(const z of[-.07,.07])cut.add(cyl(.016,.555,mat.post,s*.2,.0775,z))}
+for(const y of[YS.d2,YS.d1]){const l=cyl(.019,.006,M(0x9fc4d6,.1,.1,{transparent:true,opacity:.6}),0,y,-.05);l.rotation.x=PI/2;cut.add(l,box(.03,.03,.02,mat.blk,0,y,-.072))}
+const coils=[-1,1].map(s=>{const c=new THREE.Mesh(new THREE.TorusGeometry(.095,.006,10,64),mat.coil);c.rotation.x=PI/2;c.position.y=s*.03;cut.add(c);return c});
+// six beams along the corners of a cube stood on its point: three angled up, three angled down
+const TH=Math.acos(1/Math.sqrt(3)),K=[30,150,270].map(a=>new THREE.Vector3(Math.sin(TH)*Math.cos(a*D),Math.cos(TH),Math.sin(TH)*Math.sin(a*D)));
+const UP=new THREE.Vector3(0,1,0),beamMat=new THREE.MeshBasicMaterial({color:0xe5383b,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide});
+const ghost=M(0x17191b,.3,.4,{transparent:true,opacity:.22,depthWrite:false});
+for(const k of K){const b=new THREE.Mesh(new THREE.CylinderGeometry(.0115,.0115,.2,20,1,true),beamMat);b.quaternion.setFromUnitVectors(UP,k);cut.add(b);
+  for(const s of[-1,1]){const p=k.clone().multiplyScalar(s*.105),c=cyl(.016,.06,p.z>0?ghost:mat.blk,p.x,p.y,p.z);c.quaternion.copy(b.quaternion);cut.add(c);
+    if(p.z<=0){const q=k.clone().multiplyScalar(s*.066),t=cyl(.02,.02,mat.olive,q.x,q.y,q.z);t.quaternion.copy(b.quaternion);cut.add(t)}}}
+const sheetMat=()=>new THREE.MeshBasicMaterial({color:0xff5a36,transparent:true,opacity:.05,depthWrite:false});
+const sheet={d2:box(.1,.0025,.015,sheetMat(),0,YS.d2,0),d1:box(.1,.0025,.015,sheetMat(),0,YS.d1,0),rep:box(.1,.002,.012,sheetMat(),0,YS.rep,0)};sheet.rep.material.color.set(0xc04cff);
+cut.add(sheet.d1,sheet.d2,sheet.rep);
+const glowMat=()=>new THREE.MeshBasicMaterial({color:0xff4f8f,transparent:true,opacity:.1,depthWrite:false});
+const mw={sel:cyl(.029,.038,glowMat(),0,YS.sel,0),ram:cyl(.029,.046,glowMat(),0,YS.ram,0)};cut.add(mw.sel,mw.ram);
+// exterior: cabinet, plaque, floor
+const cab=box(.84,.72,.84,FM(0x121416,.4,.25),0,-.14,0);front.add(cab);
+{const c=document.createElement('canvas');c.width=320;c.height=160;const x=c.getContext('2d');x.fillStyle='#c9a646';x.fillRect(0,0,320,160);x.fillStyle='#1c1608';x.font='600 40px Georgia,serif';x.textAlign='center';x.fillText('Naval Rubidium',160,68);x.fillText('Fountain',160,118);
+ const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true});fade.push(m);const p=new THREE.Mesh(new THREE.PlaneGeometry(.2,.1),m);p.position.set(-.24,.09,.4215);front.add(p)}
+const edges=new THREE.LineSegments(new THREE.EdgesGeometry(cab.geometry),new THREE.LineBasicMaterial({color:0x808890,transparent:true,opacity:0}));edges.position.copy(cab.position);scene.add(edges);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(1.3,64),new THREE.MeshBasicMaterial({color:0x808890,transparent:true,opacity:.13,depthWrite:false}));floor.rotation.x=-PI/2;floor.position.y=-.502;scene.add(floor);
+
+// ---------- step 11 extras: generic maser, rack and cables (layout illustrative) ----------
+const ext=new THREE.Group(),extM=[],MX=1.25,RX=-1.25;scene.add(ext);
+const XM=(c,me,ro,o={})=>{const x=M(c,me,ro,{transparent:true,...o});x.userData.o=o.opacity??1;extM.push(x);return x};
+{const g=new THREE.Group();g.position.x=MX;ext.add(g);
+ g.add(box(.6,1.15,.7,XM(0xb8bcc0,.3,.6,{opacity:.16,depthWrite:false}),0,.075,0),box(.56,.12,.66,XM(0x2a2d31,.4,.5),0,-.44,0));
+ g.add(lathe(segs([[0,-.08],[.22,-.08],[.22,.52],[0,.52]]),XM(0xc4c8c3,.85,.5)),lathe(segs([[0,.04],[.15,.04],[.15,.4],[0,.4]]),XM(0xc7774a,.85,.4)));
+ g.add(cyl(.01,.42,XM(0xb9bdc0,.9,.3),0,-.09,0),cyl(.04,.1,XM(0xff7ab8,.1,.4,{emissive:0xff3d94,emissiveIntensity:1.2}),0,-.32,0));
+ const b=new THREE.Mesh(new THREE.SphereGeometry(.09,32,20),XM(0xa9d6ff,0,.1,{opacity:.55,emissive:0x2f8fff,emissiveIntensity:.5}));b.position.y=.22;g.add(b)}
+ext.add(box(.6,1.95,.8,XM(0x15171a,.4,.35),RX,.475,-.05));for(let k=0;k<6;k++)ext.add(box(.5,.16,.012,XM(0x3d434a,.5,.5),RX,-.3+.3*k,.356));
+// cables leave the back of the maser and fountain and end in plugs on the rack's front panels
+const PX=RX+.15,PZ=.37,CB=[[0x4aa3ff,[[MX,-.3,-.36],[MX-.1,-.49,-.6],[0,-.49,-.78],[-.75,-.49,-.5],[-.85,-.49,.3],[RX+.32,-.4,.62],[PX,-.3,.55],[PX,-.3,PZ]]],
+ [0xff4f8f,[[PX,.9,PZ],[PX,.9,.58],[-.8,.95,.45],[-.72,.9,-.2],[-.3,.58,-.47],[-.14,.52,-.1],[-.105,.51,0]]],
+ [0xf5c211,[[0,.24,-.085],[0,.22,-.45],[-.45,.25,-.5],[-.76,.3,-.1],[-.85,.3,.4],[PX,.3,.58],[PX,.3,PZ]]],
+ [0x3ddc84,[[RX-.15,1.2,PZ],[RX-.15,1.2,.6],[RX-.3,1.22,.75],[RX-.45,1.22,.7]]]].map(([c,pts])=>{const cv=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q))),m=new THREE.MeshBasicMaterial({color:c,transparent:true});
+  m.userData.o=.55;extM.push(m);ext.add(new THREE.Mesh(new THREE.TubeGeometry(cv,48,.007,6),m));return{c:new THREE.Color(c),cv}});
+for(const[x,y]of[[PX,-.3],[PX,.9],[PX,.3],[RX-.15,1.2]]){const c=cyl(.02,.03,XM(0xd6a31f,.9,.35),x,y,PZ-.005,16);c.rotation.x=PI/2;ext.add(c)}
+const NSG=CB.length*5,sgp=new Float32Array(3*NSG),sgc=new Float32Array(3*NSG),sgeo=new THREE.BufferGeometry();
+CB.forEach((b,i)=>{for(let k=0;k<5;k++)b.c.toArray(sgc,3*(5*i+k))});sgeo.setAttribute('position',new THREE.BufferAttribute(sgp,3));sgeo.setAttribute('color',new THREE.BufferAttribute(sgc,3));
+const sig=new THREE.Points(sgeo,new THREE.PointsMaterial({size:7,sizeAttenuation:false,vertexColors:true,transparent:true}));sig.frustumCulled=false;ext.add(sig);
+
+// ---------- atoms ----------
+const N=9000,A={c:new Float32Array(N),cl:new Float32Array(3*N),v:new Float32Array(3*N),st:new Float32Array(3*N),mf0:new Uint8Array(N),u:new Float32Array(N),tK:new Float32Array(N),tSt:new Float32Array(N),p0:new Float32Array(3*N),vk:new Float32Array(3*N),sp:new Float32Array(3*N),tSa:new Float32Array(N),tSb:new Float32Array(N),sa:new Float32Array(3*N),sb:new Float32Array(3*N),
+  tS:new Float32Array(N),tP:new Float32Array(N),t1:new Float32Array(N),t2:new Float32Array(N),tA:new Float32Array(N),tB:new Float32Array(N),tC:new Float32Array(N),w:new Float32Array(N)};
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random());
+// Inner wall radius of the vacuum system at height y (matches the lathe profiles above)
+const Rw=y=>y<.09?Math.max(.012,Math.sqrt(Math.max(0,.0025-y*y))):y<.10?AP:y<.14?.03:y<.15?AP:y<.18?.012:y<.22?.026:y<.26?.012:y<.30?.026:y<.34?.012:y<.486?AP:y<.534?.03:y<.55?AP:y<.996?.058:y<1.03?.058-(y-.996)/.034*.042:.016;
+const m={x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0};
+function march(tmax,dt=.0005){while(m.t<tmax){const x=m.x+m.vx*dt,vy=m.vy-G*dt,y=m.y+vy*dt,z=m.z+m.vz*dt;if(x*x+z*z>Rw(y)**2){if(dt>4e-5)march(m.t+dt*1.01,dt/16);return true}m.x=x;m.y=y;m.z=z;m.vy=vy;m.t+=dt}return false}
+function seed(){const SV=.012,SC=.0022;                    // 1.5 µK -> 1.2 cm/s per axis
+  for(let i=0;i<N;i++){const j=3*i;A.c[i]=TL*Math.random()**.8;A.u[i]=Math.random();A.w[i]=20+30*Math.random();A.mf0[i]=Math.random()<.2?1:0;
+    const a=2*PI*Math.random(),z=2*Math.random()-1,s=Math.sqrt(1-z*z)*.036;A.st[j]=s*Math.cos(a);A.st[j+1]=z*.036;A.st[j+2]=s*Math.sin(a);
+    for(let k=0;k<3;k++){A.cl[j+k]=SC*gauss();A.v[j+k]=SV*gauss()}
+    const ev=t=>t-(A.cl[j+1]+A.v[j+1]*(t-TM))/vy(t);
+    A.tS[i]=ev(tSel);A.tP[i]=ev(tPush);A.t1[i]=ev(tR1);A.t2[i]=ev(tR2);A.tA[i]=ev(tD1);A.tB[i]=ev(tRep);A.tC[i]=ev(tD2);A.tK[i]=A.tSt[i]=9;
+    const at=t=>{m.t=t;m.x=A.cl[j]+A.v[j]*(t-TM);m.y=A.cl[j+1]+A.v[j+1]*(t-TM)+yc(t);m.z=A.cl[j+2]+A.v[j+2]*(t-TM);m.vx=A.v[j];m.vy=A.v[j+1]+vy(t);m.vz=A.v[j+2]};
+    const kick=(x,y,z)=>{A.tK[i]=m.t;A.p0[j]=m.x;A.p0[j+1]=m.y;A.p0[j+2]=m.z;A.vk[j]=m.vx+=x;A.vk[j+1]=m.vy+=y;A.vk[j+2]=m.vz+=z;march(m.t+.08);stick()};
+    const stick=()=>{A.tSt[i]=m.t;A.sp[j]=m.x;A.sp[j+1]=m.y;A.sp[j+2]=m.z};
+    if(!A.mf0[i]){at(A.tP[i]);kick(1+.6*Math.random(),.3*(Math.random()-.5),-.25-.35*Math.random())}      // pushed by the light sheet
+    else{at(T0);const tc=Math.random()<.8?T0+Math.random()*((Math.random()<.7?tLow:tD1-.01)-T0):9;                              // background-gas collision (tuned)
+      if(march(Math.min(tc,tD1-.01))){const t=m.t;if(m.z>0){A.cl[j+2]*=-1;A.v[j+2]*=-1}at(t);stick()}                                         // clipped by an aperture
+      else if(tc<9){const a=2*PI*Math.random(),u=2*Math.random()-1,r=5*Math.sqrt(1-u*u);kick(r*Math.cos(a),5*u,-Math.abs(r*Math.sin(a)))}
+      if(A.tSt[i]===9)for(const[te,T,Sp]of[[A.tA[i],A.tSa,A.sa],[A.tC[i],A.tSb,A.sb]]){at(te);m.vx+=1.2;m.vz-=.4;march(te+.08);T[i]=m.t;Sp[j]=m.x;Sp[j+1]=m.y;Sp[j+2]=m.z}}}}   // where the detection light will push it
+seed();
+const pos=new Float32Array(3*N),col=new Float32Array(4*N),sz=new Float32Array(N),ageo=new THREE.BufferGeometry();
+ageo.setAttribute('position',new THREE.BufferAttribute(pos,3));ageo.setAttribute('col',new THREE.BufferAttribute(col,4));ageo.setAttribute('sz',new THREE.BufferAttribute(sz,1));
+ageo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.5,0),2);
+const amat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{px:{value:1000},mn:{value:3}},
+  vertexShader:'attribute vec4 col;attribute float sz;uniform float px,mn;varying vec4 vc;void main(){vc=col;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=col.a<.01?0.:max(sz*px/-mv.z,mn*sz/.0011);}',
+  fragmentShader:'varying vec4 vc;void main(){float d=length(gl_PointCoord-.5);if(d>.5||vc.a<.01)discard;gl_FragColor=vec4(vc.rgb,vc.a*smoothstep(.5,.3,d));}'});
+const atoms=new THREE.Points(ageo,amat);atoms.renderOrder=5;scene.add(atoms);
+const C={f2:[.96,.76,.07],f1:[.09,.65,.78],sup:[.6,.47,1],fl:[1,1,.92],wall:[.66,.68,.7]};
+let n1=0,n2=0,phE=0,shot=0;
+function atomsAt(t,rt){const P=.5*(1+Math.cos(2*PI*det*TR+phE*D)),Y=yc(t),jig=t<TD?.0006:t<TM?.0006-.00045*(t-TD)/(TM-TD):0,gone=q=>.8*clamp(1-q/.25,0,1);n1=n2=0;
+  for(let i=0;i<N;i++){const j=3*i,k=4*i,mf=A.mf0[i];let x,y,z,a=1,c=C.f2,s=.0011;
+    if(t>=A.tSt[i]){x=A.sp[j];y=A.sp[j+1];z=A.sp[j+2];c=C.wall;a=gone(t-A.tSt[i])}                       // stuck to a wall
+    else if(t>A.tK[i]){const q=t-A.tK[i];x=A.p0[j]+A.vk[j]*q;y=A.p0[j+1]+A.vk[j+1]*q-.5*G*q*q;z=A.p0[j+2]+A.vk[j+2]*q;if(mf)c=A.tK[i]>A.t1[i]?C.sup:C.f1}
+    else{const dt=Math.max(0,t-TM);x=A.cl[j]+A.v[j]*dt;y=A.cl[j+1]+A.v[j+1]*dt+Y;z=A.cl[j+2]+A.v[j+2]*dt;
+      if(t<TM){const q=t-A.c[i],f=q<0?.4+.6*clamp(-q/.04,0,1.2):.4*Math.exp(-q/.012);a=q<-.04?0:q<0?.55*(1+q/.04):1;
+        x+=A.st[j]*f+jig*Math.sin(A.w[i]*rt+i);y+=A.st[j+1]*f+jig*Math.sin(A.w[i]*1.3*rt+2*i);z+=A.st[j+2]*f+jig*Math.cos(A.w[i]*.8*rt+i)}
+      if(mf){if(t>A.tS[i])c=C.f1;if(t>A.t1[i])c=C.sup;
+        if(t>A.t2[i]){const up=A.u[i]<P,te=up?A.tA[i]:A.tC[i],q=t-te;c=up||t>A.tB[i]?C.f2:C.f1;
+          if(q>0){up?n2++:n1++;const T=up?A.tSa[i]:A.tSb[i],Sp=up?A.sa:A.sb;                      // counted, then pushed into the wall
+            if(t<T){x+=1.2*q;z-=.4*q;if(q<.008){c=C.fl;s=.0028}}else{x=Sp[j];y=Sp[j+1];z=Sp[j+2];c=C.wall;a=gone(t-T)}}}}}
+    pos[j]=x;pos[j+1]=y;pos[j+2]=z;col[k]=c[0];col[k+1]=c[1];col[k+2]=c[2];col[k+3]=a;sz[i]=s}
+  ageo.attributes.position.needsUpdate=ageo.attributes.col.needsUpdate=ageo.attributes.sz.needsUpdate=true}
+// soft halo so the millimetre-size cloud is findable when zoomed out
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false,map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})()}));
+halo.renderOrder=6;scene.add(halo);
+// photons marching along the trap beams
+const NP=72,pp=new Float32Array(3*NP),pc=new Float32Array(3*NP),pgeo=new THREE.BufferGeometry();
+pgeo.setAttribute('position',new THREE.BufferAttribute(pp,3));pgeo.setAttribute('color',new THREE.BufferAttribute(pc,3));
+const photons=new THREE.Points(pgeo,new THREE.PointsMaterial({size:3.5,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}));photons.renderOrder=4;scene.add(photons);
+
+// ---------- HUD ----------
+const SEG=[[0,'collect'],[TL,'cool'],[TM,'↑ select'],[tR1,'free flight, 0.5 s'],[tR2,'↓'],[tD1,'count'],[tD2+.02,'']];
+$('bar').innerHTML=SEG.map(([t,n],i)=>`<span style="width:${((SEG[i+1]?.[0]??CYC)-t)/CYC*100}%">${n}</span>`).join('')+'<div id="win"></div><div id="cur"></div>';
+const lbBox=$('labels');let lbs=[];
+function setStage(i){if(i===si&&lbs.length)return;si=i;S=ST[i];tc=S.win[0];hold=0;
+  document.querySelectorAll('.step').forEach((e,k)=>e.classList.toggle('on',k===i));
+  $('stn').textContent=S.name;view.classList.toggle('facts',S.id==='facts');
+  $('win').style.cssText=`left:${S.win[0]/CYC*100}%;width:${S.win[1]-S.win[0]<CYC?(S.win[1]-S.win[0])/CYC*100:0}%`;
+  lbBox.innerHTML='';lbs=S.lb.map(l=>{const e=document.createElement('div');e.className='lb'+(l[4]?' l':'');e.textContent=l[0];if(l[5]){const c=document.createElement('canvas');c.id='scope';e.appendChild(c)}lbBox.appendChild(e);return{e,l}});
+  if(!lbs.length)lbs=[{e:document.createElement('i'),l:['',0,0,0]}];
+  const showB=['sel','p1','drift','p2','det','loop'].includes(S.id)&&true;$('side').style.display=showB?'':'none'}
+const V=new THREE.Vector3();
+function placeLabels(w,h){for(const{e,l}of lbs){const p=typeof l[1]==='function'?l[1]():l.slice(1,4);V.set(p[0],p[1],p[2]).project(cam);
+  const x=(V.x+1)/2*w,y=(1-V.y)/2*h,ok=V.z<1&&x>0&&x<w&&y>20&&y<h-50,ew=e.offsetWidth;
+  e.style.opacity=ok?1:0;e.style.transform=`translate(${l[4]?Math.max(2,x-ew-16):Math.min(w-ew-2,x+16)}px,${y-11}px)`}}
+const bl=$('bloch').getContext('2d');
+function bloch(t){const R=74,cx=112,cy=116,ink=cssc('--ink'),dim=cssc('--grid');let b=[0,0,1],cap='F = 2, all sublevels',tw=.011;
+  const ease=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};
+  if(t>tSel-tw/2){const a=PI*ease((t-tSel+tw/2)/tw);b=[0,Math.sin(a),Math.cos(a)];cap='F = 1, m = 0'}
+  if(t>tR1-.01){const a=PI/2*ease((t-tR1+.01)/.02);b=[0,Math.cos(a),-Math.sin(a)];cap='half flip'}
+  if(t>tR1+.01){const ps=2*PI*det*clamp(t-tR1,0,TR)+(t>tR2-.01?phE*D:0);b=[-Math.sin(ps),Math.cos(ps),0];cap=Math.abs(det)<.01?'phase holds still':'phase slipping'}
+  if(t>tR2-.01){const a=PI/2*ease((t-tR2+.01)/.02),ps=2*PI*det*TR+phE*D,y=Math.cos(ps);b=[-Math.sin(ps),y*Math.cos(a),y*Math.sin(a)];cap='P(F = 2) = '+(.5*(1+y)).toFixed(2)}
+  if(t>tD2+.015||t<TM)cap=t<TM?'F = 2, all sublevels':'measured';
+  const ca=Math.cos(35*D),sa=Math.sin(35*D),sb=Math.sin(20*D),cb=Math.cos(20*D),ex=b[0]*ca-b[1]*sa,ed=b[0]*sa+b[1]*ca,px=cx+R*ex,py=cy-R*(b[2]*cb-ed*sb);
+  bl.clearRect(0,0,224,224);bl.lineWidth=2;bl.strokeStyle=dim;bl.beginPath();bl.arc(cx,cy,R,0,7);bl.stroke();bl.beginPath();bl.ellipse(cx,cy,R,R*sb,0,0,7);bl.stroke();
+  bl.beginPath();bl.moveTo(cx,cy-R*cb);bl.lineTo(cx,cy+R*cb);bl.stroke();
+  bl.fillStyle=cssc('--dim');bl.font='22px "IBM Plex Mono",monospace';bl.textAlign='center';bl.fillText('F=2',cx,22);bl.fillText('F=1',cx,220);
+  const z=b[2],cl=Math.abs(z)<.6?cssc('--sup'):z>0?cssc('--f2'):cssc('--f1');
+  bl.strokeStyle=bl.fillStyle=t>tD2+.015?dim:cl;bl.lineWidth=5;bl.lineCap='round';bl.beginPath();bl.moveTo(cx,cy);bl.lineTo(px,py);bl.stroke();bl.beginPath();bl.arc(px,py,8,0,7);bl.fill();
+  $('bcap').textContent=cap}
+// Ramsey fringe plot
+const fc=$('fringe'),fx=fc.getContext('2d');
+function fringe(){const w=fc.clientWidth,h=fc.clientHeight,r=Math.min(devicePixelRatio,2);if(!w)return;if(fc.width!==w*r){fc.width=w*r;fc.height=h*r}
+  fx.setTransform(r,0,0,r,0,0);fx.clearRect(0,0,w,h);const L=30,B=h-22,T=8,X=d=>L+(d+3)/6*(w-L-6),Yp=p=>B-p*(B-T),dim=cssc('--dim');
+  fx.font='11px "IBM Plex Mono",monospace';fx.fillStyle=dim;fx.strokeStyle=cssc('--grid');fx.lineWidth=1;fx.textAlign='center';
+  for(let d=-3;d<=3;d++){fx.beginPath();fx.moveTo(X(d),T);fx.lineTo(X(d),B);fx.stroke();fx.fillText(d+(d===3?' Hz':''),X(d)-(d===3?10:0),h-6)}
+  fx.textAlign='right';for(const p of[0,.5,1]){fx.beginPath();fx.moveTo(L,Yp(p));fx.lineTo(w-6,Yp(p));fx.stroke();fx.fillText(p,L-5,Yp(p)+4)}
+  fx.strokeStyle=cssc('--ink');fx.lineWidth=1.5;fx.beginPath();for(let i=0;i<=240;i++){const d=-3+i/40,p=.5*(1+Math.cos(2*PI*d*TR+phs*D));i?fx.lineTo(X(d),Yp(p)):fx.moveTo(X(d),Yp(p))}fx.stroke();
+  fx.fillStyle=cssc('--sup');for(const q of dots){fx.globalAlpha=.75;fx.beginPath();fx.arc(X(q.d),Yp(q.p),3,0,7);fx.fill()}fx.globalAlpha=1;
+  const p=.5*(1+Math.cos(2*PI*det*TR+phs*D));fx.strokeStyle=fx.fillStyle=cssc('--ac');fx.lineWidth=2;fx.beginPath();fx.moveTo(X(det),T);fx.lineTo(X(det),B);fx.stroke();fx.beginPath();fx.arc(X(det),Yp(p),5,0,7);fx.fill();
+  if(!phs){const y=Yp(.5);fx.lineWidth=1.5;fx.beginPath();fx.moveTo(X(-.5),y);fx.lineTo(X(.5),y);fx.moveTo(X(-.5),y-4);fx.lineTo(X(-.5),y+4);fx.moveTo(X(.5),y-4);fx.lineTo(X(.5),y+4);fx.stroke();fx.textAlign='left';fx.fillText('1 Hz wide',X(.5)+5,y+4)}
+  $('dv').textContent=(det>0?'+':det<0?'−':'')+Math.abs(det).toFixed(2)+' Hz';$('pfill').style.width=p*100+'%';
+  $('pst').textContent=`In 0.5 s the two phases slip ${Math.abs(det*TR).toFixed(2)} of a turn${phs?`, and the second pulse is stepped ${phs>0?'+':'−'}90°`:''}. ${Math.round(p*100)}% of atoms end in F = 2 (yellow), ${100-Math.round(p*100)}% in F = 1 (blue).`;
+  $('pht').textContent=phs?'With a 90° step the whole pattern slides sideways, so zero error sits half-way up the steep slope. A small error now moves the answer a lot, and up or down tells you which way.':'With no phase step, zero error sits on top of the peak. The top is flat, so a small error barely changes the answer and doesn\'t show which way it is.'}
+function shotDone(){}
+// one quick shot at detuning d: each surviving atom lands in F=2 with probability P
+function quick(d){let n=0,k=0;for(let i=0;i<N;i++)if(A.mf0[i]&&A.tSt[i]===9)n++;const P=.5*(1+Math.cos(2*PI*d*TR+phs*D));for(let j=0;j<n;j++)if(Math.random()<P)k++;if(n)dots.push({d,p:k/n});if(dots.length>240)dots.shift()}
+let sweep=null,swNext=0;
+$('det').oninput=e=>{sweep=null;det=+e.target.value;quick(det);fringe()};
+function setPh(p){phs=p;dots=[];document.querySelectorAll('#phs .chip').forEach(b=>b.dataset.p&&b.setAttribute('aria-pressed',+b.dataset.p===p));fringe()}
+$('phs').onclick=e=>{const b=e.target.closest('.chip[data-p]');if(b)setPh(+b.dataset.p)};
+$('scan').onclick=()=>{dots=[];sweep=swNext=-3};
+
+// step 11: playback speed and a scope view of the 5 MHz output
+const CH=ST.find(x=>x.id==='chain');
+function setSpd(v){CH.sp=v;document.querySelectorAll('#spd .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v))}
+$('spd').onclick=e=>{const b=e.target.closest('.chip');if(b)setSpd(+b.dataset.v)};setSpd(.15);
+// tiny scope trace under the '5 MHz out' label
+function scope(rt){const sc=$('scope');if(!sc)return;const sx=sc.getContext('2d'),w=88,h=26,r=Math.min(devicePixelRatio,2);if(sc.width!==w*r){sc.width=w*r;sc.height=h*r}
+  sx.setTransform(r,0,0,r,0,0);sx.clearRect(0,0,w,h);sx.strokeStyle='rgba(120,255,170,.22)';sx.lineWidth=1;sx.beginPath();sx.moveTo(0,h/2);sx.lineTo(w,h/2);sx.stroke();
+  const Y=x=>h/2-h*.36*Math.sin(2*PI*x/w*9),sw=(rt*.6%1.3)*w;
+  sx.strokeStyle='#5dff9a';sx.lineWidth=1.2;sx.shadowColor='#5dff9a';sx.shadowBlur=3;sx.beginPath();for(let x=0;x<=w;x+=.5)x?sx.lineTo(x,Y(x)):sx.moveTo(x,Y(x));sx.stroke();
+  if(sw<w){sx.fillStyle='#eafff2';sx.beginPath();sx.arc(sw,Y(sw),1.8,0,7);sx.fill()}sx.shadowBlur=0}
+
+// facts
+const FACTS=[['6 clocks, 2 sites','NRF2 to NRF5 run in Washington, DC. NRF6 and NRF7 went to the Alternate Master Clock in Colorado.',[5]],
+ ['Since 2011','The four Washington fountains have run continuously since 2011, with over 99.5% uptime in their first 4.5 years.',[5,6]],
+ ['Clocks, not standards','Most fountains run for a few weeks at a time to calibrate other clocks. These run nonstop and are reported to the BIPM as clocks, the first cold-atom clocks to feed the free-running atomic timescale.',[4,6]],
+ ['Why rubidium?','Caesium defines the second, but cold rubidium atoms disturb each other far less when they collide, and rubidium\'s 780 nm light can be made from telecom lasers.',[6,7]],
+ ['±14 ns in 12 years','The best fountain, NRF5, stayed within 14 ns of the BIPM\'s best timescale over 12 years. That is about 4 parts in 10¹⁷, or one second in roughly 850 million years.',[6]],
+ ['20 ps per day','Typical time deviation between fountains after a day of averaging.',[4]],
+ ['Quartz is the limit','Shot-to-shot noise comes mostly from the quartz oscillator, at about 2 × 10⁻¹³ after one second. The atoms themselves would allow about 5 × 10⁻¹⁴.',[6]],
+ ['Mystery steps','Each fountain shows a small jump in frequency about 1.5 times a year, a few parts in 10¹⁶. As of 2016 nobody knew why.',[5]],
+ ['1,560 → 780 nm','Today\'s laser system is a telecom fibre laser, amplified and frequency-doubled to give 1 W at 780 nm.',[6]],
+ ['≈ 1 in 100','Rough share of the trapped atoms that end up being counted: about a fifth survive state selection, and 5 to 10% of those return. (Estimate from this model.)',[1]],
+ ['Not the SI second','Rubidium is a "secondary representation" of the second. USNO uses the fountains for long-term stability, not as a tie to the caesium definition.',[9,4]],
+ ['A Nobel connection','The clocks rest on laser cooling and trapping, which earned the 1997 physics prize. USNO\'s photo caption notes that laureate William Phillips is standing at the right.',[1,8]]];
+const fh=FACTS.map(f=>`<div class="fact"><b>${f[0]}</b>${f[1]}<sup>${f[2].map(n=>`<a href="#r${n}">${n}</a>`).join(',')}</sup></div>`).join('');
+$('fgrid').innerHTML='<h3>Worth knowing</h3>'+fh;$('finline').innerHTML=fh;
+
+// ---------- interaction ----------
+const steps=[...document.querySelectorAll('.step')],mob=()=>innerWidth<=860;
+function pick(){const line=innerHeight*(mob()?.72:.4);let b=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)b=i});setStage(b)}
+addEventListener('scroll',pick,{passive:true});
+let yawOff=0,drag=null;
+view.addEventListener('pointerdown',e=>{if(e.target.closest('#tl,#facts'))return;drag={x:e.clientX,y:yawOff};view.style.cursor='grabbing'});
+addEventListener('pointermove',e=>{if(drag)yawOff=clamp(drag.y-(e.clientX-drag.x)*.35,-75,75)});
+addEventListener('pointerup',()=>{drag=null;view.style.cursor=''});addEventListener('pointercancel',()=>{drag=null});
+$('pp').onclick=()=>{playing=!playing;$('pp').textContent=playing?'Pause':'Play';$('pp').setAttribute('aria-label',playing?'Pause animation':'Play animation')};
+if(!playing)$('pp').textContent='Play';
+const dlg=$('notes');$('noteBtn').onclick=()=>dlg.showModal();$('noteLink').onclick=e=>{e.preventDefault();dlg.showModal()};
+dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()};
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();fringe()}
+new ResizeObserver(size).observe(view);
+
+// ---------- loop ----------
+const cur={y:.34,h:3,w:1.5,yaw:30,el:9,open:0,ext:0};let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000),rt=now/1000;last=now;
+  if(sweep!==null){sweep+=dt*1.2;while(swNext<=Math.min(3,sweep)+1e-9){quick(swNext);swNext+=.1}det=Math.min(3,sweep);if(sweep>=3){sweep=null;det=0}$('det').value=det;fringe()}
+  if(playing){if(hold>0){hold-=dt;if(hold<=0){shot++;seed();tc=S.win[0]}}else{tc+=dt*S.sp;if(tc>=S.win[1]){tc=S.win[1];hold=S.id==='chain'?.001:.5}}}
+  const k=1-Math.exp(-dt*3.2);for(const p in cur)cur[p]+=(S[p]-cur[p])*k;
+  const w=view.clientWidth,h=view.clientHeight,tan=Math.tan(cam.fov*D/2),dist=Math.max(cur.h,cur.w/cam.aspect)/(2*tan),yaw=(cur.yaw+yawOff)*D,el=cur.el*D;
+  cam.position.set(dist*Math.sin(yaw)*Math.cos(el),cur.y+dist*Math.sin(el),dist*Math.cos(yaw)*Math.cos(el));cam.lookAt(0,cur.y,0);
+  const fo=1-cur.open;for(const m of fade){m.opacity=fo;m.depthWrite=fo>.98;m.transparent=fo<=.98}front.visible=fo>.02;ext.visible=cur.ext>.02;for(const m of extM)m.opacity=m.userData.o*cur.ext;sig.material.opacity=cur.ext;
+  if(ext.visible){CB.forEach((b,i)=>{for(let k=0;k<5;k++)b.cv.getPoint((rt*.3+k/5)%1,V).toArray(sgp,3*(5*i+k))});sgeo.attributes.position.needsUpdate=true}edges.material.opacity=.3*cur.open;
+  phE=S.id==='p2'?phs:shot%2?-90:90;atomsAt(tc,rt);amat.uniforms.px.value=renderer.domElement.height/(2*tan);amat.uniforms.mn.value=2.2*renderer.getPixelRatio();
+  // light and fields follow the shot clock
+  const on=tc<T0,near=(t,a,b)=>tc>t-a&&tc<t+b;
+  beamMat.opacity=on?.14:.02;photons.visible=on&&cur.open>.5;mat.coil.emissiveIntensity=tc<TL?1.6:tc<TD?1.6*(TD-tc)/(TD-TL):0;
+  if(on){const lau=tc>TM;for(let i=0;i<NP;i++){const b=i%6,k3=K[b>>1],up=b&1?1:-1,s=(((i/NP*6+b*.37+rt*(lau?.9:.5))%1)-.5)*.2*up,c=lau?(up>0?[1,.62,.2]:[.55,.08,.1]):[.95,.25,.25];
+    pp[3*i]=k3.x*s;pp[3*i+1]=k3.y*s;pp[3*i+2]=k3.z*s;pc[3*i]=c[0];pc[3*i+1]=c[1];pc[3*i+2]=c[2]}pgeo.attributes.position.needsUpdate=pgeo.attributes.color.needsUpdate=true}
+  const detOn=near((tD1+tD2)/2,.04,.04);sheet.d2.material.opacity=near(tPush,.015,.03)||detOn?.75:.06;sheet.d1.material.opacity=detOn?.75:.06;sheet.rep.material.opacity=detOn?.7:.05;
+  mw.sel.material.opacity=near(tSel,.008,.008)?.5:.08;mw.ram.material.opacity=near(tR1,.012,.012)||near(tR2,.012,.012)?.5:.14+.03*Math.sin(rt*9);
+  const hs=Math.max(.02,dist/amat.uniforms.px.value*28*renderer.getPixelRatio()),inF=tc>=T0&&tc<tD2;halo.position.set(0,yc(tc),0);halo.scale.setScalar(hs);
+  halo.material.opacity=cur.open*(tc<TM?tc/TM:inF?1:0)*clamp((hs-.03)/.05,0,.55);halo.material.color.setRGB(...(tc<tSel?C.f2:tc<tR1?C.f1:tc<tR2?C.sup:C.f2));
+  renderer.render(scene,cam);placeLabels(w,h);
+  $('cur').style.left=tc/CYC*100+'%';$('clk').textContent=`t = ${(tc*1000).toFixed(tc>.34&&S.sp<.01?2:0).padStart(4,' ')} ms · ${S.sp>=1?'real time':Math.round(1/S.sp)+'× slower'}`;if(S.id==='chain')scope(rt);
+  if($('side').style.display!=='none'){bloch(tc);$('cnt').innerHTML=tc>tD1-.02?`<span>phase step</span><b>${phE>0?'+':phE<0?'−':''}${Math.abs(phE)}°</b><span>N₂</span><b>${n2}</b><span>N₁</span><b>${n1}</b><span>N₂/(N₁+N₂)</span><b>${n1+n2?(n2/(n1+n2)).toFixed(2):'–'}</b>`:''}}
+size();pick();requestAnimationFrame(frame);
+}
+</script>
+</body></html>
