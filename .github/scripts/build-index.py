@@ -30,13 +30,14 @@ for f in sorted(pages.glob("*.html")):
 :root{{color-scheme:light dark}}
 body{{font:17px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:40px 20px}}
 h1{{margin:0 0 4px}}ul{{list-style:none;padding:0}}li{{padding:14px 0;border-top:1px solid #8884}}
-a{{font-weight:600}}p{{margin:4px 0 0;opacity:.75}}
+a{{font-weight:600}}footer{{border-top:1px solid #8884;padding-top:14px;font-size:15px}}p{{margin:4px 0 0;opacity:.75}}
 </style></head><body>
 <h1>Random</h1>
-<p>Random stuff Jeff Geerling is testing or working on. Source: <a href="https://github.com/geerlingguy/random">geerlingguy/random</a>.</p>
+<p>Random stuff I'm testing or working on.</p>
 <ul>
 {chr(10).join(items)}
 </ul>
+<footer><a href="https://github.com/geerlingguy/random">GitHub Source</a> · <a href="https://www.jeffgeerling.com/">Jeff Geerling</a></footer>
 </body></html>
 """, encoding="utf-8")
 print(f"Indexed {len(items)} page(s).")

@@ -4,9 +4,9 @@ Random stuff I'm testing or working on.
 
 ## A list of stuff
 
-  - [Antenna Pattern Lab](https://geerlingguy.github.io/random/antenna-pattern-lab.html): A page to visualize different RF antenna patterns in 3D.
+  - [Antenna Pattern Lab](https://random.jeffgeerling.com/antenna-pattern-lab.html): A page to visualize different RF antenna patterns in 3D.
 
-All pages are listed at [geerlingguy.github.io/random](https://geerlingguy.github.io/random/).
+All pages are listed at [random.jeffgeerling.com](https://random.jeffgeerling.com/).
 
 ## Adding a page
 
@@ -19,10 +19,6 @@ python3 .github/scripts/build-index.py pages && open pages/index.html
 ```
 
 (The generated `pages/index.html` is ignored by git.)
-
-## GitHub Pages setup
-
-In the repository's Settings > Pages, set Source to **GitHub Actions**.
 
 ## License
 

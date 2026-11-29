@@ -20,7 +20,7 @@ header{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;borde
 header h1{font-size:17px;font-weight:600;margin:0;white-space:nowrap}
 header p{margin:0;color:var(--dim);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid var(--ln);border-radius:8px;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:var(--dim)}.hs{display:none}
+.btn:hover{border-color:var(--dim)}.crumb{color:var(--dim);font-weight:400;text-decoration:none}a.crumb:hover{color:var(--ac)}.hs{display:none}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .app{display:grid;grid-template-columns:304px minmax(0,1fr) 372px;height:calc(100dvh - 52px)}
 #ctl,#ana{overflow-y:auto;background:var(--pn);padding:14px 16px 24px}
@@ -100,7 +100,7 @@ dialog ul{padding-left:20px}
  #ana .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 }
 @media(max-width:760px){
- header p{display:none}header{padding:0 12px;gap:8px}header h1{font-size:16px;flex:1}.hm{display:none}.hs{display:inline}
+ header p,.crumb{display:none}header{padding:0 12px;gap:8px}header h1{font-size:16px;flex:1}.hm{display:none}.hs{display:inline}
  .app{display:flex;flex-direction:column}
  #view{order:1;height:54dvh;min-height:300px}
  #ctl{order:2;position:static;height:auto;border-right:0;border-top:1px solid var(--ln)}
@@ -114,7 +114,7 @@ dialog ul{padding-left:20px}
 }
 @media(prefers-reduced-motion:reduce){#busy{transition:none}}
 </style></head><body>
-<header><h1>Antenna Pattern Lab</h1><p>Real wire-antenna physics, solved in your browser</p>
+<header><h1><a class="crumb" href="https://random.jeffgeerling.com/">random</a><span class="crumb"> / </span>Antenna Pattern Lab</h1><p>Real wire-antenna physics, solved in your browser</p>
 <button class="btn" id="howBtn">How it <span class="hm">works</span></button><button class="btn" id="refBtn"><span class="hm">References</span><span class="hs">Refs</span></button></header>
 <div class="app">
 <aside id="ctl">
@@ -191,7 +191,7 @@ dialog ul{padding-left:20px}
 <li><a href="https://www.nist.gov/document/bin-2504pdf">The history of WWVB</a>, NIST (PDF). The towers, the top hat and the helix house.</li>
 <li><a href="https://www.qsl.net/n7fan/comm/amateur/ht_ops.htm">Getting the Most from Your Hand-Held Transceiver</a>, N7FAN. Rubber ducks, quarter waves and tiger tails, with real-world range figures.</li>
 <li><a href="https://www.arrl.org/antenna-modeling-for-beginners">Antenna Modeling for Beginners</a>, ARRL. Next steps if you want to model your own antennas in EZNEC or 4nec2.</li>
-</ul></div></dialog>
+</ul><p>More tools at <a href="https://random.jeffgeerling.com/">random.jeffgeerling.com</a>, by <a href="https://www.jeffgeerling.com/">Jeff Geerling</a>.</p></div></dialog>
 <script type="text/plain" id="asrc">// Antenna catalogue: geometry in metres (x=E, y=N, z=up) built for design frequency f0.
 const LAMf=f=>299.792458/f, DEG=Math.PI/180;
 function htModel(f0,h,o){const l=299.792458/f0,W=0.06,Dp=0.035,Hb=0.12,r=0.0015,z0=h,z1=h+Hb,w=[];
