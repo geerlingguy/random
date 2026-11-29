@@ -4,9 +4,9 @@ Random stuff I'm testing or working on.
 
 ## A list of stuff
 
-  - [Antenna Pattern Lab](https://geerlingguy.github.io/random/antenna-pattern-lab.html): A page to visualize different RF antenna patterns in 3D.
+  - [Antenna Pattern Lab](https://random.jeffgeerling.com/antenna-pattern-lab.html): A page to visualize different RF antenna patterns in 3D.
 
-All pages are listed at [geerlingguy.github.io/random](https://geerlingguy.github.io/random/).
+All pages are listed at [random.jeffgeerling.com](https://random.jeffgeerling.com/).
 
 ## Adding a page
 
@@ -22,7 +22,9 @@ python3 .github/scripts/build-index.py pages && open pages/index.html
 
 ## GitHub Pages setup
 
-In the repository's Settings > Pages, set Source to **GitHub Actions**.
+  1. In the repository's Settings > Pages, set Source to **GitHub Actions**.
+  2. Add a DNS `CNAME` record: `random.jeffgeerling.com` → `geerlingguy.github.io` (DNS only, not proxied, so GitHub can issue the TLS certificate).
+  3. In Settings > Pages, set Custom domain to `random.jeffgeerling.com`, wait for the DNS check, then tick **Enforce HTTPS**.
 
 ## License
 
