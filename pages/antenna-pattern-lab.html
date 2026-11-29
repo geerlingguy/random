@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Antenna Pattern Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm bench instrument that teaches; numbers first, words on demand.
+   IDEA: an antenna range readout: the far-field plot, its two classic cuts, and the meter panel.
+   PICTURE: the live 3D pattern with the real antenna wires (coloured by current) at its centre.
+   COLOUR and TYPE: graphite or paper ground, plasma heat scale, one magenta signal accent; IBM Plex Sans + Mono.
+   LAYOUT: controls | pattern | analysis on desktop; pattern first, then controls and analysis on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#eceeed,#111315);--pn:light-dark(#fbfbfa,#191c20);--ln:light-dark(#d6dbd9,#2a3036);--ink:light-dark(#141a1d,#e7ebee);--dim:light-dark(#5d686e,#8e99a2);--ac:light-dark(#b0164f,#ff6b9c);--grid:light-dark(#b4bdc1,#3b434b);--chip:light-dark(#e3e7e5,#23272c);--chipon:light-dark(#141a1d,#e7ebee);--chipink:light-dark(#fbfbfa,#111315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.num,output,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--ln);background:var(--pn)}
+header h1{font-size:17px;font-weight:600;margin:0;white-space:nowrap}
+header p{margin:0;color:var(--dim);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid var(--ln);border-radius:8px;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--dim)}.hs{display:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.app{display:grid;grid-template-columns:304px minmax(0,1fr) 372px;height:calc(100dvh - 52px)}
+#ctl,#ana{overflow-y:auto;background:var(--pn);padding:14px 16px 24px}
+#ctl{border-right:1px solid var(--ln)}#ana{border-left:1px solid var(--ln)}
+#view{position:relative;overflow:hidden;touch-action:none}
+#view canvas{display:block}
+h2{font-size:12px;font-weight:600;color:var(--dim);margin:18px 0 8px;display:flex;align-items:center;gap:6px}
+h2:first-child{margin-top:0}
+.i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--grid);background:none;color:var(--dim);font:600 11px/1 "IBM Plex Sans",sans-serif;cursor:help;padding:0;flex:none}
+.i:hover{color:var(--ink);border-color:var(--ink)}
+.antlist{display:grid;gap:4px}
+.ant{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:10px;padding:6px 8px;min-height:48px;cursor:pointer}
+.ant:hover{background:var(--chip)}
+.ant[aria-pressed=true]{background:var(--chip);border-color:var(--ink)}
+.ant svg{width:30px;height:30px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ant b{display:block;font-weight:500;font-size:14px;line-height:1.25}.ant small{display:block;color:var(--dim);font-size:12.5px;line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:999px;padding:0 11px;min-height:32px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--chipon);color:var(--chipink)}
+.chip:disabled{opacity:.45;cursor:default}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.big output{font-size:22px;font-weight:500}
+.sub{color:var(--dim);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
+.ticks{position:relative;height:18px;font-size:11.5px;color:var(--dim);margin:0 8px}
+.ticks button{position:absolute;transform:translateX(-50%);background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 2px;white-space:nowrap}
+.ticks button:hover{color:var(--ac)}
+details{border-top:1px solid var(--ln);margin-top:18px;padding-top:10px}
+summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}
+.row label{color:var(--dim)}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid var(--ln);border-radius:8px;min-height:36px;padding:0 8px}
+.switch{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;min-height:32px}
+.switch input{accent-color:var(--ac);width:18px;height:18px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{background:var(--bg);border-radius:10px;padding:9px 11px}
+.card .k{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:12.5px}
+.card .v{font:500 19px/1.25 "IBM Plex Mono",monospace;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.wide{grid-column:1/-1}
+.warn{color:var(--ac)}
+.fig{position:relative;height:280px;margin-top:4px}
+.fig.half{height:190px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.cap{font-size:12.5px;color:var(--dim);min-height:19px}
+.learn p{margin:0 0 10px;font-size:14.5px}
+.tries{display:grid;gap:6px}
+.try{font:inherit;font-size:14px;text-align:left;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px 11px;min-height:44px;cursor:pointer}
+.try:hover{border-color:var(--ac)}
+.try.on{border-color:var(--ac);box-shadow:inset 3px 0 var(--ac)}
+#trynote{font-size:14px;margin-top:8px;min-height:1em}
+#tip{position:absolute;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:5px 8px;font:12.5px/1.35 "IBM Plex Mono",monospace;display:none;white-space:nowrap;z-index:3}
+#legend{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--dim);display:grid;gap:5px;background:color-mix(in srgb,var(--pn) 80%,transparent);padding:8px 10px;border-radius:10px}
+#legend .bar{width:150px;height:8px;border-radius:2px}
+#legend .lr{display:flex;justify-content:space-between;width:150px}
+#hint{position:absolute;right:12px;bottom:12px;font-size:12px;color:var(--dim)}
+#busy{position:absolute;right:12px;top:12px;font-size:12px;color:var(--dim);background:color-mix(in srgb,var(--pn) 80%,transparent);padding:4px 9px;border-radius:999px;opacity:0;transition:opacity .2s}
+#busy.on{opacity:1}
+#cmp{position:absolute;left:12px;top:12px;font-size:12.5px;color:var(--dim);max-width:60%}
+#cmp b{color:var(--ink);font-weight:500}
+#pop{position:fixed;z-index:20;max-width:300px;background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.22);display:none}
+dialog{max-width:min(720px,92vw);border:1px solid var(--ln);border-radius:14px;background:var(--pn);color:var(--ink);padding:0}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .in{padding:20px 22px;max-height:80dvh;overflow:auto}
+dialog h3{margin:0 0 10px;font-size:20px}
+dialog h4{margin:16px 0 4px;font-size:15px}
+dialog p,dialog li{font-size:14.5px}
+dialog ul{padding-left:20px}
+.refs li{margin-bottom:8px}
+.refs a{color:var(--ac)}
+.close{float:right}
+@media(max-width:1180px){
+ .app{grid-template-columns:304px minmax(0,1fr);height:auto}
+ #ctl{position:sticky;top:0;height:100dvh;grid-row:1/3}
+ #view{height:64dvh;min-height:380px}
+ #ana{grid-column:2;border-left:0;border-top:1px solid var(--ln)}
+ #ana .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+@media(max-width:760px){
+ header p{display:none}header{padding:0 12px;gap:8px}header h1{font-size:16px;flex:1}.hm{display:none}.hs{display:inline}
+ .app{display:flex;flex-direction:column}
+ #view{order:1;height:54dvh;min-height:300px}
+ #ctl{order:2;position:static;height:auto;border-right:0;border-top:1px solid var(--ln)}
+ #ana{order:3;border-top:1px solid var(--ln)}
+ #ana .two{display:block}
+ .antlist{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;gap:6px}
+ .ant{flex:none;width:168px;scroll-snap-align:start;border-color:var(--ln)}
+ #legend .bar,#legend .lr{width:110px}
+ #hint{display:none}
+ .card .v{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){#busy{transition:none}}
+</style></head><body>
+<header><h1>Antenna Pattern Lab</h1><p>Real wire-antenna physics, solved in your browser</p>
+<button class="btn" id="howBtn">How it <span class="hm">works</span></button><button class="btn" id="refBtn"><span class="hm">References</span><span class="hs">Refs</span></button></header>
+<div class="app">
+<aside id="ctl">
+ <h2>Antenna</h2><div class="antlist" id="ants"></div>
+ <h2>Built for <button class="i" data-tip="band" aria-label="About bands">i</button></h2><div class="chips" id="bands"></div>
+ <h2>Operating frequency <button class="i" data-tip="freq" aria-label="About frequency">i</button></h2>
+ <div class="big"><output id="fv"></output><span class="sub" id="fx"></span></div>
+ <input type="range" id="f" min="0" max="1000" step="1" aria-label="Operating frequency"><div class="ticks" id="ft"></div>
+ <div class="sub" id="elen"></div>
+ <h2>Ground <button class="i" data-tip="ground" aria-label="About ground">i</button></h2><div class="chips" id="gnd"></div>
+ <div id="hwrap"><h2><span id="hlab">Height</span> <button class="i" data-tip="height" aria-label="About height">i</button></h2>
+ <div class="big"><output id="hv"></output><span class="sub" id="hm"></span></div>
+ <input type="range" id="h" min="0" max="1" step="0.005" aria-label="Height above ground"></div>
+ <div class="sub" id="gnote"></div>
+ <h2>Display <button class="i" data-tip="scale" aria-label="About scales">i</button></h2>
+ <div class="chips" id="sc"><button class="chip" data-s="db30">dB, 30 dB range</button><button class="chip" data-s="db40">dB, 40</button><button class="chip" data-s="lin">Linear field</button></div>
+ <label class="switch"><input type="checkbox" id="showAnt" checked> Antenna &amp; currents at centre</label>
+ <label class="switch"><input type="checkbox" id="showCuts" checked> Highlight the two cut planes</label>
+ <details id="adv"><summary>Advanced</summary>
+  <div id="opts"></div>
+  <label class="switch"><input type="checkbox" id="loss" checked> Copper conductor loss <button class="i" data-tip="loss" aria-label="About loss">i</button></label>
+  <h2>Link budget, free space <button class="i" data-tip="link" aria-label="About link budget">i</button></h2>
+  <div class="row"><label for="pw">Transmit power</label><select id="pw"><option>5</option><option>25</option><option selected>100</option><option>500</option><option>1500</option></select></div>
+  <div class="row"><label for="dist">Distance</label><output id="dv" class="num"></output></div>
+  <input type="range" id="dist" min="0" max="1000" step="1" aria-label="Distance">
+  <div class="row"><label for="rxg">Receive antenna gain (dBi)</label><select id="rxg"><option>0</option><option selected>2.15</option><option>6</option><option>10</option></select></div>
+  <div id="link" class="mono" style="font-size:13px;line-height:1.7"></div>
+  <h2>Solver</h2><div id="stats" class="sub"></div>
+ </details>
+</aside>
+<section id="view" aria-label="3D radiation pattern">
+ <div id="cmp"></div><div id="busy">solving…</div><div id="tip"></div>
+ <div id="legend"><div>Gain relative to peak</div><div class="bar" id="lbar"></div><div class="lr"><span id="lmin">−30 dB</span><span>peak</span></div>
+  <div id="ileg">Wire current</div><div class="bar" id="ibar"></div><div class="lr" id="ilr"><span>0</span><span>max</span></div></div>
+ <div id="hint">Drag to rotate · scroll or pinch to zoom · hover for gain</div>
+</section>
+<section id="ana">
+ <h2>Readout</h2><div class="cards" id="cards"></div>
+ <div class="two">
+  <div><h2>Azimuth cut <button class="i" data-tip="azcut" aria-label="About azimuth cut">i</button></h2><div class="fig"><canvas id="pAz"></canvas></div><div class="cap" id="cAz"></div></div>
+  <div><h2>Elevation cut <button class="i" data-tip="elcut" aria-label="About elevation cut">i</button></h2><div class="fig" id="figEl"><canvas id="pEl"></canvas></div><div class="cap" id="cEl"></div></div>
+ </div>
+ <div class="learn"><h2>About this antenna</h2><p id="ltext"></p><h2>Try this</h2><div class="tries" id="tries"></div><div id="trynote"></div></div>
+</section>
+</div>
+<div id="pop" role="tooltip"></div>
+<dialog id="how"><div class="in"><button class="btn close" data-close>Close</button><h3>How this works</h3>
+<p>Nothing here is a canned picture. Each antenna is a set of real wires with real dimensions. When you change anything, the page solves for the current on every wire segment and then integrates those currents into a far-field pattern. It uses the same family of methods as NEC-2, MININEC and EZNEC.</p>
+<h4>1. Currents: method of moments</h4>
+<p>Wires are cut into segments of about λ/10 to λ/25. A thin-wire electric-field integral equation with piecewise-linear (triangle) current basis functions and Galerkin testing gives an impedance matrix that is solved directly. Parasitic elements (Yagi), junctions (radials, discone, helix reflector) and loops all come out of the same solve. The LPDA's criss-cross feeder is a lossless transmission line of impedance Z₀ joining every element, terminated at the rear. Copper skin-effect loss is included.</p>
+<h4>2. Ground</h4>
+<p>Over ground, currents are solved with a perfect-ground image. The far field is then built from the direct wave plus a reflected wave weighted by the Fresnel reflection coefficients for horizontal and vertical polarization, using the soil's permittivity and conductivity. This is the MININEC approach, and it is accurate for the pattern shape at the heights shown. Feed impedance and loss for antennas very close to real (lossy) soil are approximate. Ground-fed antennas (the whip and WWVB) connect straight to the ground plane through image theory, and their radial-system loss is added as a series resistance at the feed. Surface and ground waves are not modelled: as in NEC's far-field plots, the pattern is zero at exactly 0° elevation over real ground.</p>
+<h4>3. Numbers</h4>
+<p>Gain is 4π × radiated intensity ÷ input power, so it includes conductor and ground losses. In free space the integrated pattern matches the input power to within a percent or two, which checks the solution. A ½ λ dipole comes out at 2.1 dBi and about 70 Ω, as the textbooks say.</p>
+<h4>Not modelled</h4>
+<ul><li>Feedline radiation (common-mode current), baluns, coax loss, insulation, and nearby buildings or trees.</li><li>Curved earth, terrain and the ionosphere. A pattern shows what leaves the antenna, not where it lands.</li><li>The collinear's phasing network, which is idealised as perfect in-phase feeds, and the J-pole's coax, which is idealised as a balanced feed at the tap.</li></ul>
+</div></dialog>
+<dialog id="refs"><div class="in"><button class="btn close" data-close>Close</button><h3>Further reading</h3>
+<ul class="refs">
+<li><a href="https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/resources/mit6_013s09_chap10">MIT OpenCourseWare 6.013, Ch. 10: Antennas and Radiation</a> (D. Staelin). Radiation from currents, directivity and gain, from first principles. Ch. 11 on common antennas is on the <a href="https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/pages/readings/">readings page</a>.</li>
+<li><a href="https://www.antenna-theory.com/basics/radpattern.php">Radiation Pattern</a>, antenna-theory.com (P. Bevelacqua). A short visual primer on 3D patterns and azimuth and elevation cuts.</li>
+<li><a href="https://antenna2.github.io/cebik/content/gup/gup3.html">Antennas from the Ground Up</a>, L. B. Cebik W4RNL. How to read azimuth and elevation plots, and why they're taken where they are.</li>
+<li><a href="https://antenna2.github.io/cebik/content/wire/high.html">How High is My Antenna?</a>, W4RNL. Height in wavelengths vs take-off angle for horizontal antennas.</li>
+<li><a href="https://antenna2.github.io/cebik/content/fdim/fdim4.html">10 Questions You Always Wanted to Pose to Your Vertical</a>, W4RNL. Verticals, radials and ground.</li>
+<li><a href="https://antenna2.github.io/cebik/content/mu/mu0.html">Modeling and Understanding Small Beams</a>, W4RNL. Yagi and parasitic-array behaviour.</li>
+<li><a href="https://antenna2.github.io/cebik/content/lpda/lpmod.html">So You Want to Build Your Own LPDA</a>, W4RNL. τ, σ, feeder impedance and the active region.</li>
+<li><a href="https://arrl.org/antenna-ground">The Effects of Real Ground on Antennas</a>, ARRL (QST, 1984 series). Why real soil differs from "perfect ground".</li>
+<li><a href="https://ARRL.org/files/file/QEX_Next_Issue/2016/March-April2016/Zavrel.pdf">Elevation and Pseudo-Brewster Angle Formation of Ground-Mounted Verticals</a>, R. Zavrel W7SX, QEX 2016 (PDF).</li>
+<li><a href="https://its.ntia.gov/publications/details?pub=2839">Linear High Frequency Antennas over a Finitely Conducting Spherical Earth</a>, L. A. Berry, NTIA/ITS report (1966). Classic computed elevation patterns over real ground.</li>
+<li><a href="https://www.itu.int/rec/R-REC-P.527">ITU-R P.527: Electrical characteristics of the surface of the Earth</a>. The source for typical soil and water permittivity and conductivity.</li>
+<li><a href="https://www.nec2.org/part_3/sec1.html">NEC-2 User's Guide</a>, G. J. Burke and A. J. Poggio, Lawrence Livermore Laboratory. The theory manual is on <a href="https://apps.dtic.mil/sti/tr/pdf/ADA956129.pdf">DTIC (PDF)</a>.</li>
+<li><a href="https://www.antennasbyn6lf.com/ARRL_articles/QEX%20Sept-Oct%202015%20Rr%20Part%20II.pdf">Radiation and Ground Loss Resistances in LF, MF and HF Verticals, Part 2</a>, R. Severns N6LF, QEX 2015 (PDF). How radials change ground loss and radiation resistance. See also his <a href="https://antennasbyn6lf.com/Misc_notes/LFMF%20Ant%20book%20Chapter%205.pdf">LF/MF ground systems chapter</a> (PDF).</li>
+<li><a href="https://apps.dtic.mil/sti/pdfs/ADA299078.pdf">WWVB antenna and transmitter evaluation</a>, NRaD TR 1692 (1995, PDF). Measured radiation resistance, losses, reactance and bandwidth of the WWVB top-hat antennas.</li>
+<li><a href="https://www.nist.gov/document/bin-2504pdf">The history of WWVB</a>, NIST (PDF). The towers, the top hat and the helix house.</li>
+<li><a href="https://www.qsl.net/n7fan/comm/amateur/ht_ops.htm">Getting the Most from Your Hand-Held Transceiver</a>, N7FAN. Rubber ducks, quarter waves and tiger tails, with real-world range figures.</li>
+<li><a href="https://www.arrl.org/antenna-modeling-for-beginners">Antenna Modeling for Beginners</a>, ARRL. Next steps if you want to model your own antennas in EZNEC or 4nec2.</li>
+</ul></div></dialog>
+<script type="text/plain" id="asrc">// Antenna catalogue: geometry in metres (x=E, y=N, z=up) built for design frequency f0.
+const LAMf=f=>299.792458/f, DEG=Math.PI/180;
+function htModel(f0,h,o){const l=299.792458/f0,W=0.06,Dp=0.035,Hb=0.12,r=0.0015,z0=h,z1=h+Hb,w=[];
+ const box=(z)=>{const P=[[-W/2,-Dp/2],[0,-Dp/2],[W/2,-Dp/2],[W/2,0],[W/2,Dp/2],[0,Dp/2],[-W/2,Dp/2],[-W/2,0],[-W/2,-Dp/2]].map(([x,y])=>[x,y,z]);
+  for(let i=0;i<8;i++)w.push({pts:[P[i],P[i+1]],r});[[0,-Dp/2],[W/2,0],[0,Dp/2],[-W/2,0]].forEach(([x,y])=>w.push({pts:[[0,0,z],[x,y,z]],r}))};
+ box(z0);box(z1);for(const [x,y] of [[-W/2,-Dp/2],[W/2,-Dp/2],[W/2,Dp/2],[-W/2,Dp/2]])w.push({pts:[[x,y,z0],[x,y,z1]],r,min:2});
+ const len=o.wt==='duck'?0.075*l:o.wt==='half'?0.48*l:0.235*l,wr=o.wt==='duck'?0.004:0.0012;
+ w.push({pts:[[0,0,z1],[0,0,z1+len]],r:wr,min:o.wt==='duck'?3:5});
+ if(o.tail)w.push({pts:[[0,0,z0],[0,0,z0-0.25*l]],r:0.0005,min:4});
+ return{wires:w,ports:[{at:[0,0,z1],ref:[0,0,z1+len/2]}],len:len+Hb,coilQ:o.wt==='duck'?60:0}}
+
+const half=(A,B,M,r)=>[{pts:[A,M],r},{pts:[M,B],r}];
+const ANTS=[
+{id:'dip',name:'Half-wave dipole',tag:'The reference antenna',
+ bands:[['80 m',3.6],['40 m',7.1],['20 m',14.15],['10 m',28.4],['2 m',146]],band:2,fr:[0.45,3.6],gnd:true,hDef:0.5,hMin:0.04,hLabel:'Height',
+ build(f0,h){const l=LAMf(f0),L=0.485*l,r=f0<60?0.001:0.002;return{wires:half([-L/2,0,h],[L/2,0,h],[0,0,h],r),ports:[{at:[0,0,h]}],len:L}},
+ learn:`A wire about ½ λ long, fed in the middle and strung east–west. In free space its pattern is a doughnut: strongest broadside (north/south), with deep nulls off the wire ends. Every other antenna's gain is quoted against this one (dBd) or against an imaginary isotropic point source (dBi, 2.15 dB lower).`,
+ tries:[['Free space doughnut',{ground:'free',fx:1},'The textbook doughnut. Peak gain ≈ 2.1 dBi, nulls off both wire ends.'],
+  ['Hang it low (0.15 λ)',{ground:'avg',h:0.15,fx:1},'Close to the ground most of the energy goes straight up. That is NVIS: good for 0–500 km on 80/40 m, poor for DX.'],
+  ['Raise it to 1 λ',{ground:'avg',h:1,fx:1},'Ground reflections now add in phase at a low angle (~14°), so the main lobe drops toward the horizon. A second, higher lobe appears.'],
+  ['Feed it at 3× frequency',{ground:'free',fx:3},'At 3× the wire is 1.5 λ long. The current reverses along the wire, so the pattern breaks into six lobes. This is why one dipole works "on harmonics" but not broadside.']]},
+{id:'invv',name:'Inverted-V',tag:'A dipole on one mast',
+ bands:[['80 m',3.6],['40 m',7.1],['20 m',14.15]],band:1,fr:[0.6,2.2],gnd:true,hDef:0.35,hMin:0.16,hLabel:'Apex height',opt:{droop:30},
+ build(f0,h,o){const l=LAMf(f0),L=0.487*l,a=(o.droop??30)*DEG,r=0.001,x=L/2*Math.cos(a),z=h-L/2*Math.sin(a);return{wires:half([-x,0,z],[x,0,z],[0,0,h],r),ports:[{at:[0,0,h]}],len:L}},
+ learn:`A dipole whose legs slope down from a single support. Drooping the legs fills in the end nulls, makes the pattern more omnidirectional and lowers the feed impedance toward 50 Ω, at the cost of a little gain.`,
+ tries:[['Typical 40 m install',{ground:'avg',h:0.35,fx:1},'At practical HF heights it is mostly a high-angle antenna: great for regional contacts.'],
+  ['Compare with a flat dipole',{ant:'dip',ground:'avg',h:0.35,fx:1},'Same height, flat wire: slightly more gain broadside, deeper end nulls.']]},
+{id:'whip',mount:'ground',name:'Ground-mounted whip',tag:'Vertical on the earth, with radials',
+ bands:[['40 m',7.1],['20 m',14.15],['10 m',28.4],['2 m',146]],band:0,fr:[0.5,2.6],gnd:true,hDef:0,hMin:0,hLabel:'',opt:{len:0.25,rg:25},
+ build(f0,h,o){const l=LAMf(f0),H=(o.len??0.25)*l*(o.len>0.3?1:0.96),r=f0<60?0.012:0.004;return{wires:[{pts:[[0,0,0],[0,0,H]],r,min:4}],ports:[{at:[0,0,0],R:o.rg??0}],len:H}},
+ learn:`A vertical rod fed against the earth at its base. The ground acts as the missing half of a dipole, so a ¼ λ whip has half a dipole's impedance (≈ 36 Ω) and, over perfect ground, 3 dB more gain toward the horizon. Real soil is lossy, so the current returning through it heats the dirt: radials laid on the ground give that current a copper path back. The radial setting adds a typical ground-loss resistance in series with the feed.`,
+ tries:[['¼ λ, four radials',{ground:'avg',fx:1,len:0.25,rg:25},'With only a few radials, about 40% of the power heats the soil. Look at the efficiency.'],
+  ['¼ λ, 64 radials',{ground:'avg',fx:1,len:0.25,rg:3},'Same antenna, better ground system: efficiency jumps and gain rises by roughly 2–3 dB.'],
+  ['⅝ λ whip',{ground:'avg',fx:1,len:0.625,rg:3},'The classic mobile whip length. The current is concentrated higher up, so the elevation lobe flattens and gain toward the horizon rises. The feed is very reactive and needs a matching coil.'],
+  ['Over sea water',{ground:'sea',fx:1,len:0.25,rg:3},'Salt water reflects vertical polarization well even at low angles, so the take-off angle drops to a few degrees.']]},
+{id:'wwvb',mount:'ground',name:'Top-hat monopole (WWVB)',tag:'Capacitive top hat, 60 kHz',
+ bands:[['WWVB · 60 kHz',0.06]],band:0,fr:[0.33,1.75],gnd:true,hDef:0,hMin:0,hLabel:'',opt:{hat:1,rg:0.341},
+ build(f0,h,o){const a=280,b=150,H=120,sag=40,Hc=H-sag,r=0.0095,hat=o.hat??1,zat=x=>Hc+sag*Math.abs(x)/b;
+  const w=[{pts:[[0,0,0],[0,0,hat?Hc:H]],r:0.06,min:hat?6:10}];
+  if(hat){const xs=[-1,-5/7,-3/7,-1/7,1/7,3/7,5/7,1].map(k=>k*b);
+   for(const x of xs)w.push({pts:[[0,a,H],[x,0,zat(x)]],r,min:4},{pts:[[x,0,zat(x)],[0,-a,H]],r,min:4});
+   const cx=[...xs.slice(0,4),0,...xs.slice(4)];for(let i=0;i<cx.length-1;i++)w.push({pts:[[cx[i],0,zat(cx[i])],[cx[i+1],0,zat(cx[i+1])]],r,min:1})}
+  for(const [x,y] of [[0,a+8],[0,-a-8],[b+8,0],[-b-8,0]])w.push({pts:[[x,y,0],[x,y,122]],r:1,min:6});
+  return{wires:w,ports:[{at:[0,0,0],R:o.rg??0}],len:122}},
+ learn:`NIST's WWVB near Fort Collins transmits the time code on 60 kHz, where a wavelength is about 5 km. A ¼ λ vertical would be 1250 m tall, so instead the station uses four 122 m towers in a diamond holding up a web of cables: the "top hat" or capacitance hat. The hat is insulated from the towers and connects to a downlead hanging from its centre, which does the radiating. The hat stores charge at the top, so current stays high all the way up the downlead and radiation resistance rises several-fold. Even so, the antenna is tiny in wavelengths: a huge inductor in the helix house tunes out the capacitive reactance, the bandwidth is only a few hundred hertz, and ground and coil losses take a large share of the power. This model is simplified (straight cables with sag, no guy wires), so it lands near, not on, NIST's measured values: 0.46 Ω radiation resistance, −115 Ω base reactance, self-resonance at 94 kHz.`,
+ tries:[['As built, 60 kHz',{ground:'pec',fx:1,hat:1,rg:0.341},'Over near-perfect ground: the half-doughnut of any short vertical, peak on the horizon. The interesting numbers are the impedance (under an ohm plus a large −jX) and the efficiency, which uses NIST\'s measured loss resistance.'],
+  ['On real soil',{ground:'avg',fx:1,hat:1,rg:0.341},'The plotted null at the horizon is a far-field artefact here. At 60 kHz the signal reaches your clock mainly as a ground wave that hugs the earth. This plot, like NEC\'s far-field plots, leaves that wave out.'],
+  ['Remove the top hat',{ground:'pec',fx:1,hat:0,rg:0.341},'Just the downlead: the pattern barely changes, but radiation resistance collapses to a fraction of its value and the reactance goes up more than 20×. Most of the power would now be lost to ground and the tuning coil.'],
+  ['Lossless ground and coil',{ground:'pec',fx:1,hat:1,rg:0},'With zero loss resistance efficiency would be nearly 100%. The real station gets a little over half, despite around 300 buried radials.'],
+  ['Sweep toward self-resonance',{ground:'pec',fx:1.6,hat:1,rg:0.341},'Near 96 kHz the hat and downlead resonate by themselves: the reactance passes through zero. NIST measured 94.4 kHz.'],
+  ['20 kHz, the old WWVL',{ground:'pec',fx:0.333,hat:1,rg:0.341},'The north antenna was built for WWVL on 20 kHz. At a third of the frequency, radiation resistance falls about 9× because it scales with frequency squared.']]},
+{id:'ht',name:'Handheld radio (HT)',tag:'Whip on a radio body, optional tiger tail',
+ bands:[['2 m',146],['70 cm',446]],band:0,fr:[0.85,1.2],gnd:true,hDef:0.75,hMin:0.3,hLabel:'Radio height',opt:{wt:'duck',tail:0},
+ build(f0,h,o){return htModel(f0,h,o)},
+ learn:`A handheld's antenna is only half the story. A ¼ λ whip needs something to push against, and on an HT that is the radio's metal body (6 × 3.5 × 12 cm here), plus in real life your hand and body. The radio is much smaller than ¼ λ on 2 m, so it makes a poor counterpoise. The stock "rubber duck" is a coil wound into a short stub: the coil makes up the missing length but has loss (modelled here as a base loading coil with Q = 60), and its tiny radiation resistance makes that loss matter. A "tiger tail" is a ¼ λ wire clipped to the antenna ground, giving the whip a proper second half. The model leaves out your hand and head, which in real use absorb several dB and also act as part of the counterpoise.`,
+ tries:[['Stock rubber duck',{ground:'free',fx:1,wt:'duck',tail:0},'A 15 cm loaded stub on a small radio: only about a quarter of the power is radiated. Most of the rest heats the loading coil.'],
+  ['Duck + tiger tail',{ground:'free',fx:1,wt:'duck',tail:1},'The ¼ λ tail turns the duck into an off-centre-fed dipole. Radiation resistance goes up more than 10×, so the coil loss stops dominating: roughly 5 dB more signal.'],
+  ['¼ λ whip, no tail',{ground:'free',fx:1,wt:'quarter',tail:0},'A full-size whip radiates well even on a small radio, but the body carries current too. The feed impedance is far from 50 Ω, which is why real radios add matching.'],
+  ['½ λ telescopic',{ground:'free',fx:1,wt:'half',tail:0},'An end-fed half wave barely needs a counterpoise: very little current flows on the radio. Very high feed impedance, near dipole gain.'],
+  ['Held at head height',{ground:'avg',h:0.75,fx:1,wt:'duck',tail:1},'Over ground, about 1.5 m up on 2 m: the low-angle lobe is what reaches the repeater.']]},
+{id:'gp',name:'Ground-plane vertical',tag:'¼ λ whip + four radials',
+ bands:[['20 m',14.15],['10 m',28.4],['6 m',50.1],['2 m',146],['70 cm',435]],band:3,fr:[0.6,2.6],gnd:true,hDef:0.5,hMin:0.2,hLabel:'Base height',
+ build(f0,h){const l=LAMf(f0),W=0.237*l,R=0.25*l,r=f0<60?0.005:0.002;const w=[{pts:[[0,0,h],[0,0,h+W]],r}];
+  for(let i=0;i<4;i++){const a=(45+i*90)*DEG,c=R*Math.SQRT1_2;w.push({pts:[[0,0,h],[c*Math.sin(a),c*Math.cos(a),h-c]],r})}
+  return{wires:w,ports:[{at:[0,0,h],ref:[0,0,h+W/2]}],len:W}},
+ learn:`A vertical ¼ λ whip with sloping radials that act as an artificial ground. It is omnidirectional in azimuth and vertically polarized. Over real earth it can never radiate right at the horizon: the reflected wave arrives with opposite phase there, so the low-angle lobe sits a few degrees up.`,
+ tries:[['Free space',{ground:'free',fx:1},'Omni in azimuth, a squashed doughnut in elevation, peak slightly below horizontal because of the drooping radials.'],
+  ['On a mast over average ground',{ground:'avg',h:0.5,fx:1},'Note the null at 0° elevation and the low-angle peak. Over sea water that peak moves almost to the horizon: try it.'],
+  ['Over sea water',{ground:'sea',h:0.5,fx:1},'Salt water is an excellent conductor, so the vertical keeps its low-angle radiation. This is why DXpeditions love beach verticals.']]},
+{id:'jp',name:'J-pole',tag:'End-fed ½ λ with a ¼ λ stub',
+ bands:[['2 m',146],['70 cm',445]],band:0,fr:[0.75,1.6],gnd:true,hDef:2,hMin:0.05,hLabel:'Base height',
+ build(f0,h){const l=LAMf(f0),s=0.016*l,zt=0.014*l,Lr=0.735*l,Ls=0.245*l,r=0.0015*l/2.05;
+  return{wires:[{pts:[[0,0,h],[0,0,h+zt]],r},{pts:[[0,0,h+zt],[0,0,h+Lr]],r},{pts:[[s,0,h],[s,0,h+zt]],r},{pts:[[s,0,h+zt],[s,0,h+Ls]],r},
+   {pts:[[0,0,h],[s,0,h]],r},{pts:[[0,0,h+zt],[s/2,0,h+zt]],r},{pts:[[s/2,0,h+zt],[s,0,h+zt]],r}],ports:[{at:[s/2,0,h+zt]}],len:Lr}},
+ learn:`A half-wave radiator fed at its high-impedance end through a quarter-wave matching stub (the "J"). The stub's two wires carry opposite currents, so they mostly cancel; the top ½ λ does the radiating. Gain and pattern are close to a vertical dipole, with a slight upward tilt and lopsidedness from stub radiation.`,
+ tries:[['Free space',{ground:'free',fx:1},'Almost a vertical dipole doughnut, tilted a few degrees and slightly stronger on the stub side.'],
+  ['Run it on 70 cm (×3)',{ground:'free',fx:3.05},'A 2 m J-pole on 440 MHz is electrically 1.5 λ tall: the main lobes split upward and downward. It "matches" on 70 cm but wastes energy into the sky.']]},
+{id:'yagi',dir:true,name:'3-element Yagi',tag:'Reflector · driven · director',
+ bands:[['20 m',14.2],['10 m',28.4],['6 m',50.2],['2 m',145]],band:0,fr:[0.85,1.18],gnd:true,hDef:1,hMin:0.1,hLabel:'Boom height',
+ build(f0,h){const l=LAMf(f0),r=0.001*l,el=(L,y)=>half([-L/2,y,h],[L/2,y,h],[0,y,h],r);
+  return{wires:[...el(0.5*l,-0.2*l),...el(0.473*l,0),...el(0.44*l,0.15*l)],ports:[{at:[0,0,h]}],len:0.35*l}},
+ learn:`Only the middle element is fed. The longer element behind it (reflector) and the shorter one in front (director) are excited by mutual coupling; their currents arrive with just the right phase to cancel radiation to the rear and reinforce it forward. The trick only works near the design frequency, which is why Yagis are narrowband.`,
+ tries:[['Design frequency',{ground:'free',fx:1},'≈ 7.6 dBi with 20+ dB front-to-back: the parasitic elements are doing their job.'],
+  ['Tune 4% low',{ground:'free',fx:0.96},'Below the design band the director stops directing. Gain drops and the rear lobe grows: F/B collapses.'],
+  ['Tune 4% high',{ground:'free',fx:1.04},'Above it the gain rises briefly then the pattern and feed impedance fall apart.'],
+  ['Up a 1 λ tower',{ground:'avg',h:1,fx:1},'Over ground the Yagi\'s forward gain adds to ground gain: ≈ 13 dBi at a 13° take-off angle.']]},
+{id:'lpda',dir:true,name:'Log-periodic (LPDA)',tag:'Wideband dipole array, 100–500 MHz',
+ bands:[['VHF/UHF',100]],band:0,fr:[0.85,6],gnd:true,hDef:3,hMin:0.2,hLabel:'Boom height',opt:{z0:100},
+ build(f0,h,o){const tau=0.86,sg=0.07,r=0.003;let L=LAMf(f0*0.9)/2,y=0;const els=[];while(L>LAMf(f0*5*1.15)/2){els.push([L,y]);y+=2*sg*L;L*=tau}
+  const y0=y/2,w=[],ports=[];els.forEach(([L,yy])=>{w.push(...half([-L/2,yy-y0,h],[L/2,yy-y0,h],[0,yy-y0,h],r));ports.push({at:[0,yy-y0,h]})});
+  const P=els.length,Z0=o.z0||100;
+  return{wires:w,ports,len:y,net(k){const Yr=new Float64Array(P*P),Yi=new Float64Array(P*P),Y0=1/Z0;
+    for(let i=0;i<P-1;i++){const d=els[i+1][1]-els[i][1],kd=k*d,ct=Math.cos(kd)/Math.sin(kd),cs=1/Math.sin(kd);
+     Yi[i*P+i]+=-Y0*ct;Yi[(i+1)*P+i+1]+=-Y0*ct;Yi[i*P+i+1]+=-Y0*cs;Yi[(i+1)*P+i]+=-Y0*cs}
+    Yr[0]+=Y0;const Ir=new Float64Array(P),Ii=new Float64Array(P);Ir[P-1]=1;return{Yr,Yi,Ir,Ii,feed:P-1}}}},
+ learn:`A row of dipoles whose lengths and spacings shrink by a constant ratio (τ = 0.86), fed from the short end through a criss-crossed (transposed) feeder. At any frequency only the 2–3 elements near ½ λ draw much current: the "active region" slides along the boom as you tune, so gain and pattern stay nearly constant over a 5:1 range.`,
+ tries:[['Low end, 100 MHz',{ground:'free',fx:1},'The longest elements at the back are active. Watch the current colouring in the corner view.'],
+  ['High end, 450 MHz',{ground:'free',fx:4.5},'Now the active region is the short elements near the front, yet the pattern looks almost the same.'],
+  ['Off the bottom, 85 MHz',{ground:'free',fx:0.85},'Below the longest element\'s resonance there is nothing to hand off to: gain and F/B fall away.']]},
+{id:'disc',name:'Discone',tag:'Wideband vertical, 100–400 MHz',
+ bands:[['VHF/UHF',100]],band:0,fr:[0.9,4],gnd:true,hDef:3,hMin:0.25,hLabel:'Feed height',
+ build(f0,h){const l=LAMf(f0),Ls=0.25*l,ha=30*DEG,Rc=Ls*Math.sin(ha),zc=h-Ls*Math.cos(ha),Rd=0.7*Rc,g=0.01*l,r=0.002;
+  const w=[{pts:[[0,0,h],[0,0,h+g/2]],r},{pts:[[0,0,h+g/2],[0,0,h+g]],r}];
+  for(let i=0;i<8;i++){const a=i*45*DEG;w.push({pts:[[0,0,h+g],[Rd*Math.sin(a),Rd*Math.cos(a),h+g]],r});const b=a+22.5*DEG;w.push({pts:[[0,0,h],[Rc*Math.sin(b),Rc*Math.cos(b),zc]],r})}
+  return{wires:w,ports:[{at:[0,0,h+g/2]}],len:Ls}},
+ learn:`A disc on top of a cone, fed at the gap between them. It behaves like a vertical dipole whose arms flare out, which makes it work across a huge frequency range. The cost: as frequency rises the main lobe tilts downward and gain toward the horizon suffers.`,
+ tries:[['Low end, 130 MHz',{ground:'free',fx:1.3},'Like a vertical dipole: omni, ~2 dBi, a doughnut.'],
+  ['3× higher',{ground:'free',fx:3},'Still usable, but the main lobe has tilted ~40° below the horizon: a well-known discone trait. With only 8 rods per cone the wire cage also starts to leak.']]},
+{id:'helix',dir:true,name:'Axial-mode helix',tag:'Circular polarization for satellites',
+ bands:[['70 cm',435],['13 cm',2400]],band:0,fr:[0.72,1.35],gnd:false,hDef:0,hMin:0,hLabel:'',
+ build(f0){const l=LAMf(f0),R=l/(2*Math.PI),S=0.23*l,T=8,w0=0.04*l,Rg=0.4*l,r=0.003*l/0.69,n=16;
+  const G=(x,y,z)=>[x,z,-y];// local axis z -> north
+  const w=[{pts:[G(R,0,0),G(R,0,w0/2)],r},{pts:[G(R,0,w0/2),G(R,0,w0)],r}];
+  const hp=[];for(let i=0;i<=T*n;i++){const a=i/n*2*Math.PI;hp.push(G(R*Math.cos(a),R*Math.sin(a),w0+S*i/n))}w.push({pts:hp,r});
+  const sp=8;for(let i=0;i<sp;i++){const a=i/sp*2*Math.PI,b=(i+1)/sp*2*Math.PI;
+   w.push({pts:[G(0,0,0),G(R*Math.cos(a),R*Math.sin(a),0)],r},{pts:[G(R*Math.cos(a),R*Math.sin(a),0),G(Rg*Math.cos(a),Rg*Math.sin(a),0)],r},
+    {pts:[G(R*Math.cos(a),R*Math.sin(a),0),G(R*Math.cos(b),R*Math.sin(b),0)],r},{pts:[G(Rg*Math.cos(a),Rg*Math.sin(a),0),G(Rg*Math.cos(b),Rg*Math.sin(b),0)],r})}
+  return{wires:w,ports:[{at:G(R,0,w0/2)}],len:T*S}},
+ learn:`A coil whose circumference is about one wavelength, over a reflector. Current travels along the wire as a wave, and because the wire winds around, the radiated E-field rotates: circular polarization. That is ideal for satellites, which tumble and twist polarization. A right-hand wound helix radiates right-hand circular (RHCP).`,
+ tries:[['Design frequency',{fx:1},'A pencil beam along the axis (north here), ~10–11 dBi, with an axial ratio near 1 (≈ 0 dB): nearly perfect circular polarization.'],
+  ['Circumference 0.75 λ',{fx:0.75},'Near the bottom of the axial-mode range the beam broadens and polarization becomes elliptical.']]},
+{id:'col',name:'Collinear vertical',tag:'Stacked dipoles fed in phase',
+ bands:[['2 m',146],['70 cm',440]],band:0,fr:[0.8,1.25],gnd:true,hDef:2,hMin:0.05,hLabel:'Base height',opt:{n:3},
+ build(f0,h,o){const l=LAMf(f0),L=0.485*l,d=0.75*l,N=o.n||3,r=0.002,w=[],ports=[];
+  for(let i=0;i<N;i++){const zc=h+L/2+i*d;w.push(...half([0,0,zc-L/2],[0,0,zc+L/2],[0,0,zc],r));ports.push({at:[0,0,zc]})}
+  return{wires:w,ports,len:L+(N-1)*d}},
+ learn:`Several vertical half-wave sections stacked end to end and driven in phase. Each one alone is a doughnut; together their fields only add up near the horizon, so the doughnut is squashed flat. Azimuth stays omnidirectional; all the gain comes from narrowing the elevation beam. (Here each section is fed ideally in phase; real antennas use coils or coax phasing sections.)`,
+ tries:[['3 sections',{ground:'free',fx:1,n:3},'A pancake-flat beam, ≈ 6–7 dBi at the horizon, with small lobes above and below.'],
+  ['Off frequency',{ground:'free',fx:1.2},'The sections are now 0.9 λ apart in electrical terms: grating lobes grow and the main beam weakens.']]},
+{id:'loop',name:'Small magnetic loop',tag:'1 m copper loop for 40 m',
+ bands:[['40 m',7.1],['20 m',14.15]],band:0,fr:[0.5,3],gnd:true,hDef:0.08,hMin:0.04,hLabel:'Centre height',
+ build(f0,h){const l=LAMf(f0),D=0.0237*l,R=D/2,r=0.011*l/42.2,n=24,p=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;p.push([R*Math.sin(a),0,h-R*Math.cos(a)])}
+  return{wires:[{pts:p,r}],ports:[{at:[0,0,h-R]}],len:D}},
+ learn:`A loop far smaller than a wavelength (here ¼ of ½ λ around). Current is the same all the way round, so it acts like a magnetic dipole: a figure-8 in the plane of the loop with nulls through its axis. Radiation resistance is tiny, so copper loss dominates efficiency, which the model includes (skin effect). Real loops add a tuning capacitor; the huge inductive reactance shown here is what that capacitor cancels.`,
+ tries:[['Free space',{ground:'free',fx:1},'Figure-8 in the loop plane (east–west), nulls north and south through the axis. Note the efficiency readout.'],
+  ['Double the frequency',{ground:'free',fx:2},'Radiation resistance grows as f⁴, so efficiency climbs rapidly. Small loops get much better on higher bands.']]},
+];
+if(typeof module!=='undefined')module.exports={ANTS};
+</script>
+<script type="text/plain" id="wsrc">// Thin-wire MoM (triangle basis, mixed-potential EFIE, Galerkin) + Fresnel ground reflection far field.
+const C0=299.792458,ETA=376.730313,MU0=4e-7*Math.PI,SIG_CU=5.8e7;
+const G3T=[0.5-0.3872983346207417,0.5,0.5+0.3872983346207417],G3W=[5/18,8/18,5/18];
+const G4T=[0.0694318442029737,0.3300094782075719,0.6699905217924281,0.9305681557970263],G4W=[0.1739274225687269,0.3260725774312731,0.3260725774312731,0.1739274225687269];
+
+function mesh(wires,lam,spl){
+  const nodes=[],segs=[],tol=1e-5;
+  const nid=p=>{for(let i=0;i<nodes.length;i++){const q=nodes[i];if(Math.abs(q[0]-p[0])<tol&&Math.abs(q[1]-p[1])<tol&&Math.abs(q[2]-p[2])<tol)return i}nodes.push(p);return nodes.length-1};
+  for(const w of wires){
+    for(let e=0;e<w.pts.length-1;e++){
+      const A=w.pts[e],B=w.pts[e+1],d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],len=Math.hypot(...d);
+      const n=Math.max(w.min||1,Math.ceil(len/(lam/spl)));
+      for(let i=0;i<n;i++){
+        const p0=[A[0]+d[0]*i/n,A[1]+d[1]*i/n,A[2]+d[2]*i/n],p1=[A[0]+d[0]*(i+1)/n,A[1]+d[1]*(i+1)/n,A[2]+d[2]*(i+1)/n];
+        const L=len/n;segs.push({a:nid(p0),b:nid(p1),p0,p1,u:[d[0]/len,d[1]/len,d[2]/len],L,r:w.r,w:w.id||0});
+      }
+    }
+  }
+  return{nodes,segs};
+}
+
+// segment-pair integrals S00,S10,S01,S11 (t on obs seg a, t' on source seg b), kernel e^{-jkR}/R, dt dt'
+function pairInt(a,b,k,out,o){
+  let r00=0,i00=0,r10=0,i10=0,r01=0,i01=0,r11=0,i11=0;const L=b.L,p=b.p0,u=b.u,a2=b.r*b.r;
+  for(let q=0;q<3;q++){
+    const t=G3T[q],w=G3W[q];
+    const rx=a.p0[0]+(a.p1[0]-a.p0[0])*t-p[0],ry=a.p0[1]+(a.p1[1]-a.p0[1])*t-p[1],rz=a.p0[2]+(a.p1[2]-a.p0[2])*t-p[2];
+    const s0=rx*u[0]+ry*u[1]+rz*u[2];let rho2=rx*rx+ry*ry+rz*rz-s0*s0;if(rho2<0)rho2=0;rho2+=a2;const rho=Math.sqrt(rho2);
+    const J0=Math.asinh((L-s0)/rho)+Math.asinh(s0/rho);
+    const J1=Math.sqrt((L-s0)*(L-s0)+rho2)-Math.sqrt(s0*s0+rho2)+s0*J0;
+    let m0r=0,m0i=0,m1r=0,m1i=0;
+    for(let g=0;g<4;g++){const tp=G4T[g],z=tp*L-s0,R=Math.sqrt(z*z+rho2),kR=k*R,fr=(Math.cos(kR)-1)/R*G4W[g],fi=-Math.sin(kR)/R*G4W[g];m0r+=fr;m0i+=fi;m1r+=fr*tp;m1i+=fi*tp}
+    const K0r=J0/L+m0r,K0i=m0i,K1r=J1/(L*L)+m1r,K1i=m1i;
+    r00+=w*K0r;i00+=w*K0i;r10+=w*t*K0r;i10+=w*t*K0i;r01+=w*K1r;i01+=w*K1i;r11+=w*t*K1r;i11+=w*t*K1i;
+  }
+  out[o]=r00;out[o+1]=i00;out[o+2]=r10;out[o+3]=i10;out[o+4]=r01;out[o+5]=i01;out[o+6]=r11;out[o+7]=i11;
+}
+const mirrorSeg=s=>({p0:[s.p0[0],s.p0[1],-s.p0[2]],p1:[s.p1[0],s.p1[1],-s.p1[2]],u:[s.u[0],s.u[1],-s.u[2]],L:s.L,r:s.r});
+
+// complex LU solve, in place; A re/im n*n row-major, returns solver fn
+function luFactor(Ar,Ai,n){
+  const piv=new Int32Array(n);
+  for(let c=0;c<n;c++){
+    let best=c,bm=-1;for(let r=c;r<n;r++){const m=Ar[r*n+c]**2+Ai[r*n+c]**2;if(m>bm){bm=m;best=r}}
+    piv[c]=best;if(best!==c)for(let j=0;j<n;j++){let t=Ar[c*n+j];Ar[c*n+j]=Ar[best*n+j];Ar[best*n+j]=t;t=Ai[c*n+j];Ai[c*n+j]=Ai[best*n+j];Ai[best*n+j]=t}
+    const pr=Ar[c*n+c],pi=Ai[c*n+c],pm=pr*pr+pi*pi;
+    for(let r=c+1;r<n;r++){
+      const ar=Ar[r*n+c],ai=Ai[r*n+c],fr=(ar*pr+ai*pi)/pm,fi=(ai*pr-ar*pi)/pm;Ar[r*n+c]=fr;Ai[r*n+c]=fi;
+      const ro=r*n,co=c*n;for(let j=c+1;j<n;j++){const br=Ar[co+j],bi=Ai[co+j];Ar[ro+j]-=fr*br-fi*bi;Ai[ro+j]-=fr*bi+fi*br}
+    }
+  }
+  return(br0,bi0)=>{const br=Float64Array.from(br0),bi=Float64Array.from(bi0);
+    for(let c=0;c<n;c++){const p=piv[c];if(p!==c){let t=br[c];br[c]=br[p];br[p]=t;t=bi[c];bi[c]=bi[p];bi[p]=t}}
+    for(let r=1;r<n;r++){let sr=br[r],si=bi[r];const ro=r*n;for(let j=0;j<r;j++){sr-=Ar[ro+j]*br[j]-Ai[ro+j]*bi[j];si-=Ar[ro+j]*bi[j]+Ai[ro+j]*br[j]}br[r]=sr;bi[r]=si}
+    for(let r=n-1;r>=0;r--){let sr=br[r],si=bi[r];const ro=r*n;for(let j=r+1;j<n;j++){sr-=Ar[ro+j]*br[j]-Ai[ro+j]*bi[j];si-=Ar[ro+j]*bi[j]+Ai[ro+j]*br[j]}const dr=Ar[ro+r],di=Ai[ro+r],dm=dr*dr+di*di;br[r]=(sr*dr+si*di)/dm;bi[r]=(si*dr-sr*di)/dm}
+    return[br,bi]};
+}
+function csolveSmall(Mr,Mi,br,bi,n){return luFactor(Float64Array.from(Mr),Float64Array.from(Mi),n)(br,bi)}
+
+// model: {wires, ports:[{at,ref,V:[re,im]}], net?(k,portIdx)=>{Yr,Yi,Ir,Ii}}, opts: {f, ground:'free'|'pec'|{er,sig}, spl, loss}
+function solve(model,opts){
+  const t0=(typeof performance!=='undefined'?performance:Date).now();
+  const f=opts.f,lam=C0/f,k=2*Math.PI/lam,gnd=opts.ground!=='free';
+  const {nodes,segs}=mesh(model.wires,lam,opts.spl||15);const Ns=segs.length;
+  const inc=nodes.map(()=>[]);segs.forEach((s,i)=>{inc[s.a].push({s:i,end:0});inc[s.b].push({s:i,end:1})});
+  const near=(p)=>{let bi=-1,bd=1e9;nodes.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);if(d<bd){bd=d;bi=i}});return bi};
+  const ports=(model.ports||[]).map(P=>{const n=near(P.at);const L=inc[n];
+    if(P.ref){let bj=0,bd=1e9;L.forEach((e,j)=>{const s=segs[e.s],m=[(s.p0[0]+s.p1[0])/2,(s.p0[1]+s.p1[1])/2,(s.p0[2]+s.p1[2])/2],d=Math.hypot(m[0]-P.ref[0],m[1]-P.ref[1],m[2]-P.ref[2]);if(d<bd){bd=d;bj=j}});L.unshift(L.splice(bj,1)[0])}
+    return{node:n,V:P.V||[1,0],R:P.R||0,X:P.X||0}});
+  const bases=[];
+  inc.forEach((L,n)=>{if(gnd&&L.length===1&&Math.abs(nodes[n][2])<1e-6){const B=L[0];bases.push({node:n,parts:[{s:B.s,sg:B.end===0?1:-1,ne:B.end,sig:-1}]});return}
+    if(L.length<2)return;const A=L[0];
+    for(let i=1;i<L.length;i++){const B=L[i];
+      bases.push({node:n,parts:[{s:A.s,sg:A.end===1?1:-1,ne:A.end,sig:1},{s:B.s,sg:B.end===0?1:-1,ne:B.end,sig:-1}]})}});
+  const Nb=bases.length;
+  const S=new Float64Array(Ns*Ns*8);for(let a=0;a<Ns;a++)for(let b=0;b<Ns;b++)pairInt(segs[a],segs[b],k,S,(a*Ns+b)*8);
+  let SI=null,mir=null;
+  if(gnd){SI=new Float64Array(Ns*Ns*8);mir=segs.map(mirrorSeg);for(let a=0;a<Ns;a++)for(let b=0;b<Ns;b++)pairInt(segs[a],mir[b],k,SI,(a*Ns+b)*8)}
+  const Zr=new Float64Array(Nb*Nb),Zi=new Float64Array(Nb*Nb),c=ETA/(4*Math.PI);
+  const sel=(A,o,fa,fb)=>{const s00r=A[o],s00i=A[o+1],s10r=A[o+2],s10i=A[o+3],s01r=A[o+4],s01i=A[o+5],s11r=A[o+6],s11i=A[o+7];
+    if(fa&&fb)return[s11r,s11i];if(fa)return[s10r-s11r,s10i-s11i];if(fb)return[s01r-s11r,s01i-s11i];return[s00r-s10r-s01r+s11r,s00i-s10i-s01i+s11i]};
+  const Rs=Math.sqrt(Math.PI*f*1e6*MU0/SIG_CU);
+  for(let m=0;m<Nb;m++)for(let n=0;n<Nb;n++){
+    let tr=0,ti=0;
+    for(const pa of bases[m].parts)for(const pb of bases[n].parts){
+      const sa=segs[pa.s],sb=segs[pb.s],o=(pa.s*Ns+pb.s)*8,ss=pa.sg*pb.sg;
+      let dot=ss*(sa.u[0]*sb.u[0]+sa.u[1]*sb.u[1]+sa.u[2]*sb.u[2]);let W=sel(S,o,pa.ne,pb.ne);const q=pa.sig*pb.sig;
+      tr+=k*dot*sa.L*sb.L*W[0]-q*S[o]/k;ti+=k*dot*sa.L*sb.L*W[1]-q*S[o+1]/k;
+      if(gnd){dot=ss*(sa.u[0]*sb.u[0]+sa.u[1]*sb.u[1]-sa.u[2]*sb.u[2]);W=sel(SI,o,pa.ne,pb.ne);
+        tr-=k*dot*sa.L*sb.L*W[0]-q*SI[o]/k;ti-=k*dot*sa.L*sb.L*W[1]-q*SI[o+1]/k}
+      if(opts.loss!==false&&pa.s===pb.s){Zr[m*Nb+n]+=ss*Rs/(2*Math.PI*sa.r)*sa.L*(pa.ne===pb.ne?1/3:1/6)}
+    }
+    // Z = j c * term
+    Zr[m*Nb+n]+=-c*ti;Zi[m*Nb+n]+=c*tr;
+  }
+  ports.forEach(p=>{if(!p.R&&!p.X)return;const ms=[];bases.forEach((b,m)=>{if(b.node===p.node)ms.push(m)});for(const m of ms)for(const n of ms){Zr[m*Nb+n]+=p.R;Zi[m*Nb+n]+=p.X}});
+  const lu=luFactor(Zr,Zi,Nb);
+  const P=ports.length,X=[];
+  for(let p=0;p<P;p++){const vr=new Float64Array(Nb),vi=new Float64Array(Nb);bases.forEach((b,m)=>{if(b.node===ports[p].node)vr[m]=1});X.push(lu(vr,vi))}
+  const portI=(Ir,Ii,p)=>{let r=0,i=0;bases.forEach((b,m)=>{if(b.node===ports[p].node){r+=Ir[m];i+=Ii[m]}});return[r,i]};
+  let Vp=ports.map(p=>p.V);
+  if(model.net){
+    const Yr=new Float64Array(P*P),Yi=new Float64Array(P*P);
+    for(let p=0;p<P;p++)for(let q=0;q<P;q++){const v=portI(X[p][0],X[p][1],q);Yr[q*P+p]=v[0];Yi[q*P+p]=v[1]}
+    const N=model.net(k,lam);for(let i=0;i<P*P;i++){Yr[i]+=N.Yr[i];Yi[i]+=N.Yi[i]}
+    const [vr,vi]=csolveSmall(Yr,Yi,N.Ir,N.Ii,P);Vp=[...vr].map((r,i)=>[r,vi[i]]);
+  }
+  const Ir=new Float64Array(Nb),Ii=new Float64Array(Nb);
+  for(let p=0;p<P;p++){const [vr,vi]=Vp[p];for(let m=0;m<Nb;m++){Ir[m]+=vr*X[p][0][m]-vi*X[p][1][m];Ii[m]+=vr*X[p][1][m]+vi*X[p][0][m]}}
+  const pI=ports.map((_,p)=>portI(Ir,Ii,p));
+  let Pin=0;pI.forEach((I,p)=>{Pin+=0.5*(Vp[p][0]*I[0]+Vp[p][1]*I[1])});
+  let Zin=null;
+  if(model.net){const N=model.net(k,lam),fp=N.feed;const V=Vp[fp];Zin=[V[0],V[1]];Pin=0.5*V[0]}// unit source current at feed port
+  else if(P>=1){const V=Vp[0],I=pI[0],m=I[0]**2+I[1]**2;Zin=[(V[0]*I[0]+V[1]*I[1])/m,(V[1]*I[0]-V[0]*I[1])/m]}
+  // segment end currents (segment orientation)
+  const Ia=new Float64Array(Ns*2),Ib=new Float64Array(Ns*2);
+  bases.forEach((b,m)=>{for(const pt of b.parts){const tgt=pt.ne===1?Ib:Ia;tgt[pt.s*2]+=pt.sg*Ir[m];tgt[pt.s*2+1]+=pt.sg*Ii[m]}});
+  // radiating points
+  const np=Ns*2,px=new Float64Array(np),py=new Float64Array(np),pz=new Float64Array(np),cxr=new Float64Array(np),cxi=new Float64Array(np),cyr=new Float64Array(np),cyi=new Float64Array(np),czr=new Float64Array(np),czi=new Float64Array(np);
+  const gt=[0.5-0.2886751345948129,0.5+0.2886751345948129];
+  segs.forEach((s,i)=>{for(let g=0;g<2;g++){const t=gt[g],j=i*2+g;px[j]=s.p0[0]+(s.p1[0]-s.p0[0])*t;py[j]=s.p0[1]+(s.p1[1]-s.p0[1])*t;pz[j]=s.p0[2]+(s.p1[2]-s.p0[2])*t;
+    const ir=(Ia[i*2]*(1-t)+Ib[i*2]*t)*s.L*0.5,ii=(Ia[i*2+1]*(1-t)+Ib[i*2+1]*t)*s.L*0.5;
+    cxr[j]=ir*s.u[0];cxi[j]=ii*s.u[0];cyr[j]=ir*s.u[1];cyi[j]=ii*s.u[1];czr[j]=ir*s.u[2];czi[j]=ii*s.u[2]}});
+  const segI=segs.map((s,i)=>{const a=Math.hypot(Ia[i*2],Ia[i*2+1]),b=Math.hypot(Ib[i*2],Ib[i*2+1]);return{p0:s.p0,p1:s.p1,r:s.r,ia:a,ib:b}});
+  let eps=null;if(gnd&&opts.ground!=='pec'){eps=[opts.ground.er,-60*lam*opts.ground.sig]}
+  const t1=(typeof performance!=='undefined'?performance:Date).now();
+  return{f,lam,k,Ns,Nb,Zin,Pin,gnd,eps,pts:{np,px,py,pz,cxr,cxi,cyr,cyi,czr,czi},segI,ms:t1-t0,portI:pI,Vp};
+}
+
+function csqrt(r,i){const m=Math.hypot(r,i);let a=Math.sqrt((m+r)/2),b=Math.sqrt(Math.max(0,(m-r)/2));if(i<0)b=-b;return[a,b]}
+function cdiv(ar,ai,br,bi){const m=br*br+bi*bi;return[(ar*br+ai*bi)/m,(ai*br-ar*bi)/m]}
+// far field at (theta from zenith, az from N clockwise): returns {g (linear gain), Et:[r,i], Ep:[r,i]} with field in sqrt-gain units
+function field(sol,th,az){
+  const st=Math.sin(th),ct=Math.cos(th),sa=Math.sin(az),ca=Math.cos(az);
+  if(sol.gnd&&ct<=1e-9)return{g:0,Et:[0,0],Ep:[0,0]};
+  const {np,px,py,pz,cxr,cxi,cyr,cyi,czr,czi}=sol.pts,k=sol.k,ux=k*st*sa,uy=k*st*ca,uz=k*ct;
+  let dxr=0,dxi=0,dyr=0,dyi=0,dzr=0,dzi=0,mxr=0,mxi=0,myr=0,myi=0,mzr=0,mzi=0;
+  for(let j=0;j<np;j++){
+    const h=ux*px[j]+uy*py[j],ps=h+uz*pz[j],cs=Math.cos(ps),sn=Math.sin(ps);
+    dxr+=cxr[j]*cs-cxi[j]*sn;dxi+=cxr[j]*sn+cxi[j]*cs;dyr+=cyr[j]*cs-cyi[j]*sn;dyi+=cyr[j]*sn+cyi[j]*cs;dzr+=czr[j]*cs-czi[j]*sn;dzi+=czr[j]*sn+czi[j]*cs;
+    if(sol.gnd){const pm=h-uz*pz[j],c2=Math.cos(pm),s2=Math.sin(pm);
+      mxr+=cxr[j]*c2-cxi[j]*s2;mxi+=cxr[j]*s2+cxi[j]*c2;myr+=cyr[j]*c2-cyi[j]*s2;myi+=cyr[j]*s2+cyi[j]*c2;mzr-=czr[j]*c2-czi[j]*s2;mzi-=czr[j]*s2+czi[j]*c2}
+  }
+  const tx=ct*sa,ty=ct*ca,tz=-st,fx=-ca,fy=sa;
+  let Etr=dxr*tx+dyr*ty+dzr*tz,Eti=dxi*tx+dyi*ty+dzi*tz,Epr=dxr*fx+dyr*fy,Epi=dxi*fx+dyi*fy;
+  if(sol.gnd){
+    const Mtr=mxr*tx+myr*ty+mzr*tz,Mti=mxi*tx+myi*ty+mzi*tz,Mpr=mxr*fx+myr*fy,Mpi=mxi*fx+myi*fy;
+    let Rv=[-1,0],Rh=[-1,0];
+    if(sol.eps){const [er,ei]=sol.eps,[qr,qi]=csqrt(er-st*st,ei);
+      Rh=cdiv(ct-qr,-qi,ct+qr,qi);const Gv=cdiv(er*ct-qr,ei*ct-qi,er*ct+qr,ei*ct+qi);Rv=[-Gv[0],-Gv[1]]}
+    Etr+=Rv[0]*Mtr-Rv[1]*Mti;Eti+=Rv[0]*Mti+Rv[1]*Mtr;Epr+=Rh[0]*Mpr-Rh[1]*Mpi;Epi+=Rh[0]*Mpi+Rh[1]*Mpr;
+  }
+  const s=Math.sqrt(k*k*ETA/(8*Math.PI*sol.Pin));
+  return{g:(Etr*Etr+Eti*Eti+Epr*Epr+Epi*Epi)*s*s,Et:[Etr*s,Eti*s],Ep:[Epr*s,Epi*s]};
+}
+function polInfo(F){// IEEE: RHCP = (θ̂ - jφ̂)/√2 for wave along r̂
+  const [tr,ti]=F.Et,[pr,pi]=F.Ep;
+  const Rr=(tr-pi)/Math.SQRT2,Ri=(ti+pr)/Math.SQRT2,Lr=(tr+pi)/Math.SQRT2,Li=(ti-pr)/Math.SQRT2;
+  const R=Math.hypot(Rr,Ri),L=Math.hypot(Lr,Li),ar=Math.abs(R-L)<1e-12?Infinity:(R+L)/Math.abs(R-L);
+  const v=Math.hypot(tr,ti),h=Math.hypot(pr,pi);
+  return{arDb:20*Math.log10(ar),sense:R>L?'RHCP':'LHCP',vFrac:v*v/(v*v+h*h+1e-30)};
+}
+if(typeof module!=='undefined')module.exports={solve,field,polInfo,C0,mesh};
+
+// Worker-side analysis: solve currents, sample the pattern, derive the numbers the UI shows.
+const GROUNDS={free:'free',pec:'pec',sea:{er:81,sig:5},vgood:{er:20,sig:0.0303},avg:{er:13,sig:0.005},poor:{er:5,sig:0.001}};
+function compute(q){
+  const D=Math.PI/180,a=ANTS.find(x=>x.id===q.id),f0=a.bands[q.band][1],l0=C0/f0,f=f0*q.fx,lam=C0/f;
+  const gk=a.gnd?(a.mount==='ground'&&q.gk==='free'?'avg':q.gk):'free',h=gk==='free'?0:q.h*l0;
+  const model=a.build(f0,h,q.opt||{});
+  let tot=0;for(const w of model.wires)for(let i=0;i<w.pts.length-1;i++)tot+=Math.hypot(...[0,1,2].map(j=>w.pts[i+1][j]-w.pts[i][j]));
+  const spl=Math.max(9,Math.min(25,Math.floor(230/(tot/lam))));
+  let sol=solve(model,{f,ground:GROUNDS[gk],spl,loss:q.loss!==false});
+  if(model.coilQ){const X=sol.Zin[1];model.ports[0].X=-X;model.ports[0].R=Math.abs(X)/model.coilQ;sol=solve(model,{f,ground:GROUNDS[gk],spl,loss:q.loss!==false})}
+  const dt=q.fast?4:2,da=q.fast?6:3,NT=180/dt+1,NA=360/da+1,G=new Float32Array(NT*NA);
+  let gmax=0,P=0;
+  for(let i=0;i<NT;i++){const th=i*dt*D,w=Math.sin(th)*dt*D*da*D;
+    for(let j=0;j<NA;j++){const g=j===NA-1?G[i*NA]:field(sol,Math.max(th,1e-6),j*da*D).g;G[i*NA+j]=g;if(j<NA-1){P+=g*w;if(g>gmax)gmax=g}}}
+  let Pp=P;if(sol.gnd&&sol.eps){const sp={...sol,eps:null};Pp=0;for(let th=1;th<90;th+=2)for(let az=0;az<360;az+=6)Pp+=field(sp,th*D,az*D).g*Math.sin(th*D)*2*D*6*D}
+  // peak with tie-break: lowest |elevation|, then smallest azimuth from north
+  let bi=0,bj=0,bs=-1e9;
+  for(let i=0;i<NT;i++)for(let j=0;j<NA-1;j++){const g=G[i*NA+j];if(g<gmax*0.944)continue;const el=90-i*dt,az=j*da,s=-Math.abs(el)*10-Math.min(az,360-az);if(s>bs){bs=s;bi=i;bj=j}}
+  let pth=bi*dt,paz=bj*da,pg=G[bi*NA+bj];
+  for(let st of [1,0.5,0.25]){let best=[pth,paz,pg];for(let a1=-2;a1<=2;a1++)for(let b1=-2;b1<=2;b1++){const th=Math.min(180,Math.max(0,pth+a1*st)),az=(paz+b1*st+360)%360,g=field(sol,Math.max(th*D,1e-6),az*D).g;if(g>best[2]*1.0001)best=[th,az,g]}[pth,paz,pg]=best}
+  const pel=90-pth,F=field(sol,pth*D,paz*D),pol=polInfo(F);
+  const az=new Float32Array(360),el=new Float32Array(360);
+  for(let i=0;i<360;i++){az[i]=field(sol,pth*D,i*D).g;
+    const e=i*D,hx=Math.cos(e),vz=Math.sin(e),th=Math.acos(Math.max(-1,Math.min(1,vz)));el[i]=field(sol,Math.max(th,1e-6),(hx>=0?paz:paz+180)*D).g}
+  const bw=(arr,c)=>{const half=arr[c]/2;let lo=0,hi=0;while(lo<180&&arr[(c-lo-1+360)%360]>=half)lo++;while(hi<180&&arr[(c+hi+1)%360]>=half)hi++;return lo+hi>=359?null:lo+hi+1};
+  const azMin=Math.min(...az),azMax=Math.max(...az),omni=azMax>0&&10*Math.log10(azMax/Math.max(azMin,1e-12))<1.5;
+  const back=field(sol,pth*D,((paz+180)%360)*D).g;
+  const ports=model.ports.map(p=>p.at);
+  return{id:q.id,seq:q.seq,f,lam,f0,l0,h,gk,Ns:sol.Ns,ms:sol.ms,Zin:sol.Zin,nPorts:model.ports.length,net:!!model.net,
+    NT,NA,dt,da,G,gmax:Math.max(pg,gmax),eff:P/(4*Math.PI),pel,paz,az,el,bwAz:omni?null:bw(az,Math.round(paz)%360),bwEl:bw(el,(Math.round(pel)+360)%360),
+    rrad:model.net||model.ports.length>1?null:Pp/(4*Math.PI)*sol.Zin[0],aeff:Pp/(4*Math.PI),mount:a.mount||null,loaded:!!model.coilQ,bidir:!a.dir&&!omni&&back>pg*0.8,fb:!a.dir?null:10*Math.log10(pg/Math.max(back,1e-12)),omni,pol,segI:sol.segI,ports,len:model.len};
+}
+
+onmessage=e=>{try{postMessage(compute(e.data))}catch(err){postMessage({err:String(err),seq:e.data.seq})}};</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const $=id=>document.getElementById(id),D=Math.PI/180,L10=Math.log10;
+const ANTS=new Function('module',$('asrc').textContent+';return ANTS')(undefined);
+const GLYPH={dip:'M2 13h9M13 13h9M11 13v7M13 13v7',invv:'M3 19 12 7l9 12M12 7v15',gp:'M12 2v12M12 14l-7 5M12 14l7 5M12 14v8',
+ jp:'M9 2v17q0 3 3 3t3-3v-9M12 14h3M12 14v8',yagi:'M5 4v16M12 5.5v13M19 7v10M3 12h18',lpda:'M4 3v18M8 5v14M11.5 7v10M14.5 8.5v7M17 10v4M2 12h18',
+ disc:'M5 7h14M12 8 5 20M12 8l7 12M12 8l-3 12M12 8l3 12',whip:'M12 3v16M4 20h16M6 22h12',ht:'M12 2v8M9 10h6v12H9zM10.5 13h3',wwvb:'M3 21V6M21 21V6M3 6l9 3 9-3M3 6l9 1 9-1M12 8v13M8 21h8',helix:'M3 4v16M6 12c1-6 2-6 3 0s2 6 3 0 2-6 3 0 2 6 3 0 2-6 3 0',col:'M12 2v6M12 11v5M12 19v3M10 9.5h4M10 17.5h4',loop:'M12 19a7 7 0 1 1 .01 0M11 19v3M13 19v3'};
+const ELAB={ht:'Antenna + radio',whip:'Whip height',wwvb:'Tower height',dip:'Wire length',invv:'Wire length',gp:'Whip',jp:'Radiator',yagi:'Boom',lpda:'Boom',disc:'Cone slant',helix:'Axial length',col:'Overall height',loop:'Loop diameter'};
+const GRN=[['free','Free space'],['pec','Perfect'],['sea','Sea water'],['vgood','Very good'],['avg','Average'],['poor','Poor']];
+const GTXT={free:'No ground at all: the antenna\'s own pattern.',pec:'A perfectly conducting plane (σ = ∞). The textbook image-theory case.',sea:'Salt water: εr 81, σ 5 S/m.',vgood:'Rich pastoral soil: εr 20, σ 0.0303 S/m.',avg:'Average soil: εr 13, σ 0.005 S/m.',poor:'Rocky, sandy or city ground: εr 5, σ 0.001 S/m.'};
+const TIPS={
+ band:'The physical size of the antenna is cut for this band. Changing the operating frequency below keeps the metal the same, so you can see what happens off-design.',
+ freq:'The antenna stays the same size; only the wavelength changes. Patterns depend on size in wavelengths (λ = 300 / f[MHz] metres), so watch the electrical length underneath.',
+ ground:'Real antennas sit over earth. The wave that bounces off the ground meets the direct wave and they add or cancel depending on angle, height, polarization and soil. Soil values are the typical ones used in NEC/EZNEC modelling; ITU-R P.527 gives the full range.',
+ height:'Height in wavelengths at the design frequency. Raising a horizontal antenna pushes its main lobe toward the horizon: the first lobe peaks near asin(1/(4h)), with h in λ.',
+ scale:'dB scale: the outer surface is the peak and the centre is 30 or 40 dB down. That is how EZNEC and the ARRL plot patterns, and it makes side lobes and nulls easy to see. Linear field scale shows how small those side lobes really are.',
+ loss:'Skin-effect resistance of copper wire or tube. It matters most for small loops, whose radiation resistance can be a fraction of an ohm.',
+ link:'Friis free-space path loss from the peak gain. This holds for line-of-sight VHF/UHF only: it says nothing about HF skywave. S-units: S9 = −73 dBm below 30 MHz and −93 dBm above, 6 dB per S-unit.',
+ gain:'Power density in the best direction compared with a lossless isotropic radiator fed the same power. It includes conductor loss and, over real ground, ground loss. dBd = dBi − 2.15 (gain over a free-space dipole).',
+ beam:'Direction of maximum radiation. Azimuth is a compass bearing (0° = north); elevation is degrees above the horizon. Over ground, that elevation is the take-off angle that matters for HF skywave.',
+ bw:'Half-power (−3 dB) beamwidth of the main lobe, measured in each cut. "—" means the pattern never falls 3 dB in that plane (an omni, or a doughnut seen edge-on).',
+ fb:'Front-to-back: gain toward the beam compared with directly behind it, at the same elevation.',
+ z:'Impedance R + jX at the feed terminals, before any balun or matching network. +jX is inductive (too long), −jX capacitive (too short). SWR is against 50 Ω.',
+ pol:'Polarization of the wave leaving in the beam direction, taken from the computed field. Axial ratio 0 dB is perfectly circular; very large means linear.',
+ eff:'Radiated power ÷ input power, counting copper loss, the ground-system loss you set for ground-fed antennas, and (LPDA) the feeder termination. Equivalently R_rad ÷ R_in. Over real soil the reflected wave also loses power, which shows up as lower gain rather than here.',
+ radials:'Return current from a ground-fed vertical flows through the soil near the base and heats it. Radials give it a copper path. Values are rough series loss resistances for a ¼ λ vertical on average soil, after N6LF\'s field measurements. Real numbers depend on soil, frequency and radial length.',
+ azcut:'A horizontal slice through the 3D pattern at the beam\'s elevation, as seen from above with north up. This is the "which way does it point" plot.',
+ elcut:'A vertical slice through the beam direction, front on the right. Over ground only the upper half exists. This is the take-off-angle plot that HF operators care about.'};
+const PLASMA=[[.05,.03,.53],[.42,0,.66],[.69,.16,.56],[.88,.39,.38],[.99,.65,.21],[.94,.98,.13]];
+const cmap=t=>{t=Math.min(1,Math.max(0,t))*(PLASMA.length-1);const i=Math.min(PLASMA.length-2,Math.floor(t)),u=t-i;return PLASMA[i].map((v,k)=>v+(PLASMA[i+1][k]-v)*u)};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+const cssc=n=>{const s=document.createElement('span');s.style.color=`var(${n})`;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c};
+$('lbar').style.background=`linear-gradient(90deg,${PLASMA.map(c=>`rgb(${c.map(v=>v*255|0)})`).join(',')})`;
+$('ibar').style.background='linear-gradient(90deg,#4b5563,#ffd43b)';
+
+let st={id:'dip',band:2,fx:1,gk:'free',h:0.5,opt:{},scale:'db30',showAnt:true,showCuts:true,loss:true,pw:100,dist:500,trial:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem('apl-v2')||'{}'))}catch(e){}
+const ant=()=>ANTS.find(a=>a.id===st.id)||ANTS[0];
+if(!ANTS.some(a=>a.id===st.id))st.id='dip';
+const save=()=>{try{localStorage.setItem('apl-v2',JSON.stringify(st))}catch(e){}};
+
+// ---------- worker ----------
+let W=null,local=null;
+try{W=new Worker(URL.createObjectURL(new Blob([$('asrc').textContent,'\n',$('wsrc').textContent],{type:'text/javascript'})));W.onmessage=e=>onResult(e.data)}
+catch(e){local=new Function('module',$('asrc').textContent+$('wsrc').textContent.replace(/onmessage=.*$/s,'')+';return compute')(undefined)}
+let seq=0,busy=false,pend=null,last=null,fullT=0;
+function request(fast){const q={id:st.id,band:st.band,fx:st.fx,gk:st.gk,h:st.h,opt:{...ant().opt,...st.opt},loss:st.loss,fast,seq:++seq};
+  if(busy){pend=q;return}send(q)}
+function send(q){busy=true;$('busy').classList.add('on');if(W)W.postMessage(q);else setTimeout(()=>{let r;try{r=local(q)}catch(err){r={err:String(err),seq:q.seq}}onResult(r)},0)}
+function onResult(r){busy=false;if(pend){const q=pend;pend=null;send(q)}else $('busy').classList.remove('on');
+  if(r.err){console.error(r.err);return}if(r.seq<(last?.seq||0))return;last=r;render(r)}
+function update(fast){save();syncUI();request(fast);clearTimeout(fullT);if(fast)fullT=setTimeout(()=>request(false),260)}
+
+// ---------- controls ----------
+$('ants').innerHTML=ANTS.map(a=>`<button class="ant" data-id="${a.id}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPH[a.id]}"/></svg><span><b>${a.name}</b><small>${a.tag}</small></span></button>`).join('');
+$('ants').onclick=e=>{const b=e.target.closest('.ant');if(!b)return;selectAnt(b.dataset.id)};
+function selectAnt(id){if(st.id!==id){st.id=id;const a=ant();st.band=a.band;st.fx=1;st.h=a.hDef;st.opt={};st.trial=null;$('trynote').textContent='';if(a.mount==='ground'&&st.gk==='free')st.gk=a.id==='wwvb'?'pec':'avg'}buildAntUI();update(false)}
+$('gnd').innerHTML=GRN.map(([k,n])=>`<button class="chip" data-g="${k}">${n}</button>`).join('');
+$('gnd').onclick=e=>{const g=e.target.dataset.g;if(!g)return;st.gk=g;update(false)};
+$('sc').onclick=e=>{const s=e.target.dataset.s;if(!s)return;st.scale=s;save();syncUI();if(last)render(last)};
+const fLo=()=>ant().fr[0],fHi=()=>ant().fr[1];
+const fx2s=x=>1000*L10(x/fLo())/L10(fHi()/fLo()),s2fx=s=>fLo()*Math.pow(fHi()/fLo(),s/1000);
+$('f').oninput=e=>{st.fx=s2fx(+e.target.value);st.trial=null;update(true)};
+$('h').oninput=e=>{st.h=+e.target.value;st.trial=null;update(true)};
+$('ft').onclick=e=>{const x=e.target.dataset.x;if(!x)return;st.fx=+x;update(false)};
+$('showAnt').onchange=e=>{st.showAnt=e.target.checked;save();if(last)render(last)};
+$('showCuts').onchange=e=>{st.showCuts=e.target.checked;save();if(last)render(last)};
+$('loss').onchange=e=>{st.loss=e.target.checked;update(false)};
+const d2s=d=>1000*L10(d)/L10(20000),s2d=s=>Math.pow(20000,s/1000);
+$('dist').oninput=e=>{st.dist=s2d(+e.target.value);save();linkBudget()};
+$('pw').onchange=e=>{st.pw=+e.target.value;save();linkBudget()};$('rxg').onchange=linkBudget;
+function buildAntUI(){
+  const a=ant();
+  document.querySelectorAll('.ant').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===a.id));
+  $('bands').innerHTML=a.bands.map(([n,f],i)=>`<button class="chip" data-b="${i}" aria-pressed="${i===st.band}">${n}${f<1?'':` · ${f<100?f:Math.round(f)} MHz`}</button>`).join('');
+  $('bands').onclick=e=>{const b=e.target.dataset.b;if(b===undefined)return;st.band=+b;buildAntUI();update(false)};
+  const marks=[[1,'design']];[2,3,4].forEach(m=>{if(m<=fHi()&&['dip','invv','gp','jp'].includes(a.id))marks.push([m,'×'+m])});
+  if(a.id==='wwvb')marks.push([1/3,'20 kHz'],[1.58,'95 kHz']);
+  if(a.id==='lpda'||a.id==='disc')[[2,'×2'],[3,'×3'],[4,'×4']].forEach(m=>{if(m[0]<=fHi())marks.push(m)});
+  $('ft').innerHTML=marks.map(([x,n])=>`<button data-x="${x}" style="left:${fx2s(x)/10}%">${n}</button>`).join('');
+  $('hlab').textContent=a.hLabel||'Height';$('h').min=a.hMin;$('h').max=a.id==='loop'?1:a.id==='jp'||a.id==='col'||a.id==='lpda'||a.id==='disc'?5:3;
+  $('ltext').textContent=a.learn;
+  $('tries').innerHTML=a.tries.map((t,i)=>`<button class="try" data-t="${i}">${t[0]}</button>`).join('');
+  $('tries').onclick=e=>{const b=e.target.closest('.try');if(!b)return;applyTry(ant().tries[+b.dataset.t],+b.dataset.t)};
+  let o='';
+  if(a.id==='invv')o=`<div class="row"><label for="droop">Leg droop below horizontal</label><output id="drv" class="num"></output></div><input type="range" id="droop" min="0" max="45" step="1">`;
+  if(a.id==='col')o=`<div class="row"><label for="ncol">Stacked sections</label><select id="ncol"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>`;
+  if(a.id==='lpda')o=`<div class="row"><label for="z0">Feeder impedance Z₀ (Ω)</label><select id="z0"><option>75</option><option>100</option><option>150</option><option>200</option></select></div>`;
+  if(a.id==='ht')o=`<div class="row"><label for="htant">Antenna</label><select id="htant"><option value="duck">Rubber duck (loaded)</option><option value="quarter">¼ λ whip</option><option value="half">½ λ telescopic</option></select></div><label class="switch"><input type="checkbox" id="tail"> ¼ λ tiger tail counterpoise</label>`;
+  if(a.id==='whip')o=`<div class="row"><label for="wlen">Whip length</label><select id="wlen"><option value="0.1">0.1 λ (short)</option><option value="0.25">¼ λ</option><option value="0.5">½ λ</option><option value="0.625">⅝ λ</option></select></div><div class="row"><label for="rg">Radials <button class="i" data-tip="radials" aria-label="About radials">i</button></label><select id="rg"><option value="0">Ideal (0 Ω)</option><option value="3">64, ~3 Ω</option><option value="10">16, ~10 Ω</option><option value="25">4, ~25 Ω</option></select></div>`;
+  if(a.id==='wwvb')o=`<label class="switch"><input type="checkbox" id="hat"> Capacitive top hat</label><div class="row"><label for="rg">Ground + coil loss</label><select id="rg"><option value="0.341">NIST measured (0.34 Ω)</option><option value="0">None</option></select></div>`;
+  $('opts').innerHTML=o;
+  const op={...a.opt,...st.opt};
+  if($('droop')){$('droop').value=op.droop;$('drv').textContent=op.droop+'°';$('droop').oninput=e=>{st.opt.droop=+e.target.value;$('drv').textContent=e.target.value+'°';update(true)}}
+  if($('ncol')){$('ncol').value=op.n;$('ncol').onchange=e=>{st.opt.n=+e.target.value;update(false)}}
+  if($('htant')){$('htant').value=op.wt;$('htant').onchange=e=>{st.opt.wt=e.target.value;update(false)}}
+  if($('tail')){$('tail').checked=!!op.tail;$('tail').onchange=e=>{st.opt.tail=e.target.checked?1:0;update(false)}}
+  if($('wlen')){$('wlen').value=String(op.len);$('wlen').onchange=e=>{st.opt.len=+e.target.value;update(false)}}
+  if($('rg')){$('rg').value=String(op.rg);$('rg').onchange=e=>{st.opt.rg=+e.target.value;update(false)}}
+  if($('hat')){$('hat').checked=!!op.hat;$('hat').onchange=e=>{st.opt.hat=e.target.checked?1:0;update(false)}}
+  if($('z0')){$('z0').value=op.z0;$('z0').onchange=e=>{st.opt.z0=+e.target.value;update(false)}}
+}
+function applyTry(t,i){const p=t[1];if(p.ant&&p.ant!==st.id){selectAnt(p.ant)}const a=ant();
+  if(p.ground&&a.gnd)st.gk=p.ground;if(p.h!==undefined)st.h=p.h;if(p.fx!==undefined)st.fx=p.fx;for(const k in p)if(!['ant','ground','h','fx'].includes(k))st.opt[k]=p[k];
+  st.trial=p.ant?null:i;buildAntUI();$('trynote').textContent=t[2];update(false)}
+const fmtF=f=>f<1?(f*1000).toFixed(1)+' kHz':(f<10?f.toFixed(3):f<100?f.toFixed(2):f.toFixed(1))+' MHz';
+function syncUI(){
+  const a=ant(),f0=a.bands[st.band][1],f=f0*st.fx,l0=299.792458/f0;
+  $('fv').textContent=fmtF(f);$('fx').textContent=Math.abs(st.fx-1)<0.002?'design frequency':'×'+st.fx.toFixed(2)+' design';
+  $('f').value=fx2s(st.fx);
+  document.querySelectorAll('#gnd .chip').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.g===(a.gnd?st.gk:'free'));b.disabled=(!a.gnd&&b.dataset.g!=='free')||(a.mount==='ground'&&b.dataset.g==='free')});
+  const g=a.gnd&&st.gk!=='free'&&!a.mount;$('hwrap').style.display=g?'':'none';
+  $('gnote').textContent=a.mount?GTXT[st.gk]+' Fed against the ground at its base, so it always needs ground.':a.gnd?GTXT[st.gk]:'Shown in free space: satellite antennas point at the sky, away from the ground.';
+  $('h').value=st.h;const hm=st.h*l0;$('hv').textContent=st.h.toFixed(2)+' λ';$('hm').textContent=`${hm<10?hm.toFixed(2):hm.toFixed(1)} m · ${(hm*3.28084).toFixed(hm<3?1:0)} ft`;
+  document.querySelectorAll('#sc .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.scale));
+  $('showAnt').checked=st.showAnt;$('showCuts').checked=st.showCuts;$('loss').checked=st.loss;
+  $('pw').value=String(st.pw);$('dist').value=d2s(st.dist);
+  document.querySelectorAll('.try').forEach((b,i)=>b.classList.toggle('on',i===st.trial));
+  $('lmin').textContent=st.scale==='lin'?'0':st.scale==='db40'?'−40 dB':'−30 dB';
+}
+
+// ---------- tooltips ----------
+const pop=$('pop');let popFor=null;
+function showPop(b){pop.textContent=TIPS[b.dataset.tip]||'';pop.style.display='block';const r=b.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let x=Math.min(innerWidth-pw-8,Math.max(8,r.left+r.width/2-pw/2)),y=r.bottom+8;if(y+ph>innerHeight-8)y=r.top-ph-8;pop.style.left=x+'px';pop.style.top=y+'px';popFor=b}
+const hidePop=()=>{pop.style.display='none';popFor=null};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(b){e.preventDefault();e.stopPropagation();(popFor===b&&e.pointerType!=='mouse')?hidePop():showPop(b)}else if(!e.target.closest('#pop'))hidePop()},true);
+document.addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]');if(b&&e.pointerType==='mouse')showPop(b)});
+document.addEventListener('pointerout',e=>{const b=e.target.closest('[data-tip]');if(b&&e.pointerType==='mouse'&&popFor===b)hidePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePop()});
+$('howBtn').onclick=()=>$('how').showModal();$('refBtn').onclick=()=>$('refs').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+
+// ---------- 3D ----------
+const host=$('view');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));host.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,0.01,100);
+const P3=(x,y,z,s=1)=>new THREE.Vector3(x*s,z*s,-y*s);
+C.position.copy(P3(2.5,-3.1,1.75));
+const O=new OrbitControls(C,R.domElement);O.enableDamping=true;O.minDistance=0.8;O.maxDistance=8;O.enablePan=false;
+S.add(new THREE.AmbientLight(0xffffff,1.2));{const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(2,3,2);S.add(dl)}
+const ref=new THREE.Group();S.add(ref);
+function label(t,pos,col,sz){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.font='600 34px "IBM Plex Sans",sans-serif';g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(t,64,32);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,depthTest:false}));s.scale.set(sz*2,sz,1);s.position.copy(pos);return s}
+const lineM=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
+function buildRef(){
+  ref.clear();const gc=new THREE.Color(cssc('--grid')),ic=cssc('--ink'),dc=cssc('--dim');
+  const circ=(el,r,o)=>{const p=[];for(let i=0;i<=128;i++){const a=i/128*2*Math.PI;p.push(P3(r*Math.cos(el)*Math.sin(a),r*Math.cos(el)*Math.cos(a),r*Math.sin(el)))}return new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),lineM(gc,o))};
+  ref.add(circ(0,1.12,.9));[30,60].forEach(e=>ref.add(circ(e*D,1.12,.45)));
+  for(let az=0;az<360;az+=30){const a=az*D;ref.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([P3(0,0,0),P3(Math.sin(a),Math.cos(a),0,1.12)]),lineM(gc,az%90?.35:.7)))}
+  [['N',0],['E',90],['S',180],['W',270]].forEach(([t,az])=>ref.add(label(t,P3(Math.sin(az*D)*1.3,Math.cos(az*D)*1.3,0),ic,.13)));
+  [30,60].forEach(e=>ref.add(label(e+'°',P3(0.05,-1.12*Math.cos(e*D),1.12*Math.sin(e*D)+.06),dc,.075)));
+  ref.add(label('zenith',P3(0,0,1.22),dc,.075));
+}
+const ground=new THREE.Mesh(new THREE.CircleGeometry(1.12,96),new THREE.MeshBasicMaterial({color:0x6b8f5e,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));ground.rotation.x=-Math.PI/2;S.add(ground);
+let geo=null,surf=null,wire=null,dims='';
+const dyn=new THREE.Group(),antG=new THREE.Group();S.add(dyn,antG);
+function ensureMesh(NT,NA){const k=NT+'x'+NA;if(k===dims)return;dims=k;if(surf){S.remove(surf,wire);geo.dispose()}
+  geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(NT*NA*3),3));geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(NT*NA*3),3));
+  const idx=[];for(let i=0;i<NT-1;i++)for(let j=0;j<NA-1;j++){const a=i*NA+j,b=a+NA;idx.push(a,b,a+1,b,b+1,a+1)}geo.setIndex(idx);
+  surf=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide}));
+  wire=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,wireframe:true,transparent:true,opacity:.2,depthWrite:false}));S.add(surf,wire)}
+const rad=(g,gm)=>{if(st.scale==='lin')return Math.sqrt(Math.max(0,g)/gm);const Rr=st.scale==='db40'?40:30;return Math.max(0,1+10*L10(Math.max(g/gm,1e-12))/Rr)};
+const tdb=(g,gm)=>Math.max(0,1+10*L10(Math.max(g/gm,1e-12))/(st.scale==='db40'?40:30));
+const dirv=(th,az,r)=>P3(Math.sin(th)*Math.sin(az),Math.sin(th)*Math.cos(az),Math.cos(th),r);
+function render3D(r){
+  ensureMesh(r.NT,r.NA);const pos=geo.attributes.position.array,col=geo.attributes.color.array,gm=r.gmax;
+  for(let i=0;i<r.NT;i++){const th=i*r.dt*D;for(let j=0;j<r.NA;j++){const k=i*r.NA+j,g=r.G[k],v=dirv(th,j*r.da*D,rad(g,gm));pos[k*3]=v.x;pos[k*3+1]=v.y;pos[k*3+2]=v.z;const c=cmap(tdb(g,gm));col[k*3]=c[0];col[k*3+1]=c[1];col[k*3+2]=c[2]}}
+  geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;geo.computeBoundingSphere();
+  ground.visible=r.gk!=='free';dyn.clear();
+  const ac=new THREE.Color(cssc('--ac'));
+  const pth=(90-r.pel)*D,paz=r.paz*D;
+  dyn.add(new THREE.ArrowHelper(dirv(pth,paz,1).normalize(),new THREE.Vector3(),Math.max(.35,rad(r.gmax,gm))+.18,ac,.07,.04));
+  if(st.showCuts){const mk=pts=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:ac,transparent:true,opacity:.95,depthTest:false}));l.renderOrder=5;return l};
+    const a=[],e=[];for(let i=0;i<=360;i++){const k=i%360;a.push(dirv(pth,k*D,rad(r.az[k],gm)));const ee=k*D,hx=Math.cos(ee),th=Math.acos(Math.max(-1,Math.min(1,Math.sin(ee))));e.push(dirv(th,(hx>=0?r.paz:r.paz+180)*D,rad(r.el[k],gm)))}
+    dyn.add(mk(a),mk(e))}
+  renderAnt(r);
+}
+function renderAnt(r){
+  antG.clear();antG.visible=st.showAnt;if(!st.showAnt)return;
+  const sg=r.segI;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],im=0;
+  for(const s of sg){for(const p of [s.p0,s.p1])for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p[k]);mx[k]=Math.max(mx[k],p[k])}im=Math.max(im,s.ia,s.ib)}
+  const ext=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2],1e-9),sc=0.62/ext,cx=(mn[0]+mx[0])/2,cy=(mn[1]+mx[1])/2;let cz=(mn[2]+mx[2])/2;
+  if(r.gk!=='free')cz=mn[2]-0.03/sc;
+  const T=p=>P3((p[0]-cx)*sc,(p[1]-cy)*sc,(p[2]-cz)*sc),lo=new THREE.Color(0x4b5563),hi=new THREE.Color(0xffd43b),cyl=new THREE.CylinderGeometry(1,1,1,6,1,true),up=new THREE.Vector3(0,1,0);
+  for(const s of sg){const a=T(s.p0),b=T(s.p1),d=b.clone().sub(a),L=d.length();if(L<1e-6)continue;
+    const m=new THREE.Mesh(cyl,new THREE.MeshLambertMaterial({color:lo.clone().lerp(hi,Math.min(1,(s.ia+s.ib)/2/im)),emissive:hi.clone().multiplyScalar(.25*Math.min(1,(s.ia+s.ib)/2/im))}));
+    const w=Math.max(.006,Math.min(.02,s.r*sc*2));m.scale.set(w,L,w);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,d.normalize());antG.add(m)}
+  const fm=new THREE.MeshBasicMaterial({color:new THREE.Color(cssc('--ac'))}),sp=new THREE.SphereGeometry(.022,12,8);
+  for(const p of r.ports){const b=new THREE.Mesh(sp,fm);b.position.copy(T(p));antG.add(b)}
+}
+function size(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h);C.aspect=w/Math.max(1,h);C.updateProjectionMatrix()}
+new ResizeObserver(size).observe(host);
+(function loop(){requestAnimationFrame(loop);O.update();R.render(S,C)})();
+// hover readout
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),tip=$('tip');
+R.domElement.addEventListener('pointermove',e=>{if(!last||!surf||e.buttons)return tip.style.display='none';const b=R.domElement.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,C);
+  const hit=ray.intersectObject(surf)[0];if(!hit){tip.style.display='none';return}const p=hit.point,x=p.x,y=-p.z,z=p.y,rr=Math.hypot(x,y,z);if(rr<1e-6)return;
+  const th=Math.acos(z/rr),az=(Math.atan2(x,y)/D+360)%360,r=last,i=Math.round(th/D/r.dt),j=Math.round(az/r.da)%(r.NA-1),g=r.G[i*r.NA+j];
+  tip.innerHTML=`az ${az.toFixed(0)}° · el ${(90-th/D).toFixed(0)}°<br>${(10*L10(Math.max(g,1e-12))).toFixed(1)} dBi (${(10*L10(Math.max(g/r.gmax,1e-12))).toFixed(1)} dB)`;
+  tip.style.display='block';tip.style.left=Math.min(b.width-150,e.clientX-b.left+14)+'px';tip.style.top=(e.clientY-b.top+14)+'px'});
+R.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+
+// ---------- polar cuts ----------
+function drawPolar(cv,data,kind,r){
+  const Wd=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!Wd||!H)return;cv.width=Wd*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,Wd,H);
+  const half=kind==='el'&&r.gk!=='free',cx=Wd/2,cy=half?H-20:H/2,Rr=Math.min(Wd/2-26,half?H-40:H/2-24);
+  const gr=cssc('--grid'),dm=cssc('--dim'),ac=cssc('--ac'),ink=cssc('--ink');g.font='11px "IBM Plex Sans",sans-serif';g.lineWidth=1;
+  const P=(ang,rr)=>kind==='az'?[cx+Rr*rr*Math.sin(ang*D),cy-Rr*rr*Math.cos(ang*D)]:[cx+Rr*rr*Math.cos(ang*D),cy-Rr*rr*Math.sin(ang*D)];
+  const lv=st.scale==='lin'?[[1,'peak'],[Math.sqrt(.5),'−3'],[Math.sqrt(.1),'−10'],[.1,'−20']]:[0,-3,-10,-20,-30,...(st.scale==='db40'?[-40]:[])].map(d=>[rad(Math.pow(10,d/10),1),d?'−'+(-d):'peak']);
+  const a0=half?0:0,a1=half?180:360;
+  for(const [rr,t] of lv){g.strokeStyle=gr;g.setLineDash(t==='−3'?[3,3]:[]);g.beginPath();for(let a=a0;a<=a1;a+=2){const [x,y]=P(a,rr);a===a0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
+    if(rr>0.08&&t!=='peak'&&t!=='−3'){g.fillStyle=dm;const [x,y]=kind==='az'?P(135,rr):P(half?135:225,rr);g.fillText(t,x+3,y-3)}}
+  g.setLineDash([]);
+  for(let a=a0;a<a1+(half?1:0);a+=30){g.strokeStyle=gr;g.globalAlpha=a%90?.45:.9;g.beginPath();g.moveTo(cx,cy);const [x,y]=P(a,1);g.lineTo(x,y);g.stroke()}g.globalAlpha=1;
+  g.fillStyle=dm;g.textAlign='center';g.textBaseline='middle';
+  if(kind==='az')[['N',0],['E',90],['S',180],['W',270]].forEach(([t,a])=>{const [x,y]=P(a,1.12);g.fillStyle=ink;g.fillText(t,x,y)});
+  else{const lab=half?[[0,'0°'],[30,'30°'],[60,'60°'],[90,'90°'],[120,''],[150,''],[180,'0°']]:[[0,'front'],[90,'up'],[180,'back'],[270,'down']];lab.forEach(([a,t])=>{const [x,y]=P(a,1.1);g.fillText(t,x,y+(half&&(a===0||a===180)?8:0))})}
+  g.textAlign='start';g.textBaseline='alphabetic';
+  g.beginPath();g.strokeStyle=ac;g.lineWidth=2;g.fillStyle=ac;
+  const n=half?181:361;for(let i=0;i<n;i++){const k=i%360,[x,y]=P(k,rad(data[k],r.gmax));i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.globalAlpha=.12;g.fill();g.globalAlpha=1;g.stroke();
+  cv._P={cx,cy,Rr,kind,half,data,r};
+}
+function polarHover(cv,cap,base){cv.addEventListener('pointermove',e=>{const p=cv._P;if(!p)return;const b=cv.getBoundingClientRect(),x=e.clientX-b.left-p.cx,y=p.cy-(e.clientY-b.top);
+  let a=p.kind==='az'?Math.atan2(x,y)/D:Math.atan2(y,x)/D;a=(Math.round(a)+360)%360;if(p.half&&a>180){cap.textContent=base();return}
+  const g=p.data[a],lab=p.kind==='az'?`az ${a}°`:p.half?(a<=90?`el ${a}° front`:`el ${180-a}° back`):`el ${a<=90?a:a<=270?180-a:a-360}° ${a<=90||a>=270?'front':'back'}`;
+  cap.textContent=`${lab}: ${(10*L10(Math.max(g,1e-12))).toFixed(1)} dBi (${(10*L10(Math.max(g/p.r.gmax,1e-12))).toFixed(1)} dB)`});cv.addEventListener('pointerleave',()=>cap.textContent=base())}
+let capAz=()=>'',capEl=()=>'';
+polarHover($('pAz'),$('cAz'),()=>capAz());polarHover($('pEl'),$('cEl'),()=>capEl());
+new ResizeObserver(()=>{if(last){drawPolar($('pAz'),last.az,'az',last);drawPolar($('pEl'),last.el,'el',last)}}).observe($('ana'));
+
+// ---------- readout ----------
+const dBi=g=>10*L10(Math.max(g,1e-12));
+function card(k,tip,v,s,cls=''){return`<div class="card ${cls}"><div class="k">${k}<button class="i" data-tip="${tip}" aria-label="About ${k}">i</button></div><div class="v">${v}</div><div class="s">${s}</div></div>`}
+function render(r){
+  const a=ant();render3D(r);
+  $('figEl').classList.toggle('half',r.gk!=='free');
+  drawPolar($('pAz'),r.az,'az',r);drawPolar($('pEl'),r.el,'el',r);
+  capAz=()=>`Slice at ${Math.round(r.pel)}° elevation · hover to read`;capEl=()=>`Slice toward az ${Math.round(r.paz)%360}° (right) and ${(Math.round(r.paz)+180)%360}° (left)`;$('cAz').textContent=capAz();$('cEl').textContent=capEl();
+  const G=dBi(r.gmax),Z=r.Zin,zr=Z[0],zi=Z[1],gm=Math.hypot(zr-50,zi)/Math.hypot(zr+50,zi),swr=(1+gm)/(1-gm);
+  const pol=r.pol,polS=pol.arDb>20?(pol.vFrac>0.9?'Vertical':pol.vFrac<0.1?'Horizontal':`Slant ${Math.round(pol.vFrac*100)}% V`):pol.arDb<3?pol.sense:'Elliptical';
+  const polSub=pol.arDb>20?'linear (AR > 20 dB)':`${pol.arDb<3?'circular':pol.sense}, AR ${pol.arDb.toFixed(1)} dB`;
+  const az0=Math.round(r.paz)%360,el0=Math.round(r.pel);const beamV=r.omni?`Omni, ${el0}°`:r.bidir?`${az0}° & ${(az0+180)%360}°`:`${az0}° / ${el0}°`;
+  const beamS=r.omni?(r.gk!=='free'?'all azimuths, take-off angle':'all azimuths, elevation'):r.bidir?`both ways · ${r.gk!=='free'?'take-off':'elev.'} ${el0}°`:(r.gk!=='free'?'azimuth / take-off angle':'azimuth / elevation');
+  const coil=Math.abs(zi)>3*Math.max(zr,0.01)?(zi<0?`resonate with a ${(-zi/(2*Math.PI*r.f)).toPrecision(3)} µH coil`:`resonate with a ${(1e6/(2*Math.PI*r.f*zi)).toPrecision(3)} pF capacitor`):null;
+  const zS=r.net?'into the feeder (current source)':r.nPorts>1?`each section, ${r.nPorts} fed in phase`:coil||`${r.loaded?'incl. loading coil · ':''}SWR ${swr>99?'>99':swr.toFixed(2)} : 1 on 50 Ω`;
+  const fmtZ=v=>Math.abs(v)<2?v.toFixed(3):Math.abs(v)<10?v.toFixed(2):v.toFixed(0);
+  $('cards').innerHTML=
+    card('Peak gain','gain',`${G.toFixed(2)} dBi`,`${(G-2.15).toFixed(2)} dBd`)+
+    card('Beam direction','beam',beamV,beamS)+
+    card('Beamwidth −3 dB','bw',`${r.bwAz?r.bwAz+'°':'—'} / ${r.bwEl?r.bwEl+'°':'—'}`,'azimuth / elevation')+
+    (a.dir?card('Front-to-back','fb',`${r.fb.toFixed(1)} dB`,'at the take-off elevation'):card('Efficiency','eff',`${(r.aeff*100).toFixed(0)} %`,r.rrad!=null?`R rad ${fmtZ(r.rrad)} of ${fmtZ(zr)} Ω`:'radiated ÷ input'))+
+    card('Feed-point Z','z',`${fmtZ(zr)} ${zi<0?'−':'+'} j${fmtZ(Math.abs(zi))} Ω`,zS,'wide')+
+    card('Polarization','pol',polS,polSub)+
+    (a.dir?card('Efficiency','eff',`${(r.aeff*100).toFixed(0)} %`,r.rrad!=null?`R rad ${fmtZ(r.rrad)} of ${fmtZ(zr)} Ω`:'radiated ÷ input'):card('Electrical size','freq',`${(r.len/r.lam).toFixed(2)} λ`,ELAB[a.id].toLowerCase()));
+  const el=r.len/r.lam;$('elen').textContent=`${ELAB[a.id]}: ${r.len<10?r.len.toFixed(2):r.len.toFixed(1)} m = ${el.toFixed(2)} λ at this frequency`;
+  $('cmp').innerHTML=`<b>${a.name}</b> · ${fmtF(r.f)} · ${r.gk==='free'?'free space':GRN.find(g=>g[0]===r.gk)[1].toLowerCase()+' ground'+(a.mount?'':', '+st.h.toFixed(2)+' λ')}<br>${G.toFixed(1)} dBi peak`;
+  $('stats').textContent=`${r.Ns} segments, solved in ${r.ms.toFixed(0)} ms${r.NT<60?' (preview resolution)':''}.`;
+  linkBudget();
+}
+function linkBudget(){if(!last)return;const r=last,G=dBi(r.gmax),eirp=10*L10(st.pw*1000)+G,fspl=20*L10(st.dist)+20*L10(r.f)+32.44,rx=eirp+(+$('rxg').value)-fspl,s9=r.f<30?-73:-93,s=9+(rx-s9)/6;
+  $('dv').textContent=st.dist<10?st.dist.toFixed(1)+' km':Math.round(st.dist)+' km';
+  $('link').innerHTML=`EIRP ${eirp.toFixed(1)} dBm (${(Math.pow(10,eirp/10)/1000).toFixed(0)} W)<br>Path loss ${fspl.toFixed(1)} dB<br>Received ${rx.toFixed(1)} dBm · ${s>=9?'S9+'+Math.round(rx-s9):s<1?'below S1':'S'+Math.floor(s)}`}
+
+// theme changes: rebuild colours
+const retheme=()=>{buildRef();if(last)render(last)};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+document.fonts?.ready.then(retheme);
+buildRef();buildAntUI();update(false);
+window.__apl={st,get last(){return last}};
+}
+</script></body></html>
