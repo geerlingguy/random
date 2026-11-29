@@ -571,7 +571,26 @@ let st={id:'dip',band:2,fx:1,gk:'free',h:0.5,opt:{},scale:'db30',showAnt:true,sh
 try{Object.assign(st,JSON.parse(localStorage.getItem('apl-v2')||'{}'))}catch(e){}
 const ant=()=>ANTS.find(a=>a.id===st.id)||ANTS[0];
 if(!ANTS.some(a=>a.id===st.id))st.id='dip';
-const save=()=>{try{localStorage.setItem('apl-v2',JSON.stringify(st))}catch(e){}};
+const hMax=a=>a.id==='loop'?1:['jp','col','lpda','disc'].includes(a.id)?5:3;
+// Shareable state in the URL hash, e.g. #ant=yagi&gnd=avg&h=1
+function toHash(){const a=ant(),p=new URLSearchParams({ant:a.id});
+  if(st.band!==a.band)p.set('band',st.band);
+  if(Math.abs(st.fx-1)>1e-4)p.set('f',+(a.bands[st.band][1]*st.fx).toPrecision(6));
+  if(a.gnd&&st.gk!=='free')p.set('gnd',st.gk);
+  if(a.gnd&&st.gk!=='free'&&!a.mount)p.set('h',+st.h.toFixed(3));
+  for(const[k,v]of Object.entries(st.opt))p.set(k,v);
+  if(st.scale!=='db30')p.set('scale',st.scale);
+  return'#'+p}
+function fromHash(){const p=new URLSearchParams(location.hash.slice(1)),a=ANTS.find(x=>x.id===p.get('ant'));if(!a)return false;
+  const num=(k,d)=>{const v=parseFloat(p.get(k));return isFinite(v)?v:d},clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+  st.id=a.id;st.band=clamp(Math.round(num('band',a.band)),0,a.bands.length-1);
+  st.fx=clamp(num('f',a.bands[st.band][1])/a.bands[st.band][1],a.fr[0],a.fr[1]);
+  const g=p.get('gnd');st.gk=GRN.some(x=>x[0]===g)?g:'free';if(a.mount&&st.gk==='free')st.gk='avg';
+  st.h=clamp(num('h',a.hDef),a.hMin,hMax(a));st.opt={};
+  for(const[k,d]of Object.entries(a.opt||{}))if(p.has(k))st.opt[k]=typeof d==='number'?num(k,d):p.get(k);
+  if(['db30','db40','lin'].includes(p.get('scale')))st.scale=p.get('scale');
+  st.trial=null;return true}
+const save=()=>{try{localStorage.setItem('apl-v2',JSON.stringify(st))}catch(e){}try{history.replaceState(null,'',toHash())}catch(e){}};
 
 // ---------- worker ----------
 let W=null,local=null;
@@ -612,7 +631,7 @@ function buildAntUI(){
   if(a.id==='wwvb')marks.push([1/3,'20 kHz'],[1.58,'95 kHz']);
   if(a.id==='lpda'||a.id==='disc')[[2,'×2'],[3,'×3'],[4,'×4']].forEach(m=>{if(m[0]<=fHi())marks.push(m)});
   $('ft').innerHTML=marks.map(([x,n])=>`<button data-x="${x}" style="left:${fx2s(x)/10}%">${n}</button>`).join('');
-  $('hlab').textContent=a.hLabel||'Height';$('h').min=a.hMin;$('h').max=a.id==='loop'?1:a.id==='jp'||a.id==='col'||a.id==='lpda'||a.id==='disc'?5:3;
+  $('hlab').textContent=a.hLabel||'Height';$('h').min=a.hMin;$('h').max=hMax(a);
   $('ltext').textContent=a.learn;
   $('tries').innerHTML=a.tries.map((t,i)=>`<button class="try" data-t="${i}">${t[0]}</button>`).join('');
   $('tries').onclick=e=>{const b=e.target.closest('.try');if(!b)return;applyTry(ant().tries[+b.dataset.t],+b.dataset.t)};
@@ -803,6 +822,8 @@ const retheme=()=>{buildRef();if(last)render(last)};
 new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
 document.fonts?.ready.then(retheme);
+fromHash();
+addEventListener('hashchange',()=>{if(location.hash!==toHash()&&fromHash()){$('trynote').textContent='';buildAntUI();update(false)}});
 buildRef();buildAntUI();update(false);
 window.__apl={st,get last(){return last}};
 }
