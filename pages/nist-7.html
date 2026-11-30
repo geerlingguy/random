@@ -72,8 +72,7 @@ table.bud{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}.bu
 #win{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ac) 22%,transparent);border-inline:2px solid var(--ac);pointer-events:none;transition:left .5s,width .5s}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;font-size:12px;line-height:1.25;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--pn) 88%,transparent);border:1px solid var(--ln);border-radius:6px;padding:2px 7px;transition:opacity .3s;opacity:0}
-.lb::before{content:"";position:absolute;right:100%;top:50%;width:14px;border-top:1px solid var(--ink)}
-.lb.l::before{right:auto;left:100%}
+#lead{position:absolute;inset:0;width:100%;height:100%}#lead line{stroke:var(--ink);stroke-width:1;transition:opacity .3s}#lead circle{fill:var(--ink);stroke:var(--pn);stroke-width:1;transition:opacity .3s}
 #facts{position:absolute;inset:0;overflow:auto;padding:22px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;cursor:auto}
 #view.facts #facts{opacity:1;visibility:visible}
 #view.facts .hud,#view.facts #labels{opacity:0}
@@ -484,20 +483,30 @@ function atomsAt(t){for(let i=0;i<N;i++){const v=A.v[i],q=t*v/PL+A.off[i],pass=M
 
 // ---------- HUD ----------
 const mob=()=>innerWidth<=860;
-const lbBox=$('labels');let lbs=[];
+const lbBox=$('labels'),SVG='http://www.w3.org/2000/svg';let lbs=null;
 function drawBar(){const n=dir>0?['oven','pump','free flight, 1.55 m','detect','']:['','detect','free flight, 1.55 m','pump','oven'],w=[X0-XP,XP-XC,L,XP-XC,X0-XP];
   $('bar').innerHTML=n.map((t,i)=>`<span style="width:${w[i]/2.6*100}%">${t}</span>`).join('')+'<div id="win"></div>';
   const full=S.bx[1]-S.bx[0]>2.5;$('win').style.cssText=`left:${(S.bx[0]+X0)/2.6*100}%;width:${(S.bx[1]-S.bx[0])/2.6*100}%;display:${full?'none':''}`}
-function setStage(i){if(i===si&&lbs.length)return;si=i;S=ST[i];if(S.id!=='rev'&&dir<0)setDir(1);
+function setStage(i){if(i===si&&lbs)return;si=i;S=ST[i];if(S.id!=='rev'&&dir<0)setDir(1);
   document.querySelectorAll('.step').forEach((e,k)=>e.classList.toggle('on',k===i));
   $('stn').textContent=S.name;$('legend').style.display=S.open?'':'none';view.classList.toggle('facts',S.id==='facts');drawBar();
-  lbBox.innerHTML='';lbs=S.lb.slice(0,mob()?4:99).map(l=>{const e=document.createElement('div');e.className='lb';e.textContent=l[0];lbBox.appendChild(e);return{e,l}});
-  if(!lbs.length)lbs=[{e:document.createElement('i'),l:['',0,0,0]}];
+  lbBox.innerHTML='<svg id="lead"></svg>';const sv=lbBox.firstChild;
+  lbs=S.lb.slice(0,mob()?4:99).map(l=>{const e=document.createElement('div'),ln=document.createElementNS(SVG,'line'),dot=document.createElementNS(SVG,'circle');e.className='lb';e.textContent=l[0];dot.setAttribute('r',2.5);sv.append(ln,dot);lbBox.appendChild(e);return{e,l,ln,dot}});
   $('side').style.display=['c2','det','servo','rev','budget'].includes(S.id)?'':'none'}
 const V=new THREE.Vector3();
-function placeLabels(w,h){for(const{e,l}of lbs){const f=typeof l[1]==='function',p=f?l[1]():l.slice(1,4),left=f?l[2]():l[4];V.set(p[0],p[1],p[2]).project(cam);
-  const x=(V.x+1)/2*w,y=(1-V.y)/2*h,ok=V.z<1&&x>0&&x<w&&y>20&&y<h-50,ew=e.offsetWidth;e.classList.toggle('l',!!left);
-  e.style.opacity=ok?1:0;e.style.transform=`translate(${left?Math.max(2,x-ew-16):Math.min(w-ew-2,x+16)}px,${y-11}px)`}}
+// Each label sits beside its part on whichever side has room, is pushed clear of the HUD, other labels and other parts' anchors, and keeps a leader line back to its anchor.
+function placeLabels(w,h){const G=16,B=h-50,vis=[],hit=(a,b)=>a.X<b.X+b.ew+4&&b.X<a.X+a.ew+4&&a.Y<b.Y+b.eh+4&&b.Y<a.Y+a.eh+4;
+  const fixed=[$('stg'),$('side')].filter(e=>e.offsetWidth).map(e=>({X:e.offsetLeft,Y:e.offsetTop,ew:e.offsetWidth,eh:e.offsetHeight}));
+  for(const o of lbs){const{e,l,ln,dot}=o,f=typeof l[1]==='function',p=f?l[1]():l.slice(1,4),pl=f?typeof l[2]==='function'&&l[2]():l[4];V.set(p[0],p[1],p[2]).project(cam);
+    const x=(V.x+1)/2*w,y=(1-V.y)/2*h,ok=V.z<1&&x>4&&x<w-4&&y>20&&y<B,ew=e.offsetWidth,eh=e.offsetHeight;e.style.opacity=ln.style.opacity=dot.style.opacity=ok?1:0;
+    if(!ok)continue;const fitL=x-G-ew>=2,fitR=x+G+ew<=w-2,left=pl?fitL||!fitR:!fitR&&fitL;
+    vis.push({o,x,y,ew,eh,X:clamp(left?x-G-ew:x+G,2,Math.max(2,w-ew-2)),Y:y-eh/2})}
+  vis.sort((a,b)=>a.Y-b.Y);const dots=vis.map(a=>({X:a.x-5,Y:a.y-5,ew:10,eh:10,of:a}));
+  vis.forEach((a,i)=>{const obs=[...fixed,...dots.filter(d=>d.of!==a),...vis.slice(0,i)];
+    for(let k=0,n=0;k<obs.length&&n<60;k++)if(hit(a,obs[k])){a.Y=obs[k].Y+obs[k].eh+5;k=-1;n++}
+    if(a.Y+a.eh>B){a.Y=B-a.eh;for(let k=0,n=0;k<obs.length&&n<60;k++)if(hit(a,obs[k])){a.Y=obs[k].Y-a.eh-5;k=-1;n++}}       // no room below: go up instead
+    const{e,ln,dot}=a.o,px=clamp(a.x,a.X,a.X+a.ew),py=clamp(a.y,a.Y,a.Y+a.eh);e.style.transform=`translate(${a.X}px,${a.Y}px)`;
+    ln.setAttribute('x1',a.x);ln.setAttribute('y1',a.y);ln.setAttribute('x2',px);ln.setAttribute('y2',py);dot.setAttribute('cx',a.x);dot.setAttribute('cy',a.y)})}
 // strip chart of the photodiode signal
 const ch=$('chart').getContext('2d'),hist=[];
 function chart(){const w=300,h=148;hist.push({s:sigAt(simT)/S0,hi:mod&&!(((Math.floor(simT/HP)%2)+2)%2)});if(hist.length>w)hist.shift();

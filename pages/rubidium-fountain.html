@@ -76,8 +76,7 @@ ul.plain{padding-left:18px;margin:0 0 11px}ul.plain li{margin-bottom:7px;font-si
 #cur{position:absolute;top:0;bottom:0;width:2px;background:var(--ac);pointer-events:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;font-size:12px;line-height:1.25;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--pn) 88%,transparent);border:1px solid var(--ln);border-radius:6px;padding:2px 7px;transition:opacity .3s;opacity:0}
-.lb::before{content:"";position:absolute;right:100%;top:50%;width:14px;border-top:1px solid var(--ink)}
-.lb.l::before{right:auto;left:100%}
+#lead{position:absolute;inset:0;width:100%;height:100%}#lead line{stroke:var(--ink);stroke-width:1;transition:opacity .3s}#lead circle{fill:var(--ink);stroke:var(--pn);stroke-width:1;transition:opacity .3s}
 #facts{position:absolute;inset:0;overflow:auto;padding:22px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;cursor:auto}
 #view.facts #facts{opacity:1;visibility:visible}
 #view.facts .hud,#view.facts #labels{opacity:0}
@@ -453,18 +452,28 @@ const photons=new THREE.Points(pgeo,new THREE.PointsMaterial({size:3.5,sizeAtten
 // ---------- HUD ----------
 const SEG=[[0,'collect'],[TL,'cool'],[TM,'↑ select'],[tR1,'free flight, 0.5 s'],[tR2,'↓'],[tD1,'count'],[tD2+.02,'']];
 $('bar').innerHTML=SEG.map(([t,n],i)=>`<span style="width:${((SEG[i+1]?.[0]??CYC)-t)/CYC*100}%">${n}</span>`).join('')+'<div id="win"></div><div id="cur"></div>';
-const lbBox=$('labels');let lbs=[];
-function setStage(i){if(i===si&&lbs.length)return;si=i;S=ST[i];tc=S.win[0];hold=0;
+const lbBox=$('labels'),SVG='http://www.w3.org/2000/svg';let lbs=null;
+function setStage(i){if(i===si&&lbs)return;si=i;S=ST[i];tc=S.win[0];hold=0;
   document.querySelectorAll('.step').forEach((e,k)=>e.classList.toggle('on',k===i));
   $('stn').textContent=S.name;$('legend').style.display=S.open?'':'none';view.classList.toggle('facts',S.id==='facts');
   $('win').style.cssText=`left:${S.win[0]/CYC*100}%;width:${S.win[1]-S.win[0]<CYC?(S.win[1]-S.win[0])/CYC*100:0}%`;
-  lbBox.innerHTML='';lbs=S.lb.map(l=>{const e=document.createElement('div');e.className='lb'+(l[4]?' l':'');e.textContent=l[0];if(l[5]){const c=document.createElement('canvas');c.id='scope';e.appendChild(c)}lbBox.appendChild(e);return{e,l}});
-  if(!lbs.length)lbs=[{e:document.createElement('i'),l:['',0,0,0]}];
+  lbBox.innerHTML='<svg id="lead"></svg>';const sv=lbBox.firstChild;
+  lbs=S.lb.map(l=>{const e=document.createElement('div'),ln=document.createElementNS(SVG,'line'),dot=document.createElementNS(SVG,'circle');e.className='lb';e.textContent=l[0];if(l[5]){const c=document.createElement('canvas');c.id='scope';e.appendChild(c)}dot.setAttribute('r',2.5);sv.append(ln,dot);lbBox.appendChild(e);return{e,l,ln,dot}});
   const showB=['sel','p1','drift','p2','det','loop'].includes(S.id)&&true;$('side').style.display=showB?'':'none'}
 const V=new THREE.Vector3();
-function placeLabels(w,h){for(const{e,l}of lbs){const p=typeof l[1]==='function'?l[1]():l.slice(1,4);V.set(p[0],p[1],p[2]).project(cam);
-  const x=(V.x+1)/2*w,y=(1-V.y)/2*h,ok=V.z<1&&x>0&&x<w&&y>20&&y<h-50,ew=e.offsetWidth;
-  e.style.opacity=ok?1:0;e.style.transform=`translate(${l[4]?Math.max(2,x-ew-16):Math.min(w-ew-2,x+16)}px,${y-11}px)`}}
+// Each label sits beside its part on whichever side has room, is pushed clear of the HUD, other labels and other parts' anchors, and keeps a leader line back to its anchor.
+function placeLabels(w,h){const G=16,B=h-50,vis=[],hit=(a,b)=>a.X<b.X+b.ew+4&&b.X<a.X+a.ew+4&&a.Y<b.Y+b.eh+4&&b.Y<a.Y+a.eh+4;
+  const fixed=[$('stg'),$('side')].filter(e=>e.offsetWidth).map(e=>({X:e.offsetLeft,Y:e.offsetTop,ew:e.offsetWidth,eh:e.offsetHeight}));
+  for(const o of lbs){const{e,l,ln,dot}=o,f=typeof l[1]==='function',p=f?l[1]():l.slice(1,4),pl=f?typeof l[2]==='function'&&l[2]():l[4];V.set(p[0],p[1],p[2]).project(cam);
+    const x=(V.x+1)/2*w,y=(1-V.y)/2*h,ok=V.z<1&&x>4&&x<w-4&&y>20&&y<B,ew=e.offsetWidth,eh=e.offsetHeight;e.style.opacity=ln.style.opacity=dot.style.opacity=ok?1:0;
+    if(!ok)continue;const fitL=x-G-ew>=2,fitR=x+G+ew<=w-2,left=pl?fitL||!fitR:!fitR&&fitL;
+    vis.push({o,x,y,ew,eh,X:clamp(left?x-G-ew:x+G,2,Math.max(2,w-ew-2)),Y:y-eh/2})}
+  vis.sort((a,b)=>a.Y-b.Y);const dots=vis.map(a=>({X:a.x-5,Y:a.y-5,ew:10,eh:10,of:a}));
+  vis.forEach((a,i)=>{const obs=[...fixed,...dots.filter(d=>d.of!==a),...vis.slice(0,i)];
+    for(let k=0,n=0;k<obs.length&&n<60;k++)if(hit(a,obs[k])){a.Y=obs[k].Y+obs[k].eh+5;k=-1;n++}
+    if(a.Y+a.eh>B){a.Y=B-a.eh;for(let k=0,n=0;k<obs.length&&n<60;k++)if(hit(a,obs[k])){a.Y=obs[k].Y-a.eh-5;k=-1;n++}}       // no room below: go up instead
+    const{e,ln,dot}=a.o,px=clamp(a.x,a.X,a.X+a.ew),py=clamp(a.y,a.Y,a.Y+a.eh);e.style.transform=`translate(${a.X}px,${a.Y}px)`;
+    ln.setAttribute('x1',a.x);ln.setAttribute('y1',a.y);ln.setAttribute('x2',px);ln.setAttribute('y2',py);dot.setAttribute('cx',a.x);dot.setAttribute('cy',a.y)})}
 const bl=$('bloch').getContext('2d');
 function bloch(t){const R=74,cx=112,cy=116,ink=cssc('--ink'),dim=cssc('--grid');let b=[0,0,1],cap='F = 2, all sublevels',tw=.011;
   const ease=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};
