@@ -310,7 +310,7 @@ const ST=[
  {id:'facts',name:'The whole clock',win:[0,CYC],sp:.2,y:.42,h:2.9,w:4.3,yaw:-18,el:10,open:0,ext:1,lb:[]},
  {id:'refs',name:'The whole clock',win:[0,CYC],sp:.2,y:.42,h:2.9,w:4.3,yaw:-18,el:10,open:0,ext:1,lb:[]}];
 ST.forEach(s=>{s.ext??=0;s.w??=s.h*.5});
-let si=0,S=ST[0],tc=0,hold=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,det=0,phs=0,dots=[];
+let si=0,S=ST[0],tc=0,hold=0,playing=true,det=0,phs=0,dots=[];
 
 // ---------- scene ----------
 const view=$('view'),renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -539,7 +539,6 @@ view.addEventListener('pointerdown',e=>{if(e.target.closest('#tl,#facts'))return
 addEventListener('pointermove',e=>{if(drag)yawOff=clamp(drag.y-(e.clientX-drag.x)*.35,-75,75)});
 addEventListener('pointerup',()=>{drag=null;view.style.cursor=''});addEventListener('pointercancel',()=>{drag=null});
 $('pp').onclick=()=>{playing=!playing;$('pp').textContent=playing?'Pause':'Play';$('pp').setAttribute('aria-label',playing?'Pause animation':'Play animation')};
-if(!playing)$('pp').textContent='Play';
 const dlg=$('notes');$('noteBtn').onclick=()=>dlg.showModal();$('noteLink').onclick=e=>{e.preventDefault();dlg.showModal()};
 dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()};
 function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();fringe()}

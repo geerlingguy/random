@@ -385,7 +385,7 @@ const ST=[
  {id:'facts',name:'Building 81, lab 1F125',win:[0,CYC],sp:.2,x:.75,z:.9,y:.05,h:3.9,w:6.6,yaw:-52,el:11,open:0,ext:1,lb:[]},
  {id:'refs',name:'Building 81, lab 1F125',win:[0,CYC],sp:.2,x:.75,z:.9,y:.05,h:3.9,w:6.6,yaw:-52,el:11,open:0,ext:1,lb:[]}];
 ST.forEach(s=>{s.ext??=0;s.x??=0;s.z??=0;s.curt??=0;s.w??=s.h*.5});
-let yawOff=0,shot=0,si=0,S=ST[0],tc=0,hold=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,det=0,dots=[];
+let yawOff=0,shot=0,si=0,S=ST[0],tc=0,hold=0,playing=true,det=0,dots=[];
 
 // ---------- scene ----------
 const view=$('view'),renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -676,7 +676,6 @@ view.addEventListener('pointerdown',e=>{if(e.target.closest('#tl,#facts'))return
 addEventListener('pointermove',e=>{if(drag)yawOff=clamp(drag.y-(e.clientX-drag.x)*.35,-75,75)});
 addEventListener('pointerup',()=>{drag=null;view.style.cursor=''});addEventListener('pointercancel',()=>{drag=null});
 $('pp').onclick=()=>{playing=!playing;$('pp').textContent=playing?'Pause':'Play';$('pp').setAttribute('aria-label',playing?'Pause animation':'Play animation')};
-if(!playing)$('pp').textContent='Play';
 const dlg=$('notes');$('noteBtn').onclick=()=>dlg.showModal();$('noteLink').onclick=e=>{e.preventDefault();dlg.showModal()};
 dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()};
 function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();fringe()}

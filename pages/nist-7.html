@@ -316,7 +316,7 @@ const cssc=n=>{const s=document.createElement('span');s.style.color=`var(${n})`;
 const L=1.55,XC=L/2,X0=1.3,XE=1.25,PL=X0+XE,XP=1.06,XD=.93;   // cavity spacing published; zone positions estimated
 const sP=X0-XP,s1=X0-XC,s2=X0+XC,sD=X0+XD;                     // path coordinate of each event
 const AL=218,DEP=33,HP=.024;                                   // most probable speed at 110 C; servo step (Hz); hop half-period (s, illustrative)
-let det=0,mod=0,lock=0,one=0,dir=1,simT=1,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+let det=0,mod=0,lock=0,one=0,dir=1,simT=1,playing=true;
 
 // ---------- line shape: two half flips, averaged over a thermal beam ----------
 const VK=[];{let ws=0;for(let v=50;v<=700;v+=10){const w=v*v*Math.exp(-v*v/AL/AL);VK.push({v,w});ws+=w}for(const k of VK){k.w/=ws;k.a=Math.sin(PI/2*AL/k.v)**2;k.T=L/k.v;k.d=(sD-s2)/k.v}}
@@ -562,7 +562,6 @@ view.addEventListener('pointerdown',e=>{if(e.target.closest('#tl,#facts'))return
 addEventListener('pointermove',e=>{if(drag)yawOff=clamp(drag.y-(e.clientX-drag.x)*.35,-75,75)});
 addEventListener('pointerup',()=>{drag=null;view.style.cursor=''});addEventListener('pointercancel',()=>{drag=null});
 $('pp').onclick=()=>{playing=!playing;$('pp').textContent=playing?'Pause':'Play';$('pp').setAttribute('aria-label',playing?'Pause animation':'Play animation')};
-if(!playing)$('pp').textContent='Play';
 const dlg=$('notes');$('noteBtn').onclick=()=>dlg.showModal();$('noteLink').onclick=e=>{e.preventDefault();dlg.showModal()};
 dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()};
 function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();fringe()}
