@@ -252,6 +252,17 @@ const ANTS=[
   ['¼ λ whip, no tail',{ground:'free',fx:1,wt:'quarter',tail:0},'A full-size whip radiates well even on a small radio, but the body carries current too. The feed impedance is far from 50 Ω, which is why real radios add matching.'],
   ['½ λ telescopic',{ground:'free',fx:1,wt:'half',tail:0},'An end-fed half wave barely needs a counterpoise: very little current flows on the radio. Very high feed impedance, near dipole gain.'],
   ['Held at head height',{ground:'avg',h:0.75,fx:1,wt:'duck',tail:1},'Over ground, about 1.5 m up on 2 m: the low-angle lobe is what reaches the repeater.']]},
+{id:'delta',name:'Full-wave delta loop',tag:'Triangle of wire, one wavelength around',
+ bands:[['40 m',7.1],['20 m',14.15],['10 m',28.4]],band:1,fr:[0.6,2.2],gnd:true,hDef:0.3,hMin:0.05,hLabel:'Bottom wire height',opt:{feed:'bottom'},
+ build(f0,h,o){const l=LAMf(f0),s=1.065*l/3,H=s*Math.sqrt(3)/2,A=[0,0,h+H],L=[-s/2,0,h],R=[s/2,0,h],r=0.001;
+  if(o.feed==='side'){const t=0.25*l/s,F=[R[0]*t,0,A[2]+(R[2]-A[2])*t];return{wires:[{pts:[F,R,L,A,F],r}],ports:[{at:F}],len:3*s}}
+  const F=[0,0,h];return{wires:[{pts:[F,R,A,L,F],r}],ports:[{at:F}],len:3*s}},
+ learn:`A loop of wire about one wavelength around (a little over, ≈ 1.06 λ, to resonate), strung as a triangle in a vertical plane with the point up, so it needs only one tall support. Current flows around the loop and peaks at two opposite points, so the loop behaves roughly like two short dipoles stacked about ¼ λ apart. That gives about 1 dB more gain than a dipole, broadside to the loop, and a feed impedance near 100–120 Ω. Where you feed it sets the polarization. At the middle of the bottom wire it radiates horizontally polarized; about ¼ λ down from the apex on a sloping side it becomes vertically polarized, which favours low-angle DX.`,
+ tries:[['Free space, bottom feed',{ground:'free',fx:1,feed:'bottom'},'About 2.9 dBi broadside (north and south here), horizontally polarized, roughly 0.8 dB more than a dipole. Feed impedance is around 115 Ω, which is why people use a ¼ λ 75 Ω matching section.'],
+  ['Low: bottom at 0.1 λ',{ground:'avg',h:0.1,fx:1,feed:'bottom'},'Horizontal polarization close to the ground sends most of the energy up, peaking near 58°: good for nearby contacts, poor for DX.'],
+  ['Bottom at 0.3 λ',{ground:'avg',h:0.3,fx:1,feed:'bottom'},'Raising it pulls the main lobe down to around 33° with about 6 dBi of gain over average soil.'],
+  ['Feed it on the side',{ground:'avg',h:0.3,fx:1,feed:'side'},'Same loop, fed ¼ λ down a side: now vertically polarized. The peak drops to about 15°, but over average soil the peak gain falls too, because ground reflections cost more for vertical polarization. Over sea water that trade-off goes away.'],
+  ['Twice the frequency',{ground:'free',fx:2,feed:'bottom'},'Now the loop is 2 λ around. The current reverses within each side and the broadside lobe splits into several lobes, with a much higher feed impedance.']]},
 {id:'gp',name:'Ground-plane vertical',tag:'¼ λ whip + four radials',
  bands:[['20 m',14.15],['10 m',28.4],['6 m',50.1],['2 m',146],['70 cm',435]],band:3,fr:[0.6,2.6],gnd:true,hDef:0.5,hMin:0.2,hLabel:'Base height',
  build(f0,h){const l=LAMf(f0),W=0.237*l,R=0.25*l,r=f0<60?0.005:0.002;const w=[{pts:[[0,0,h],[0,0,h+W]],r}];
@@ -538,8 +549,8 @@ const $=id=>document.getElementById(id),D=Math.PI/180,L10=Math.log10;
 const ANTS=new Function('module',$('asrc').textContent+';return ANTS')(undefined);
 const GLYPH={dip:'M2 13h9M13 13h9M11 13v7M13 13v7',invv:'M3 19 12 7l9 12M12 7v15',gp:'M12 2v12M12 14l-7 5M12 14l7 5M12 14v8',
  jp:'M9 2v17q0 3 3 3t3-3v-9M12 14h3M12 14v8',yagi:'M5 4v16M12 5.5v13M19 7v10M3 12h18',lpda:'M4 3v18M8 5v14M11.5 7v10M14.5 8.5v7M17 10v4M2 12h18',
- disc:'M5 7h14M12 8 5 20M12 8l7 12M12 8l-3 12M12 8l3 12',whip:'M12 3v16M4 20h16M6 22h12',ht:'M12 2v8M9 10h6v12H9zM10.5 13h3',wwvb:'M3 21V6M21 21V6M3 6l9 3 9-3M3 6l9 1 9-1M12 8v13M8 21h8',helix:'M3 4v16M6 12c1-6 2-6 3 0s2 6 3 0 2-6 3 0 2 6 3 0 2-6 3 0',col:'M12 2v6M12 11v5M12 19v3M10 9.5h4M10 17.5h4',loop:'M12 19a7 7 0 1 1 .01 0M11 19v3M13 19v3'};
-const ELAB={ht:'Antenna + radio',whip:'Whip height',wwvb:'Tower height',dip:'Wire length',invv:'Wire length',gp:'Whip',jp:'Radiator',yagi:'Boom',lpda:'Boom',disc:'Cone slant',helix:'Axial length',col:'Overall height',loop:'Loop diameter'};
+ disc:'M5 7h14M12 8 5 20M12 8l7 12M12 8l-3 12M12 8l3 12',whip:'M12 3v16M4 20h16M6 22h12',delta:'M12 4 3 19h18zM12 19v3',ht:'M12 2v8M9 10h6v12H9zM10.5 13h3',wwvb:'M3 21V6M21 21V6M3 6l9 3 9-3M3 6l9 1 9-1M12 8v13M8 21h8',helix:'M3 4v16M6 12c1-6 2-6 3 0s2 6 3 0 2-6 3 0 2 6 3 0 2-6 3 0',col:'M12 2v6M12 11v5M12 19v3M10 9.5h4M10 17.5h4',loop:'M12 19a7 7 0 1 1 .01 0M11 19v3M13 19v3'};
+const ELAB={delta:'Perimeter',ht:'Antenna + radio',whip:'Whip height',wwvb:'Tower height',dip:'Wire length',invv:'Wire length',gp:'Whip',jp:'Radiator',yagi:'Boom',lpda:'Boom',disc:'Cone slant',helix:'Axial length',col:'Overall height',loop:'Loop diameter'};
 const GRN=[['free','Free space'],['pec','Perfect'],['sea','Sea water'],['vgood','Very good'],['avg','Average'],['poor','Poor']];
 const GTXT={free:'No ground at all: the antenna\'s own pattern.',pec:'A perfectly conducting plane (σ = ∞). The textbook image-theory case.',sea:'Salt water: εr 81, σ 5 S/m.',vgood:'Rich pastoral soil: εr 20, σ 0.0303 S/m.',avg:'Average soil: εr 13, σ 0.005 S/m.',poor:'Rocky, sandy or city ground: εr 5, σ 0.001 S/m.'};
 const TIPS={
@@ -640,6 +651,7 @@ function buildAntUI(){
   if(a.id==='col')o=`<div class="row"><label for="ncol">Stacked sections</label><select id="ncol"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>`;
   if(a.id==='lpda')o=`<div class="row"><label for="z0">Feeder impedance Z₀ (Ω)</label><select id="z0"><option>75</option><option>100</option><option>150</option><option>200</option></select></div>`;
   if(a.id==='ht')o=`<div class="row"><label for="htant">Antenna</label><select id="htant"><option value="duck">Rubber duck (loaded)</option><option value="quarter">¼ λ whip</option><option value="half">½ λ telescopic</option></select></div><label class="switch"><input type="checkbox" id="tail"> ¼ λ tiger tail counterpoise</label>`;
+  if(a.id==='delta')o=`<div class="row"><label for="dfeed">Feed point</label><select id="dfeed"><option value="bottom">Bottom centre (horizontal)</option><option value="side">¼ λ down a side (vertical)</option></select></div>`;
   if(a.id==='whip')o=`<div class="row"><label for="wlen">Whip length</label><select id="wlen"><option value="0.1">0.1 λ (short)</option><option value="0.25">¼ λ</option><option value="0.5">½ λ</option><option value="0.625">⅝ λ</option></select></div><div class="row"><label for="rg">Radials <button class="i" data-tip="radials" aria-label="About radials">i</button></label><select id="rg"><option value="0">Ideal (0 Ω)</option><option value="3">64, ~3 Ω</option><option value="10">16, ~10 Ω</option><option value="25">4, ~25 Ω</option></select></div>`;
   if(a.id==='wwvb')o=`<label class="switch"><input type="checkbox" id="hat"> Capacitive top hat</label><div class="row"><label for="rg">Ground + coil loss</label><select id="rg"><option value="0.341">NIST measured (0.34 Ω)</option><option value="0">None</option></select></div>`;
   $('opts').innerHTML=o;
@@ -648,6 +660,7 @@ function buildAntUI(){
   if($('ncol')){$('ncol').value=op.n;$('ncol').onchange=e=>{st.opt.n=+e.target.value;update(false)}}
   if($('htant')){$('htant').value=op.wt;$('htant').onchange=e=>{st.opt.wt=e.target.value;update(false)}}
   if($('tail')){$('tail').checked=!!op.tail;$('tail').onchange=e=>{st.opt.tail=e.target.checked?1:0;update(false)}}
+  if($('dfeed')){$('dfeed').value=op.feed;$('dfeed').onchange=e=>{st.opt.feed=e.target.value;update(false)}}
   if($('wlen')){$('wlen').value=String(op.len);$('wlen').onchange=e=>{st.opt.len=+e.target.value;update(false)}}
   if($('rg')){$('rg').value=String(op.rg);$('rg').onchange=e=>{st.opt.rg=+e.target.value;update(false)}}
   if($('hat')){$('hat').checked=!!op.hat;$('hat').onchange=e=>{st.opt.hat=e.target.checked?1:0;update(false)}}
