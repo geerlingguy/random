@@ -117,7 +117,7 @@ dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-botto
 <section class="step" data-s="top"><div class="in"><span class="tag">U.S. Naval Observatory</span>
 <h2>A fountain that keeps time</h2>
 <p>This steel cylinder is one of the rubidium fountain clocks behind the USNO Master Clock.<sup><a href="#r1">1</a></sup> Inside it, a cloud of about a hundred million rubidium atoms is tossed upward and falls back, roughly every 1.2 seconds, around the clock, for years.<sup><a href="#r2">2</a>,<a href="#r6">6</a></sup></p>
-<p>Each toss is a <em>shot</em>. A shot doesn't produce a second. It is one measurement of how far a 6.8 GHz microwave signal, made from a quartz oscillator, sits from the rubidium atom's own frequency. The corrections keep a synthesizer on frequency, and its steady 5 MHz output is the clock.<sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></p>
+<p>Each toss is a shot. A shot doesn't produce a second. It is one measurement of how far a 6.8 GHz test signal sits from the rubidium atom's own frequency. That test signal starts at a hydrogen maser's quartz oscillator and passes through a frequency shifter, which a computer nudges after each batch of measurements. The shifter's steady 5 MHz output is the clock.<sup><a href="#r4">4</a>,<a href="#r5">5</a>,<a href="#r13">13</a></sup></p>
 <p class="sub">Scroll to open it up and follow one shot. Drag the model sideways to turn it.</p>
 <div class="flag"><b>Model vs. reality</b>The outside is modelled on USNO's photo: a polished magnetic shield rising out of a black cabinet, with a plaque reading "Naval Rubidium Fountain #5".<sup><a href="#r1">1</a></sup> Sizes are estimated from that photo.</div>
 </div></section>
@@ -125,7 +125,7 @@ dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-botto
 <section class="step" data-s="cut"><div class="in"><span class="tag">The physics package</span>
 <h2>Inside the shields</h2>
 <p>Take away the front half, as USNO's cutaway illustration does.<sup><a href="#r1">1</a></sup> From the bottom up, the atoms' path is a laser trap, a small state-selection cavity, a detection block, the main microwave cavity and a tall copper drift tube.</p>
-<p>Four magnetic shields surround that path: three around everything, and a fourth around just the cavity and drift tube, where a stray field would pull the atoms' frequency. Everything inside is non-magnetic: titanium, copper, brass or aluminium.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup></p>
+<p>Four magnetic shields of mu-metal, an alloy that keeps magnetic fields out when it is set up properly, surround that path: three around everything, and a fourth around just the cavity and drift tube, where a stray field would pull the atoms' frequency. Everything inside is non-magnetic: titanium, copper, brass or aluminium.<sup><a href="#r1">1</a>,<a href="#r2">2</a>,<a href="#r13">13</a></sup></p>
 <p>The drift region is pumped down to about one ten-trillionth of atmospheric pressure, so falling atoms rarely hit anything. The trap chamber runs about 100 times higher, because it holds the rubidium vapour the trap feeds on.<sup><a href="#r1">1</a></sup></p>
 <div class="flag"><b>Model vs. reality</b>USNO publishes no dimensioned drawing. Heights here are scaled from USNO's drawing and photo, then checked against the published 4 m/s launch and 0.5 s drift time. The lasers and electronics fill two more racks, not shown.<sup><a href="#r1">1</a></sup></div>
 </div></section>
@@ -137,7 +137,7 @@ dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-botto
 <p>The rubidium is already there: the trap chamber holds a thin rubidium vapour at room temperature, and the trap catches the slowest atoms drifting through the beams.<sup><a href="#r2">2</a>,<a href="#r6">6</a></sup> The black cylinders don't hold rubidium. Each is a lens assembly on the end of an optical fibre that spreads the laser light into a 23 mm beam.<sup><a href="#r2">2</a></sup></p>
 <div class="nums"><div><b>~10⁸</b>atoms per shot</div><div><b>300 ms</b>loading</div><div><b>780 nm</b>laser wavelength</div><div><b>3 up, 3 down</b>beam layout</div></div>
 <div class="flag"><b>USNO's drawing vs. reality</b>USNO's drawing says six lasers "slowed and trapped" the atoms. Molasses only slows. USNO loads a magneto-optical trap, which adds a weak magnetic field gradient (2 to 3 G/cm) so the light also pushes atoms toward the centre.<sup><a href="#r2">2</a>,<a href="#r6">6</a></sup> There is no vertical beam either: the six beams sit like the corners of a cube balanced on one point, three angled up and three angled down.<sup><a href="#r2">2</a></sup></div>
-<div class="flag info"><b>Does it ever need refilling?</b>The supply is finite. Rubidium leaves a reservoir as vapour and ends up buried in the chamber walls or the vacuum pump, and almost none comes back. The shots themselves use almost nothing: 10⁸ atoms every 1.2 s adds up to less than half a microgram of rubidium a year (my arithmetic), and those atoms aren't destroyed. They stick, come off again and rejoin the vapour, where the trap can catch them again. The real drain is vapour slowly lost to the walls and pump, and a room-temperature vapour loses it very slowly. USNO credits that with a long source life, names running out of rubidium as something that would retire a fountain, and mentions no refill in 13 years of running.<sup><a href="#r6">6</a></sup> USNO doesn't say where the reservoir sits; in fountains generally it is a small temperature-controlled container joined to the trap chamber through a valve.<sup><a href="#r10">10</a></sup> It isn't drawn here.</div>
+<div class="flag info"><b>Does it ever need refilling?</b>The supply is finite. Rubidium leaves a reservoir as vapour and ends up buried in the chamber walls or the vacuum pump, and almost none comes back. The shots themselves use almost nothing: 10⁸ atoms every 1.2 s adds up to less than half a microgram of rubidium a year (my arithmetic), and those atoms aren't destroyed. They stick, come off again and rejoin the vapour, where the trap can catch them again. The real drain is vapour slowly lost to the walls and pump, and a room-temperature vapour loses it very slowly. USNO credits that with a long source life and names running out of rubidium as something that would retire a fountain.<sup><a href="#r6">6</a></sup> The reservoir doesn't last forever, but one source close to the clocks puts it at something like 20 years.<sup><a href="#r13">13</a></sup> USNO doesn't say where the reservoir sits; in fountains generally it is a small temperature-controlled container joined to the trap chamber through a valve.<sup><a href="#r10">10</a></sup> It isn't drawn here.</div>
 </div></section>
 
 <section class="step" data-s="launch"><div class="in"><span class="tag">Step 2 · 350 to 353 ms</span>
@@ -193,14 +193,15 @@ dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-botto
 <p><b>Drag the slider.</b> It mistunes the microwaves by up to 3 Hz, less than one part in two billion. The bar shows how the atoms split between the two states. Every slider position also fires one quick shot and plots a purple point: the fraction of that shot's atoms that ended in F = 2. Sweep runs the whole range for you.</p>
 <p>The line is the prediction. It ripples because slipping one whole turn looks the same as not slipping at all, so the pattern repeats every 2 Hz (1 ÷ 0.5 s), as in USNO's plot.<sup><a href="#r1">1</a></sup> The ripples are called Ramsey fringes: Ramsey after Norman Ramsey, who invented the two-pulse method, and fringes by analogy with the bright and dark stripes of interfering light.<sup><a href="#r10">10</a></sup> The centre peak is 1 Hz wide at half height. That is the clock's linewidth.</p>
 <p>The points don't land exactly on the line because each shot here counts only a hundred or so atoms, and each atom ends up in one state or the other at random. The real fountains count far more.</p>
-<p><b>Now try +90° and −90°.</b> A running clock doesn't sit on the peak, where the slope is zero. USNO steps the microwave phase by +90° and −90° on alternate shots, which puts both on the steep half-way points. Any difference between the pair is the error signal.<sup><a href="#r2">2</a></sup></p>
+<p><b>How the running clock uses this.</b> It doesn't sit on the peak, where the slope is zero. It sets the microwaves half a linewidth high on one shot and half a linewidth low on the next: the two ends of the "1 Hz wide" bar, where the slope is steepest. If the source is exactly centred, both shots give the same answer. Any imbalance between them tells the computer which way to steer, and by how much.<sup><a href="#r13">13</a></sup></p>
+<p>The +90° and −90° buttons show another way to reach the same half-way points, by stepping the microwave phase instead of the frequency. The 2005 prototype paper describes that method.<sup><a href="#r2">2</a></sup></p>
 </div></section>
 
 <section class="step" data-s="det"><div class="in"><span class="tag">Steps 8 and 9 · on the way down</span>
 <h2>Count the atoms</h2>
 <p>Below the cavity the cloud falls through a thin sheet of laser light tuned to F = 2. Those atoms fluoresce, a lens gathers the glow onto a photodiode, and the same light pushes them into the wall, where they stick.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup></p>
 <p>The F = 1 atoms pass through dark. A repumper sheet lifts them to F = 2, and a second zone counts them the same way.<sup><a href="#r2">2</a></sup></p>
-<p>In normal running, the ±90° phase steps from step 7 put about half the atoms in each state, so both zones fire. That is what plays here, +90° on one shot and −90° on the next. With no phase step and no error, every atom would be in F = 2 and the second zone would see nothing.</p>
+<p>In normal running the microwaves sit half a linewidth off the peak (step 7), which puts about half the atoms in each state, so both zones fire. That is what plays here: half a linewidth high on one shot, low on the next. Exactly on the peak, every atom would be in F = 2 and the second zone would see nothing.</p>
 <p>Nothing falls back into the trap. The detection light knocks every counted atom into the wall, so each atom's trip ends here. The next shot gathers a fresh cloud from the vapour.</p>
 <p>The shot's result is the fraction N₂ / (N₁ + N₂). Using a fraction cancels shot-to-shot changes in how many atoms were launched.</p>
 <div class="flag"><b>USNO's drawing vs. reality</b>USNO's drawing shows the two detection zones but not the repumper between them. Without it the second zone would see nothing, because F = 1 atoms don't scatter the detection light.<sup><a href="#r2">2</a></sup></div>
@@ -210,24 +211,24 @@ dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-botto
 <h2>Close the loop</h2>
 <p>A computer turns the two fluorescence signals into a frequency correction, and the next shot starts at once.<sup><a href="#r1">1</a></sup> The prototype's whole cycle took 1.2 s.<sup><a href="#r2">2</a></sup></p>
 <p>One shot pins the 6.8 GHz signal to about a thousandth of a hertz, a few parts in 10¹³. Averaging shots for days brings that to parts in 10¹⁶.<sup><a href="#r1">1</a></sup></p>
-<p>About every 20 s the corrections steer a synthesizer whose 5 MHz output is the fountain's clock signal. A hydrogen maser carries the phase between shots and through any interruption. The next step follows that signal.<sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></p>
+<p>About every 20 s the corrections steer a frequency shifter whose 5 MHz output is the fountain's clock signal. A hydrogen maser carries the phase between shots and through any interruption. The next step follows that signal.<sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></p>
 <p class="sub">The bar under the model is the whole shot to scale. Here it plays about 7× slower than life.</p>
 </div></section>
 
 <section class="step" data-s="chain"><div class="in"><span class="tag">Step 11 · the output</span>
 <h2>From atoms to a 5 MHz signal</h2>
-<p>The rubidium atoms never produce a signal you can put on a cable. Each shot they only answer one question: is the microwave frequency high or low, and by how much? The thing that actually oscillates is a hydrogen maser, and every fountain has one to itself.<sup><a href="#r4">4</a></sup></p>
+<p>The rubidium atoms never produce a signal you can put on a cable. Each shot they only answer one question: is the microwave frequency high or low, and by how much? The thing that actually oscillates is the quartz oscillator inside a hydrogen maser, and every fountain has a maser to itself.<sup><a href="#r4">4</a></sup></p>
 <div class="chips" id="spd">Playback <button class="chip" data-v="1">Real time</button><button class="chip" data-v="0.33">3× slower</button><button class="chip" data-v="0.15">7× slower</button></div>
 <div class="chain">
-<div><b>Hydrogen maser</b>The flywheel. Steadier than the fountain over seconds, but its frequency drifts over time.<sup><a href="#r4">4</a></sup></div><i>phase lock</i>
-<div><b>Quartz oscillator</b>Locked to the maser. The local signal the electronics run on.<sup><a href="#r4">4</a></sup></div><i>synthesized up</i>
-<div><b>6.834 GHz drive</b>Fed into the cavity for both pulses.<sup><a href="#r6">6</a></sup></div><i>every shot, 1.2 s</i>
-<div><b>The atoms' answer</b>N₂ / (N₁ + N₂) says how far the drive is from the rubidium frequency.</div><i>averaged, every 20 s</i>
-<div><b>Output synthesizer</b>Also referenced to the maser. The computer retunes it by the measured error, and the 6.834 GHz drive is steered with it, so the drive stays on the centre fringe.<sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></div><i>continuous</i>
-<div><b>5 MHz out</b>As smooth as the maser over seconds. Beyond about a minute it follows the rubidium atoms. It is measured against the USNO Master Clock like any other clock.<span class="sub"> One cycle lasts 200 ns. The fountain's corrections shift the frequency by parts in 10¹³, far too little to see on a scope.</span><sup><a href="#r4">4</a>,<a href="#r5">5</a></sup></div>
+<div><b>Hydrogen maser</b>The flywheel. Its quartz oscillator, locked to the hydrogen atoms, supplies the raw signal. Steadier than the fountain over seconds, but its frequency drifts over time.<sup><a href="#r4">4</a>,<a href="#r13">13</a></sup></div><i>into</i>
+<div><b>AOG (frequency shifter)</b>The Auxiliary Output Generator, Microchip's name for what other makers call a microstepper. It shifts the maser's frequency by a tiny amount set by the computer.<sup><a href="#r4">4</a>,<a href="#r13">13</a></sup></div><i>its output goes two ways</i>
+<div><b>5 MHz out</b>To the world, as a source of time. As smooth as the maser over seconds; beyond about a minute it follows the rubidium atoms. It is measured against the USNO Master Clock like any other clock.<sup><a href="#r4">4</a>,<a href="#r5">5</a>,<a href="#r13">13</a></sup><span class="sub"> One cycle lasts 200 ns. The corrections shift the frequency by parts in 10¹³, far too little to see on a scope.</span></div><i>and, multiplied up</i>
+<div><b>6.834 GHz test signal</b>Made from that same output and fed into the cavity for both pulses, half a linewidth high on one shot and half a linewidth low on the next.<sup><a href="#r13">13</a></sup></div><i>every shot, 1.2 s</i>
+<div><b>The atoms' answer</b>N₂ / (N₁ + N₂) for each shot. If the high and low shots disagree, the output is off centre.</div><i>averaged, every 20 s</i>
+<div><b>Computer</b>Turns the imbalance into a new setting for the AOG, which closes the loop.<sup><a href="#r4">4</a>,<a href="#r13">13</a></sup></div>
 </div>
 <div class="flag info"><b>So where does a tick come from?</b>Not from the shots. The 5 MHz signal never stops, and a tick is just the moment a counter reaches five million cycles. The fountain is the tuner: every 1.2 s it checks the pitch, and the electronics correct it. A shot taking longer than a second doesn't matter, any more than a piano tuner has to keep time with the music. In USNO's case the fountains' 5 MHz outputs feed the Master Clock ensemble, which is what produces the timing signals.<sup><a href="#r4">4</a></sup></div>
-<p>If a shot looks unhealthy (too few atoms, or an odd fraction) the computer stops trusting the fountain and holds the synthesizer at the median correction from the past hour. The maser carries the output until the fountain is healthy again.<sup><a href="#r4">4</a></sup></p>
+<p>If a shot looks unhealthy (too few atoms, or an odd fraction) the computer stops trusting the fountain and holds the AOG at the median correction from the past hour. The maser carries the output until the fountain is healthy again.<sup><a href="#r4">4</a></sup></p>
 <div class="flag"><b>Model vs. reality</b>The maser is a generic one: a glass bulb of hydrogen atoms inside a 1.42 GHz cavity and magnetic shields, with the hydrogen source below. USNO doesn't say which model each fountain uses or where it sits. The rack, the cable routes and their colours are illustrative too.</div>
 </div></section>
 
@@ -252,6 +253,7 @@ dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-botto
 <li id="r10"><a href="https://doi.org/10.1088/0026-1394/42/3/S08">Atomic fountain clocks</a>, R. Wynands and S. Weyers, Metrologia 42 (2005). The standard review of how fountains work and what limits them.</li>
 <li id="r11"><a href="https://steck.us/alkalidata/">Rubidium 87 D Line Data</a>, D. A. Steck. The standard reference sheet for rubidium-87's energy levels, hyperfine structure and behaviour in magnetic fields.</li>
 <li id="r12"><a href="https://physics.umd.edu/~beise/public/classes/p405/manual/Spring2009/Phys405-Chapter5.pdf">Hyperfine Structure of Rubidium</a>, University of Maryland Physics 405 lab manual (PDF). A student-level introduction to F, m and how the levels split.</li>
+<li id="r13">Personal communication from a primary source, November 2026. Mu-metal shields, reservoir lifetime, the maser, AOG and 6.8 GHz signal path, and the half-linewidth probe offsets.</li>
 </ol>
 <p class="sub">Photo and illustration: U.S. Naval Observatory. This page is an independent model, not a USNO product. What it simplifies is listed under <a href="#" id="noteLink">Model notes</a>.</p>
 <p class="sub">More tools at <a href="https://random.jeffgeerling.com/">random.jeffgeerling.com</a>, by <a href="https://www.jeffgeerling.com/">Jeff Geerling</a>.</p>
@@ -260,7 +262,7 @@ dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-botto
 </div>
 <dialog id="notes"><div class="in"><button class="btn close" data-close>Close</button><h3>What this model simplifies</h3>
 <ul>
-<li><b>Phase steps.</b> Everywhere except step 7 the animation alternates +90° and −90° phase steps between shots, as the real clock does. Step 7 uses whatever its controls are set to.</li>
+<li><b>Probe offsets.</b> Everywhere except step 7 the animation sets the microwaves half a linewidth high and low on alternate shots, as the real clock does. Step 7 uses whatever its controls are set to.</li>
 <li><b>Time.</b> Every step is slowed, from about 5× to about 170×. The readout at top left always shows real time within the 1.2 s shot.</li>
 <li><b>Atoms.</b> 9,000 dots stand in for about 10⁸ atoms. The cloud's size, its 1.5 µK spread (1.2 cm/s), the 4 m/s launch and the 18 mm cavity opening are to scale, so the clipping you see at the cavity is real geometry. An extra random loss stands in for collisions with background rubidium vapour. It is weighted toward the bottom of the flight and tuned to land near USNO's drawing's 5 to 10% return.</li>
 <li><b>Lost atoms.</b> Atoms that are pushed, clipped or knocked away fly to the nearest wall, stick and fade. They are steered toward the back half of the cutaway so they land on a surface you can see; in the real tube they hit all the way round. That is general vacuum physics, not something the USNO papers describe. Push and collision speeds are slowed so you can follow them: a real gas collision throws an atom out far faster. Stuck atoms later leave as room-temperature vapour, which is not drawn.</li>
@@ -301,7 +303,7 @@ const ST=[
  {id:'p2',name:'Step 7 · Second π/2 pulse',win:[tR2-.03,tR2+.035],sp:.011,y:.51,h:.28,yaw:-10,el:8,open:1,lb:[['Same cavity, 0.5 s later',.07,.48,0]]},
  {id:'det',name:'Steps 8–9 · Count the atoms',win:[tD1-.035,tD2+.03],sp:.012,y:.24,h:.3,yaw:14,el:8,open:1,lb:[['Counts F = 2',.05,.28,0],['Repumper',.05,.24,0],['Counts F = 1',.05,.2,0],['Lens + photodiode',-.055,.3,-.06,1]]},
  {id:'loop',name:'Step 10 · The whole shot',win:[0,CYC],sp:.15,y:.46,h:1.55,yaw:14,el:7,open:1,lb:[]},
- {id:'chain',name:'Step 11 · Signal chain',win:[0,CYC],sp:.15,y:.45,h:2.9,w:4.3,yaw:5,el:11,open:1,ext:1,lb:[['Hydrogen maser',1.55,.5,.3],['Storage bulb in cavity',1.33,.22,0],['Quartz, synthesizers, computer',-1.55,.3,.35,1],['6.834 GHz drive',-.76,.93,.1],['Atom counts',-.8,.3,.15],['Maser reference',.7,-.49,-.68],['5 MHz out',-1.7,1.22,.7,1,1]]},
+ {id:'chain',name:'Step 11 · Signal chain',win:[0,CYC],sp:.15,y:.45,h:2.9,w:4.3,yaw:5,el:11,open:1,ext:1,lb:[['Hydrogen maser',1.55,.5,.3],['Storage bulb in cavity',1.33,.22,0],['AOG, 6.8 GHz synthesizer, computer',-1.55,.3,.35,1],['6.834 GHz drive',-.76,.93,.1],['Atom counts',-.8,.3,.15],['Maser reference',.7,-.49,-.68],['5 MHz out',-1.7,1.22,.7,1,1]]},
  {id:'facts',name:'The whole clock',win:[0,CYC],sp:.2,y:.42,h:2.9,w:4.3,yaw:-18,el:10,open:0,ext:1,lb:[]},
  {id:'refs',name:'The whole clock',win:[0,CYC],sp:.2,y:.42,h:2.9,w:4.3,yaw:-18,el:10,open:0,ext:1,lb:[]}];
 ST.forEach(s=>{s.ext??=0;s.w??=s.h*.5});
@@ -423,8 +425,8 @@ const amat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:
   fragmentShader:'varying vec4 vc;void main(){float d=length(gl_PointCoord-.5);if(d>.5||vc.a<.01)discard;gl_FragColor=vec4(vc.rgb,vc.a*smoothstep(.5,.3,d));}'});
 const atoms=new THREE.Points(ageo,amat);atoms.renderOrder=5;scene.add(atoms);
 const C={f2:[.96,.76,.07],f1:[.09,.65,.78],sup:[.6,.47,1],fl:[1,1,.92],wall:[.66,.68,.7]};
-let n1=0,n2=0,phE=0,shot=0;
-function atomsAt(t,rt){const P=.5*(1+Math.cos(2*PI*det*TR+phE*D)),Y=yc(t),jig=t<TD?.0006:t<TM?.0006-.00045*(t-TD)/(TM-TD):0,gone=q=>.8*clamp(1-q/.25,0,1);n1=n2=0;
+let n1=0,n2=0,phE=0,dE=0,shot=0;
+function atomsAt(t,rt){const P=.5*(1+Math.cos(2*PI*dE*TR+phE*D)),Y=yc(t),jig=t<TD?.0006:t<TM?.0006-.00045*(t-TD)/(TM-TD):0,gone=q=>.8*clamp(1-q/.25,0,1);n1=n2=0;
   for(let i=0;i<N;i++){const j=3*i,k=4*i,mf=A.mf0[i];let x,y,z,a=1,c=C.f2,s=.0011;
     if(t>=A.tSt[i]){x=A.sp[j];y=A.sp[j+1];z=A.sp[j+2];c=C.wall;a=gone(t-A.tSt[i])}                       // stuck to a wall
     else if(t>A.tK[i]){const q=t-A.tK[i];x=A.p0[j]+A.vk[j]*q;y=A.p0[j+1]+A.vk[j+1]*q-.5*G*q*q;z=A.p0[j+2]+A.vk[j+2]*q;if(mf)c=A.tK[i]>A.t1[i]?C.sup:C.f1}
@@ -465,8 +467,8 @@ function bloch(t){const R=74,cx=112,cy=116,ink=cssc('--ink'),dim=cssc('--grid');
   const ease=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};
   if(t>tSel-tw/2){const a=PI*ease((t-tSel+tw/2)/tw);b=[0,Math.sin(a),Math.cos(a)];cap='F = 1, m = 0'}
   if(t>tR1-.01){const a=PI/2*ease((t-tR1+.01)/.02);b=[0,Math.cos(a),-Math.sin(a)];cap='half flip'}
-  if(t>tR1+.01){const ps=2*PI*det*clamp(t-tR1,0,TR)+(t>tR2-.01?phE*D:0);b=[-Math.sin(ps),Math.cos(ps),0];cap=Math.abs(det)<.01?'phase holds still':'phase slipping'}
-  if(t>tR2-.01){const a=PI/2*ease((t-tR2+.01)/.02),ps=2*PI*det*TR+phE*D,y=Math.cos(ps);b=[-Math.sin(ps),y*Math.cos(a),y*Math.sin(a)];cap='P(F = 2) = '+(.5*(1+y)).toFixed(2)}
+  if(t>tR1+.01){const ps=2*PI*dE*clamp(t-tR1,0,TR)+(t>tR2-.01?phE*D:0);b=[-Math.sin(ps),Math.cos(ps),0];cap=Math.abs(dE)<.01?'phase holds still':'phase slipping'}
+  if(t>tR2-.01){const a=PI/2*ease((t-tR2+.01)/.02),ps=2*PI*dE*TR+phE*D,y=Math.cos(ps);b=[-Math.sin(ps),y*Math.cos(a),y*Math.sin(a)];cap='P(F = 2) = '+(.5*(1+y)).toFixed(2)}
   if(t>tD2+.015||t<TM)cap=t<TM?'F = 2, all sublevels':'measured';
   const ca=Math.cos(35*D),sa=Math.sin(35*D),sb=Math.sin(20*D),cb=Math.cos(20*D),ex=b[0]*ca-b[1]*sa,ed=b[0]*sa+b[1]*ca,px=cx+R*ex,py=cy-R*(b[2]*cb-ed*sb);
   bl.clearRect(0,0,224,224);bl.lineWidth=2;bl.strokeStyle=dim;bl.beginPath();bl.arc(cx,cy,R,0,7);bl.stroke();bl.beginPath();bl.ellipse(cx,cy,R,R*sb,0,0,7);bl.stroke();
@@ -488,7 +490,7 @@ function fringe(){const w=fc.clientWidth,h=fc.clientHeight,r=Math.min(devicePixe
   if(!phs){const y=Yp(.5);fx.lineWidth=1.5;fx.beginPath();fx.moveTo(X(-.5),y);fx.lineTo(X(.5),y);fx.moveTo(X(-.5),y-4);fx.lineTo(X(-.5),y+4);fx.moveTo(X(.5),y-4);fx.lineTo(X(.5),y+4);fx.stroke();fx.textAlign='left';fx.fillText('1 Hz wide',X(.5)+5,y+4)}
   $('dv').textContent=(det>0?'+':det<0?'−':'')+Math.abs(det).toFixed(2)+' Hz';$('pfill').style.width=p*100+'%';
   $('pst').textContent=`In 0.5 s the two phases slip ${Math.abs(det*TR).toFixed(2)} of a turn${phs?`, and the second pulse is stepped ${phs>0?'+':'−'}90°`:''}. ${Math.round(p*100)}% of atoms end in F = 2 (yellow), ${100-Math.round(p*100)}% in F = 1 (blue).`;
-  $('pht').textContent=phs?'With a 90° step the whole pattern slides sideways, so zero error sits half-way up the steep slope. A small error now moves the answer a lot, and up or down tells you which way.':'With no phase step, zero error sits on top of the peak. The top is flat, so a small error barely changes the answer and doesn\'t show which way it is.'}
+  $('pht').textContent=phs?'With a 90° step the whole pattern slides sideways, so zero error sits half-way up the steep slope. A small error now moves the answer a lot, and up or down tells you which way.':'With no phase step, zero error sits on top of the peak. The top is flat, so a small error barely changes the answer. The running clock measures at the two ends of the 1 Hz bar instead.'}
 function shotDone(){}
 // one quick shot at detuning d: each surviving atom lands in F=2 with probability P
 function quick(d){let n=0,k=0;for(let i=0;i<N;i++)if(A.mf0[i]&&A.tSt[i]===9)n++;const P=.5*(1+Math.cos(2*PI*d*TR+phs*D));for(let j=0;j<n;j++)if(Math.random()<P)k++;if(n)dots.push({d,p:k/n});if(dots.length>240)dots.shift()}
@@ -550,7 +552,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   cam.position.set(dist*Math.sin(yaw)*Math.cos(el),cur.y+dist*Math.sin(el),dist*Math.cos(yaw)*Math.cos(el));cam.lookAt(0,cur.y,0);
   const fo=1-cur.open;for(const m of fade){m.opacity=fo;m.depthWrite=fo>.98;m.transparent=fo<=.98}front.visible=fo>.02;ext.visible=cur.ext>.02;for(const m of extM)m.opacity=m.userData.o*cur.ext;sig.material.opacity=cur.ext;
   if(ext.visible){CB.forEach((b,i)=>{for(let k=0;k<5;k++)b.cv.getPoint((rt*.3+k/5)%1,V).toArray(sgp,3*(5*i+k))});sgeo.attributes.position.needsUpdate=true}edges.material.opacity=.3*cur.open;
-  phE=S.id==='p2'?phs:shot%2?-90:90;atomsAt(tc,rt);amat.uniforms.px.value=renderer.domElement.height/(2*tan);amat.uniforms.mn.value=2.2*renderer.getPixelRatio();
+  phE=S.id==='p2'?phs:0;dE=S.id==='p2'?det:det+(shot%2?-.25:.25)/TR;atomsAt(tc,rt);amat.uniforms.px.value=renderer.domElement.height/(2*tan);amat.uniforms.mn.value=2.2*renderer.getPixelRatio();
   // light and fields follow the shot clock
   const on=tc<T0,near=(t,a,b)=>tc>t-a&&tc<t+b;
   beamMat.opacity=on?.14:.02;photons.visible=on&&cur.open>.5;mat.coil.emissiveIntensity=tc<TL?1.6:tc<TD?1.6*(TD-tc)/(TD-TL):0;
@@ -562,7 +564,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   halo.material.opacity=cur.open*(tc<TM?tc/TM:inF?1:0)*clamp((hs-.03)/.05,0,.55);halo.material.color.setRGB(...(tc<tSel?C.f2:tc<tR1?C.f1:tc<tR2?C.sup:C.f2));
   renderer.render(scene,cam);placeLabels(w,h);
   $('cur').style.left=tc/CYC*100+'%';$('clk').textContent=`t = ${(tc*1000).toFixed(tc>.34&&S.sp<.01?2:0).padStart(4,' ')} ms · ${S.sp>=1?'real time':Math.round(1/S.sp)+'× slower'}`;if(S.id==='chain')scope(rt);
-  if($('side').style.display!=='none'){bloch(tc);$('cnt').innerHTML=tc>tD1-.02?`<span>phase step</span><b>${phE>0?'+':phE<0?'−':''}${Math.abs(phE)}°</b><span>N₂</span><b>${n2}</b><span>N₁</span><b>${n1}</b><span>N₂/(N₁+N₂)</span><b>${n1+n2?(n2/(n1+n2)).toFixed(2):'–'}</b>`:''}}
+  if($('side').style.display!=='none'){bloch(tc);$('cnt').innerHTML=tc>tD1-.02?`<span>offset</span><b>${dE<0?'−':'+'}${Math.abs(dE).toFixed(2)} Hz</b><span>N₂</span><b>${n2}</b><span>N₁</span><b>${n1}</b><span>N₂/(N₁+N₂)</span><b>${n1+n2?(n2/(n1+n2)).toFixed(2):'–'}</b>`:''}}
 size();pick();requestAnimationFrame(frame);
 }
 </script>
