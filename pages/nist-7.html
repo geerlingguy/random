@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NIST-7 Cesium Beam Clock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Scroll through NIST-7, the last US cesium beam primary frequency standard, in 3D: optical pumping, the 1.55 m Ramsey cavity, beam reversal and the servo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same voice, ground and type as Rubidium Fountain Clock and Antenna Pattern Lab in this repo.
+   IDEA: the displayed clock, made walkable: scroll = where along the beam, time = atoms streaming through.
+   LAYOUT: story | model on desktop; model pinned on top, story underneath on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#eceeed,#111315);--pn:light-dark(#fbfbfa,#191c20);--ln:light-dark(#d6dbd9,#2a3036);--ink:light-dark(#141a1d,#e7ebee);--dim:light-dark(#5d686e,#8e99a2);--ac:light-dark(#b0164f,#ff6b9c);--grid:light-dark(#b4bdc1,#3b434b);--chip:light-dark(#e3e7e5,#23272c);--chipon:light-dark(#141a1d,#e7ebee);--chipink:light-dark(#fbfbfa,#111315);
+ --f2:#f5c211;--f1:#18a5c8;--sup:#9a78ff;--las:#e5383b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.num,output,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--ln);background:var(--pn)}
+header h1{font-size:17px;font-weight:600;margin:0;white-space:nowrap}
+header p{margin:0;color:var(--dim);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid var(--ln);border-radius:8px;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--dim)}.crumb{color:var(--dim);font-weight:400;text-decoration:none}a.crumb:hover{color:var(--ac)}.hs{display:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+.story{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr)}
+#steps{grid-column:1;grid-row:1;background:var(--pn);border-right:1px solid var(--ln);padding:0 22px}
+#view{grid-column:2;grid-row:1;position:sticky;top:0;height:100dvh;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+#view canvas.gl{display:block;position:absolute;inset:0}
+.step{min-height:112dvh;opacity:.32;transition:opacity .4s}
+.step.on{opacity:1}
+.step .in{position:sticky;top:20px;padding:6px 0 30px}
+.step:last-child{min-height:0;padding-bottom:40px}
+.tag{font:500 12px/1 "IBM Plex Mono",monospace;color:var(--ac);letter-spacing:.02em;text-transform:uppercase}
+.step h2{font-size:25px;line-height:1.2;font-weight:600;margin:8px 0 12px;text-wrap:balance}
+.step p{margin:0 0 11px;font-size:15px}
+.sub{color:var(--dim);font-size:13px}
+sup{font-size:11px;line-height:0}sup a{text-decoration:none;padding:0 1px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.nums div{background:var(--bg);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--dim)}
+.nums b{display:block;font:500 16px/1.3 "IBM Plex Mono",monospace;color:var(--ink)}
+.flag{border-left:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 7%,transparent);border-radius:0 10px 10px 0;padding:8px 12px;margin:12px 0;font-size:13.5px}
+.flag.info{border-color:var(--dim);background:var(--bg)}.flag.info b{color:var(--ink)}
+.flag b{display:block;font-size:12px;color:var(--ac);font-weight:600;margin-bottom:2px}
+figure{margin:12px 0}figure img{display:block;width:100%;height:auto;border-radius:10px;background:var(--bg)}figcaption{font-size:12.5px;color:var(--dim);margin-top:4px}
+.widget{background:var(--bg);border-radius:10px;padding:10px 12px;margin:12px 0}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}
+.big output{font-size:19px;font-weight:500;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--dim);margin-top:6px}
+.chip{font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:999px;padding:0 11px;min-height:32px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--chipon);color:var(--chipink)}
+#fringe{display:block;width:100%;height:160px;margin-top:6px}
+.widget .sub{margin:6px 0 2px}
+.chain{display:grid;gap:0;margin:12px 0}.chain div{background:var(--bg);border-radius:10px;padding:7px 11px;font-size:13.5px}.chain div b{display:block;font-size:14px}
+.chain i{font-style:normal;font-size:12px;color:var(--dim);padding:2px 12px}.chain i::before{content:"↓ "}
+table.bud{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}.bud td,.bud th{padding:5px 6px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}.bud th{font-size:12px;color:var(--dim);font-weight:500}.bud td:nth-child(2){white-space:nowrap;text-align:right}
+.refs{padding-left:20px}.refs li{margin-bottom:9px;font-size:14px}
+/* HUD */
+.hud{position:absolute;font-size:12px;color:var(--dim);background:color-mix(in srgb,var(--pn) 82%,transparent);border-radius:10px;padding:8px 10px;pointer-events:none}
+#stg{left:12px;top:12px}#stg b{display:block;color:var(--ink);font-weight:500;font-size:13.5px}
+#side{right:12px;top:12px;display:grid;gap:4px;justify-items:start}
+#side canvas{width:150px;height:74px;display:block;border-radius:4px;background:#0b1410}
+#cnt{display:grid;grid-template-columns:auto auto;gap:0 10px;font-size:12px;width:100%}#cnt b{color:var(--ink);font-weight:500;text-align:right}
+#legend{left:12px;bottom:54px;display:grid;gap:3px}
+#legend span{display:flex;align-items:center;gap:6px}#legend i{width:9px;height:9px;border-radius:50%;flex:none}
+#tl{left:12px;right:12px;bottom:12px;padding:6px 8px;display:flex;gap:8px;align-items:center;pointer-events:auto}
+#pp{font:inherit;font-size:12px;min-height:28px;min-width:58px;border-radius:7px;border:1px solid var(--ln);background:var(--chip);color:var(--ink);cursor:pointer}
+#bar{position:relative;flex:1;height:22px;display:flex;border-radius:5px;overflow:hidden;background:var(--chip)}
+#bar span{font-size:10.5px;line-height:22px;padding:0 4px;white-space:nowrap;overflow:hidden;border-left:1px solid var(--pn);color:var(--dim);text-align:center}
+#win{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ac) 22%,transparent);border-inline:2px solid var(--ac);pointer-events:none;transition:left .5s,width .5s}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font-size:12px;line-height:1.25;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--pn) 88%,transparent);border:1px solid var(--ln);border-radius:6px;padding:2px 7px;transition:opacity .3s;opacity:0}
+.lb::before{content:"";position:absolute;right:100%;top:50%;width:14px;border-top:1px solid var(--ink)}
+.lb.l::before{right:auto;left:100%}
+#facts{position:absolute;inset:0;overflow:auto;padding:22px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;cursor:auto}
+#view.facts #facts{opacity:1;visibility:visible}
+#view.facts .hud,#view.facts #labels{opacity:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;max-width:1000px;margin:0 auto}
+.fgrid h3{grid-column:1/-1;margin:0;font-size:20px}
+.fact{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.fact b{display:block;font:500 17px/1.3 "IBM Plex Mono",monospace;margin-bottom:3px}
+#finline{display:none}
+dialog{max-width:min(720px,92vw);border:1px solid var(--ln);border-radius:14px;background:var(--pn);color:var(--ink);padding:0}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .in{padding:20px 22px;max-height:80dvh;overflow:auto}
+dialog h3{margin:0 0 10px;font-size:20px}dialog li{font-size:14.5px;margin-bottom:8px}dialog ul{padding-left:20px}
+.close{float:right}
+@media(max-width:860px){
+ header p,.crumb{display:none}header{padding:0 12px;gap:8px}header h1{font-size:16px;flex:1}.hm{display:none}.hs{display:inline}
+ .story{display:block}
+ #view{height:46dvh;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+ #steps{border-right:0;padding:0 16px}
+ .step{min-height:0;padding:22px 0 0;margin-bottom:42dvh}.step .in{position:static;padding:0}
+ .step h2{font-size:22px}
+ #legend{display:none}#side canvas{width:104px;height:52px}
+ #facts{display:none}#finline{display:grid;gap:8px}#view.facts .hud,#view.facts #labels{opacity:1}
+ .lb{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.step,.lb,#facts,#win{transition:none}}
+</style></head><body>
+<header><h1><a class="crumb" href="https://random.jeffgeerling.com/">random</a><span class="crumb"> / </span>NIST-7 Cesium Beam Clock</h1><p>The last US beam standard: lasers instead of magnets, and a beam that runs both ways</p>
+<button class="btn" id="noteBtn"><span class="hm">Model notes</span><span class="hs">Notes</span></button><a class="btn" href="#refs"><span class="hm">References</span><span class="hs">Refs</span></a></header>
+<div class="story">
+<section id="view" aria-label="3D model of the NIST-7 cesium beam frequency standard">
+ <div id="labels"></div>
+ <div class="hud" id="stg"><b id="stn"></b><span class="mono" id="clk"></span></div>
+ <div class="hud" id="side"><span>Photodiode signal</span><canvas id="chart" width="300" height="148"></canvas><div id="cnt" class="mono"></div></div>
+ <div class="hud" id="legend"><span><i style="background:var(--f2)"></i>Atom in F = 4</span><span><i style="background:var(--f1)"></i>Atom in F = 3 (faint: not m = 0)</span><span><i style="background:var(--sup)"></i>Superposition of both</span><span><i style="background:var(--las)"></i>Laser light (really infrared)</span><span><i style="background:var(--ac)"></i>Microwave field</span></div>
+ <div class="hud" id="tl"><button id="pp" aria-label="Pause animation">Pause</button><div id="bar"></div></div>
+ <div id="facts"><div class="fgrid" id="fgrid"></div></div>
+</section>
+<main id="steps">
+
+<section class="step" data-s="top"><div class="in"><span class="tag">NIST Boulder · 1993 to 1999</span>
+<h2>The last of the beam clocks</h2>
+<p>This polished cylinder is NIST-7, the US primary frequency standard from 1993 until the NIST-F1 fountain took over in 1999. It is now on display in the lobby of NIST's Boulder, Colorado campus.<sup><a href="#r7">7</a>,<a href="#r8">8</a></sup> Inside, a pencil-thin beam of cesium atoms flew from one end to the other at about 220 m/s, a trip of roughly a hundredth of a second.</p>
+<p>It never told the time of day. Its job was to measure how far a microwave signal sat from cesium's own 9,192,631,770 Hz, the definition of the second, and so calibrate the masers that actually keep time. It ran in campaigns, not continuously.<sup><a href="#r4">4</a></sup></p>
+<p>Two things set it apart from every US beam standard before it: lasers sort and detect the atoms where magnets used to, and the tube is symmetric, with an oven at each end so the beam can run in either direction.<sup><a href="#r4">4</a>,<a href="#r15">15</a></sup></p>
+<p class="sub">Scroll to open it up and follow the beam. Drag the model sideways to turn it.</p>
+<figure><img src="img/nist7-lobby.jpg" alt="NIST-7 on display: a long mirror-polished cylinder on a brass-colored frame with an electronics rack underneath" width="760" height="606" loading="lazy"><figcaption>NIST-7 on display, November 2026. Photo: Jeff Geerling.</figcaption></figure>
+<div class="flag"><b>Model vs. reality</b>The outside follows photos of NIST-7 as displayed: the polished outer shield on a brass-colored frame, the rack with its Multiplier Chain and Servo Electronics panels, and a foil-wrapped line underneath. The exhibit is no longer running, and its ovens and lasers aren't on show. The model shows it working.</div>
+</div></section>
+
+<section class="step" data-s="cut"><div class="in"><span class="tag">The beam tube</span>
+<h2>Inside the shields</h2>
+<p>Take away the front half. From the outside in: the polished magnetic shield, a layer of insulation, a vacuum tube 25 cm across and 2.5 m long, two more shields inside the vacuum, and a solenoid running the full length.<sup><a href="#r1">1</a></sup></p>
+<p>Down the middle hangs a U-shaped copper waveguide, the Ramsey cavity. The beam crosses its two arms, 1.55 m apart.<sup><a href="#r2">2</a></sup> Microwaves enter at the center, and everything is built as a mirror image about that point.<sup><a href="#r1">1</a></sup></p>
+<p>Each end has its own oven and its own pair of laser ports: the four small tubes on the side of the shield. One of each pair prepares the atoms and the other detects them, mirrored so the beam can run either way.<sup><a href="#r18">18</a></sup> Two ion pumps hold the vacuum.<sup><a href="#r1">1</a>,<a href="#r4">4</a></sup></p>
+<div class="nums"><div><b>1.55 m</b>between cavity arms<sup><a href="#r2">2</a></sup></div><div><b>2.34 m</b>shield and solenoid<sup><a href="#r4">4</a></sup></div><div><b>25 cm × 2.5 m</b>vacuum tube<sup><a href="#r1">1</a></sup></div><div><b>3 mm</b>beam diameter<sup><a href="#r2">2</a></sup></div></div>
+<div class="flag"><b>Model vs. reality</b>The papers give the lengths above and a half-tube schematic, not a dimensioned drawing. The 2.34 m figure is the published shield and solenoid package; on the real thing the polished outer shield runs past both end flanges, so it is drawn longer. Shield and solenoid radii and the waveguide's routing are my estimates; the laser ports are placed from the photos. The vacuum plumbing below the table is drawn from the photos.</div>
+</div></section>
+
+<section class="step" data-s="oven"><div class="in"><span class="tag">Step 1 · the source</span>
+<h2>A hot beam, not a cold cloud</h2>
+<p>An oven at a little over 100 °C boils cesium into vapor, and a narrow tube lets out a beam 3 mm across.<sup><a href="#r1">1</a>,<a href="#r2">2</a>,<a href="#r6">6</a></sup> There are no shots here. Atoms stream out continuously, at every speed a hot gas offers, most of them between 100 and 400 m/s.</p>
+<p>They leave spread across both of cesium's ground-state levels, F = 3 and F = 4.<sup><a href="#r6">6</a></sup> The clock's tick is the 9.19 GHz gap between those two.</p>
+<div class="nums"><div><b>≈ 110 °C</b>oven, design value<sup><a href="#r1">1</a></sup></div><div><b>≈ 220 m/s</b>most likely speed</div><div><b>30 mg / year</b>cesium used<sup><a href="#r1">1</a></sup></div><div><b>continuous</b>no launch cycle</div></div>
+<p class="sub">220 m/s is my arithmetic: √(2kT/m) for cesium at 110 °C.</p>
+<div class="flag info"><b>What F and m mean</b>A cesium atom's outer electron and its nucleus each act like a tiny magnet. <b style="display:inline;color:inherit">F</b> says how they combine: F = 4 or F = 3, differing slightly in energy. <b style="display:inline;color:inherit">m</b> says which way the combined magnet points in the surrounding field: nine choices for F = 4, seven for F = 3. A stray field shifts all of them except m = 0, so the clock uses only the pair F = 3, m = 0 and F = 4, m = 0.<sup><a href="#r14">14</a></sup></div>
+<figure><img src="img/nist7-east-flange.jpg" alt="End flange of NIST-7 with EAST written on it, ringed with bolts and small blanked-off ports, a vacuum elbow leaving the bottom" width="760" height="617" loading="lazy"><figcaption>The end flange, with EAST penciled at the top. Photo: Jeff Geerling.</figcaption></figure>
+<div class="flag"><b>Reading the photo</b>The papers say each oven sits outside the vacuum and is reversed by its heater current.<sup><a href="#r4">4</a></sup> The open port at the center of this flange is on the beam axis, with an angled valve beside it. I take that to be where the east oven attached, but that is my reading of the photo, not something the papers show.</div>
+</div></section>
+
+<section class="step" data-s="pump"><div class="in"><span class="tag">Step 2 · state preparation</span>
+<h2>Sort with light, not magnets</h2>
+<p>Earlier beam clocks, and the rack-mount cesium clocks still sold today, use a strong magnet to fan the atoms out by state, keep one and throw the rest away. Thrown-away atoms are thrown-away signal.<sup><a href="#r18">18</a></sup> NIST-7 uses a laser instead.<sup><a href="#r5">5</a></sup></p>
+<p>An 852 nm beam comes in through a port on the side of the shield, by fiber from a laser table in another room,<sup><a href="#r18">18</a></sup> and crosses the atoms. It is tuned so only F = 4 atoms absorb it.<sup><a href="#r2">2</a>,<a href="#r4">4</a></sup> An excited atom drops back into either level. If it lands in F = 4 it is hit again; once it lands in F = 3 the light can no longer touch it. Within the width of the laser beam, at least 99.9% of the atoms are in F = 3, using about a tenth of a milliwatt.<sup><a href="#r2">2</a></sup></p>
+<p>Nothing is thrown away and nothing is deflected. That leaves no strong magnets beside the sensitive region, and the atoms fly nearly the same straight path in either direction.<sup><a href="#r5">5</a></sup></p>
+<p>The cost: with no magnet picking out a band of speeds, the beam keeps its full thermal spread, which makes the time-dilation correction harder.<sup><a href="#r5">5</a></sup></p>
+<div class="flag info"><b>Do the lasers slow the atoms?</b>No. This is not laser cooling. An atom here scatters only a handful of photons, each one changing its speed by about 3.5 mm/s, and the beam hits from the side, not head-on. Against 220 m/s of forward motion that is nothing. Both lasers only change or read the atom's internal state. Laser cooling, where atoms scatter many thousands of photons and end up nearly at rest, is what the fountains added.</div>
+<div class="flag info"><b>Only some of them count</b>F = 3 has seven sublevels and the pumped atoms end up spread over all of them. Only m = 0 takes part. The faint dots are the rest: they fly the whole tube as spectators. One in seven is my rough estimate for an even spread; the papers don't give the split.</div>
+<div class="flag"><b>The wall poster vs. reality</b>The Smithsonian illustration above the exhibit says Laser A "puts atoms into the lowest energy state."<sup><a href="#r12">12</a></sup> F = 3 is the lower of the two levels, so that holds, but it is seven states, not one. The mirror that sends the beam back with its polarization turned 90° is there so no atom can sit in a state the light misses.<sup><a href="#r2">2</a></sup></div>
+</div></section>
+
+<section class="step" data-s="c1"><div class="in"><span class="tag">Step 3 · first arm</span>
+<h2>First microwave pulse</h2>
+<p>The beam passes through a small hole in one arm of the waveguide, traveling along the long side of its cross-section.<sup><a href="#r2">2</a></sup> For an atom at 220 m/s that crossing lasts about a tenth of a millisecond.</p>
+<p>To the atom that is a short microwave pulse, rising and falling as half a sine wave.<sup><a href="#r2">2</a></sup> The power is set so the pulse is about half a flip, leaving the atom in an equal superposition of F = 3 and F = 4, in step with the microwave source.</p>
+<p>A fast atom gets a shorter pulse and a slow one a longer pulse, so only atoms near one speed get exactly half a flip. A fountain's atoms all move alike; a hot beam has to live with this.</p>
+<div class="nums"><div><b>≈ 0.1 ms</b>in the field</div><div><b>300 to 600</b>cavity Q<sup><a href="#r2">2</a>,<a href="#r4">4</a></sup></div></div>
+<p class="sub">0.1 ms assumes standard X-band guide, 23 mm on its long side. The papers say X-band but give no dimension.</p>
+<div class="flag info"><b>A deliberately dull cavity</b>The rubidium fountain's cavity has a Q near 6,500. This one is ten to twenty times less sharply tuned. A cavity that is slightly off tune drags the measured frequency toward itself, and the lower its Q, the weaker that pull. The arm ends follow a design by Andrea De Marchi that puts the beam hole where no power flows across it, so every part of the beam sees the same microwave phase.<sup><a href="#r2">2</a>,<a href="#r4">4</a></sup></div>
+</div></section>
+
+<section class="step" data-s="drift"><div class="in"><span class="tag">Step 4 · about 7 ms</span>
+<h2>1.55 m of nothing</h2>
+<p>Between the arms the atoms coast through vacuum and a weak, even magnetic field. At 220 m/s that takes about 7 ms. In that time the atom's internal phase and the microwave source each turn about 65 million times, and any frequency error makes them slip apart.</p>
+<div class="flag info"><b>Beam vs. fountain</b>The longer the wait, the smaller the error you can see. NIST-7's measured line is 65 Hz wide.<sup><a href="#r1">1</a></sup> The <a href="rubidium-fountain.html">rubidium fountain</a> waits half a second and gets about 1 Hz. That one number is why fountains replaced beams. A longer tube would help only slowly, and all of it must be shielded and held at one even field.</div>
+<div class="nums"><div><b>65 Hz</b>linewidth<sup><a href="#r1">1</a></sup></div><div><b>&gt; 10⁸</b>line Q<sup><a href="#r1">1</a></sup></div></div>
+<p class="sub">7 ms and 65 million turns are my arithmetic from 1.55 m and 220 m/s.</p>
+</div></section>
+
+<section class="step" data-s="c2"><div class="in"><span class="tag">Step 5 · second arm</span>
+<h2>Second pulse: compare</h2>
+<p>The far arm carries the same microwaves, split from the same feed. If the source stayed in step with the atom over those 7 ms, the second half flip completes the first and the atom ends in F = 4. If the phases slipped half a turn, it undoes the first and the atom drops back to F = 3.</p>
+<p>So the share of atoms arriving in F = 4 reports how well the microwaves match cesium. Step 7 lets you mistune them and watch.</p>
+<div class="flag info"><b>Two arms, one question</b>Both pulses must come from one source with a fixed phase between them. Any phase difference between the arms looks exactly like a frequency error. That weakness is what the second oven is for, in step 8.</div>
+</div></section>
+
+<section class="step" data-s="det"><div class="in"><span class="tag">Step 6 · detection</span>
+<h2>Make the answer glow</h2>
+<p>Past the cavity a second laser beam crosses the atoms, tuned to a transition that only F = 4 atoms absorb and that always returns them to F = 4. Each one scatters about ten photons on its way through. F = 3 atoms stay dark.<sup><a href="#r2">2</a></sup></p>
+<p>Curved mirrors gather roughly half of that glow into a light pipe leading to a silicon photodiode outside the vacuum.<sup><a href="#r1">1</a>,<a href="#r6">6</a></sup> The result isn't a count per shot. It is a steady photocurrent that brightens as more atoms arrive in F = 4.</p>
+<p>At first one diode laser did both jobs, with an acousto-optic modulator driven at 456 MHz making the second color.<sup><a href="#r6">6</a></sup> Later NIST-7 used two lasers on separate tables, delivered by optical fiber.<sup><a href="#r4">4</a></sup></p>
+<div class="flag info"><b>Where do the atoms go?</b>Each atom is used once. After the detection zone it flies on, hits a surface at the far end of the tube, around the cold oven, and sticks there. It doesn't refill that oven in any useful way: only a sliver of the beam could find the narrow collimator opening. That is why the oven's 30 mg a year is simply consumed.<sup><a href="#r1">1</a></sup> The papers I read don't say what catches the spent cesium in NIST-7. Sealed commercial beam tubes line the far end with graphite, which soaks it up. The dots here just vanish at the end wall.</div>
+<div class="flag"><b>Model vs. reality</b>Each end has optical regions for both jobs, since either end may be the entrance. NIST staff confirmed one port of each pair is for preparation and one for detection,<sup><a href="#r18">18</a></sup> but not which is which. I put pumping nearer the oven and detection, with its mirrors, nearer the cavity. The mirror and light-pipe shapes are illustrative.</div>
+</div></section>
+
+<section class="step" data-s="servo"><div class="in"><span class="tag">Step 7 · the lock</span>
+<h2>Find the center of the line</h2>
+<div class="widget">
+ <div class="big"><span>Mistune the microwaves by</span><output id="dv"></output></div>
+ <input type="range" id="det" min="-400" max="400" step="1" value="0" aria-label="Microwave detuning in hertz">
+ <canvas id="fringe"></canvas>
+ <div class="sub" id="pst"></div>
+ <div class="chips" id="mods">Probe <button class="chip" data-m="0">Steady</button><button class="chip" data-m="1">Step ±33 Hz</button><button class="chip" id="lock" style="margin-left:auto">Let the servo steer</button></div>
+ <div class="chips">Show <button class="chip" id="one">One speed only</button><button class="chip" id="scan" style="margin-left:auto">Sweep for me</button></div>
+</div>
+<p><b>Drag the slider.</b> The curve is the photodiode signal against mistuning. Atoms of one speed alone would ripple on forever (turn on <em>One speed only</em>). But each speed has its own ripple spacing, and they agree only at the center. Add up a hot beam and the outer ripples wash out, leaving one clear peak about 65 Hz wide on a broad pedestal.</p>
+<p><b>Now step ±33 Hz.</b> The top of the peak is flat, so sitting on it says little. NIST-7's computer hops the frequency between the two steep sides, a slow square wave, and compares the brightness. Equal means centered. Unequal says which way to steer.<sup><a href="#r4">4</a>,<a href="#r9">9</a></sup></p>
+<p>Watch the trace at top right. After each hop the signal takes a few milliseconds to settle while atoms already in flight clear the tube, so the servo ignores that stretch. NIST calls it a blanking interval.<sup><a href="#r4">4</a>,<a href="#r10">10</a></sup></p>
+<p>First the servo has to be on the right peak. An engineer who worked on NIST-7 described sweeping wide across all the fringes to find the center one, closing in on its top, and going wide again every so often to check it hadn't slipped to a neighbor.<sup><a href="#r18">18</a></sup> <em>Sweep for me</em> does the wide scan.</p>
+<p>The microwaves come from quartz oscillators locked to a hydrogen maser, tuned by a digital synthesizer. The list of corrections the computer makes is the measurement: the maser's frequency in terms of cesium.<sup><a href="#r4">4</a></sup></p>
+<div class="flag"><b>Model vs. reality</b>The papers I read don't give the step size or the hop rate. ±33 Hz is half the linewidth, where the slope is steepest, and the hop rate is chosen so you can see the settling. Real hops would be far apart compared with the 7 ms flight.</div>
+</div></section>
+
+<section class="step" data-s="rev"><div class="in"><span class="tag">Step 8 · the symmetric tube</span>
+<h2>Run it backwards</h2>
+<div class="chips" id="dirs" style="margin-bottom:10px">Beam from <button class="chip" data-d="1">East oven</button><button class="chip" data-d="-1">West oven</button></div>
+<p>The two cavity arms are never perfectly in phase. A tiny difference shifts the measured line one way. Send the atoms through in the opposite order and the same difference shifts it the other way, so comparing the two directions exposes the error and lets it be removed.<sup><a href="#r3">3</a></sup></p>
+<p>NIST-7 has an oven at each end, and reversing is a change of heater currents: one oven cools, the other warms.<sup><a href="#r4">4</a></sup> The lasers swap roles too, so each end can either prepare or detect. It never ran both ways at once. It mostly ran in one direction and was reversed during evaluations.<sup><a href="#r18">18</a></sup></p>
+<p>With no deflecting magnets, the atoms follow nearly the same line both ways, which is what makes the comparison trustworthy.<sup><a href="#r5">5</a></sup> Nearly is the catch: if the two beams are offset or tilted against each other, they sample the cavity differently, and today's NIST staff remember that as the hard part of beam clocks. A fountain's atoms go up and come back down almost the same line for free.<sup><a href="#r18">18</a></sup> NIST found the phase difference between the arms steady to 1.5% over six years.<sup><a href="#r4">4</a></sup></p>
+<div class="nums"><div><b>0.7 × 10⁻¹⁵</b>uncertainty left from this<sup><a href="#r3">3</a></sup></div><div><b>1.5% in 6 years</b>phase stability<sup><a href="#r4">4</a></sup></div></div>
+<p class="sub">East and West follow the display: the left-hand flange in the photos is marked EAST. I don't know which way the tube faced in the lab.</p>
+</div></section>
+
+<section class="step" data-s="field"><div class="in"><span class="tag">Why it is a long cylinder</span>
+<h2>A field along the beam</h2>
+<p>The atoms need a small, steady magnetic field to hold the m = 0 pair apart from its neighbors. Most beam clocks apply it across the beam. NIST-7 applies it along the beam, from a solenoid as long as the tube.<sup><a href="#r1">1</a></sup></p>
+<p>NIST chose that for a more even field and for less pulling from the neighboring lines.<sup><a href="#r1">1</a>,<a href="#r11">11</a></sup> It also decides the cavity: the microwave field has to point along the beam too, which is why the beam runs through the waveguide the long way.<sup><a href="#r2">2</a></sup></p>
+<p>The catch is that long open-ended shields are poor at stopping fields along their own axis. So the solenoid current is itself servoed, using a field-sensitive cesium line as the sensor.<sup><a href="#r4">4</a></sup></p>
+<div class="nums"><div><b>3 shields</b>two in vacuum, one outside<sup><a href="#r1">1</a></sup></div><div><b>24.2 kHz</b>between neighboring lines, 1993<sup><a href="#r2">2</a></sup></div><div><b>≈ 3.5 µT</b>field that implies</div><div><b>≈ 1/15</b>of Earth's field</div></div>
+<p class="sub">3.5 µT is my conversion of the 24.2 kHz spacing using cesium's 7 Hz per nT.<sup><a href="#r14">14</a></sup></p>
+</div></section>
+
+<section class="step" data-s="rack"><div class="in"><span class="tag">Under the table</span>
+<h2>Reading the rack</h2>
+<figure><img src="img/nist7-servo-panel.jpg" alt="NIST-7 Servo Electronics Mark II front panel: a printed block diagram with modulator, demodulator, audio generator and odd/even synthesizer sections, patched with semi-rigid coax" width="760" height="493" loading="lazy"><figcaption>Servo Electronics, Mark II, with its block diagram printed on the panel. Photo: Jeff Geerling.</figcaption></figure>
+<p>The panel is its own schematic, and its numbers fit together:</p>
+<div class="chain">
+<div><b>"Even" 5 MHz</b>A plain 5.000 MHz oscillator. Dividing it by 51,125 gives 97.8 Hz, and half of that is 48.9 Hz, the two audio tones named all over the panel.</div><i>odd/even synthesizer</i>
+<div><b>"Odd" 5.006880 MHz</b>A second oscillator, locked to the first at an awkward-looking frequency.</div><i>multiplier chain, × 1,836</i>
+<div><b>9,192.63 MHz</b>1,836 × 5.006880 MHz lands 90 Hz from the cesium frequency. The odd frequency exists so that a whole-number multiple hits cesium.</div><i>into the cavity, wobbled at 48.9 Hz</i>
+<div><b>Photodiode signal</b>"Error signal from beam tube (in back)" on the panel.</div><i>demodulator, then integrator</i>
+<div><b>Steer the oscillator</b>The loop holds the wobble centered on the line.</div>
+</div>
+<p>An engineer who worked on these electronics confirmed the outline: the chain starts at 5 MHz and multiplies up in several stages to 9.19 GHz, the loop steers a voltage-controlled oscillator at 5 MHz, and the output of the whole machine is a very stable 5 MHz. To make a clock you still have to divide that by five million and set the resulting pulse on time.<sup><a href="#r18">18</a></sup></p>
+<div class="flag"><b>The numbers are my reading</b>The divisions and the × 1,836 are my arithmetic on the panel's labels; I found no paper describing this chassis. It is an analog loop that wobbles the frequency smoothly at 48.9 Hz. NIST ran NIST-7 with both an analog sine-wave servo and digital square-wave servos, and the later evaluations used the digital one from step 7.<sup><a href="#r4">4</a>,<a href="#r9">9</a></sup></div>
+<div class="flag"><b>The wall poster vs. reality</b>The poster's last box is a "frequency divider" that brings 9 GHz down to something countable.<sup><a href="#r12">12</a></sup> This rack works the other way round: it starts at 5 MHz and multiplies up. The 5 MHz signal is what gets counted and compared.</div>
+</div></section>
+
+<section class="step" data-s="budget"><div class="in"><span class="tag">Accuracy</span>
+<h2>What the atoms get wrong</h2>
+<p>A primary standard isn't accurate because nothing disturbs its atoms. It is accurate because every disturbance is measured and subtracted. NIST-7's main corrections, as fractions of the frequency:<sup><a href="#r3">3</a></sup></p>
+<table class="bud"><tr><th>Effect</th><th>Shift, × 10⁻¹⁵</th><th>Why</th></tr>
+<tr><td>Magnetic field</td><td class="mono">≈ +55,000</td><td>Even m = 0 shifts a little, as field squared. Largest by far, but known to 0.1.</td></tr>
+<tr><td>Time dilation</td><td class="mono">−300 ± 1</td><td>Atoms at 220 m/s tick slow. Needs the speed spread to 1%.<sup><a href="#r9">9</a></sup></td></tr>
+<tr><td>Gravity</td><td class="mono">+180 ± 0.1</td><td>Boulder is a mile up, where clocks run fast.</td></tr>
+<tr><td>Warm walls</td><td class="mono">−20 ± 1</td><td>Heat radiation from the tube nudges the atoms.</td></tr>
+<tr><td>Cavity pulling</td><td class="mono">−5 ± 1</td><td>The cavity drags the line toward its own tune.</td></tr>
+<tr><td>Arm phase</td><td class="mono">± 0.7</td><td>What beam reversal leaves behind.</td></tr></table>
+<p>All of it combined came to 5 × 10⁻¹⁵, about one second in six million years.<sup><a href="#r3">3</a>,<a href="#r7">7</a>,<a href="#r16">16</a></sup></p>
+<p>Look at the second row. A fountain's atoms move at a few meters a second, and the same effect is thousands of times smaller. Slow atoms fix the linewidth and the largest motion error together.</p>
+<p class="sub">The magnetic figure is my arithmetic for the 1993 field (3.5 µT, 427 Hz per gauss squared<sup><a href="#r14">14</a></sup>); the working field changed over the years. The others are from NIST's table.</p>
+</div></section>
+
+<section class="step" data-s="facts"><div class="in"><span class="tag">Zoom back out</span>
+<h2>Worth knowing</h2>
+<p>Close it back up. A few more things about this clock, each with its source.</p>
+<div id="finline"></div>
+</div></section>
+
+<section class="step" data-s="refs" id="refs"><div class="in"><span class="tag">Sources</span>
+<h2>References</h2>
+<ol class="refs">
+<li id="r1"><a href="https://tf.nist.gov/general/pdf/918.pdf">The NIST Optically Pumped Cesium Frequency Standard</a>, R. Drullinger, D. Glaze, J. Lowe, J. Shirley, IEEE Trans. Instrum. Meas. 40 (1991) (PDF). The design: tube, shields, solenoid, oven, optics.</li>
+<li id="r2"><a href="https://tf.boulder.nist.gov/general/pdf/1020.pdf">NIST-7, the New US Primary Frequency Standard</a>, Drullinger, Lowe, Glaze, Shirley, 7th European Frequency and Time Forum (1993) (PDF). Cavity, pumping and detection as first operated.</li>
+<li id="r3"><a href="https://tf.nist.gov/general/pdf/1191.pdf">NIST-7, the U.S. Primary Frequency Standard: New Evaluation Techniques</a>, Drullinger, Shirley, Lee (PDF). The table of corrections and the 5 × 10⁻¹⁵ total.</li>
+<li id="r4"><a href="https://tf.nist.gov/general/pdf/1497.pdf">Accuracy Evaluation of the Primary Frequency Standard NIST-7</a>, J. Shirley, W. Lee, R. Drullinger, Metrologia 38 (2001) (PDF). The full account: apparatus, digital servo, every bias, and the clock's history.</li>
+<li id="r5"><a href="https://tf.nist.gov/general/pdf/1418.pdf">Advances in Primary Frequency Standards</a>, W. D. Lee (PDF). A plain-language comparison of magnet and laser beam clocks.</li>
+<li id="r6"><a href="https://zenodo.org/records/1268317/files/article.pdf">An Atomic Beam Velocity Servo for Optically Pumped Cesium Frequency Standards</a>, Lee et al., IEEE Frequency Control Symposium (1996) (PDF). Schematic with the 456 MHz modulator, and oven temperatures.</li>
+<li id="r7"><a href="https://tf.nist.gov/cesium/atomichistory.htm">A Brief History of Atomic Clocks at NIST</a>, NIST.</li>
+<li id="r8"><a href="https://www.nist.gov/node/404156">NIST-F1 announcement</a>, NIST (1999). NIST-7's service dates and how the fountain compared.</li>
+<li id="r9"><a href="https://tf.nist.gov/general/pdf/2185.pdf">Systematic Errors in NIST-7</a>, Drullinger et al. (PDF). Analog and digital servos, and the time-dilation correction.</li>
+<li id="r10"><a href="https://tf.nist.gov/general/pdf/1438.pdf">Systematic Errors in Cesium Beam Frequency Standards Introduced by Digital Control of the Microwave Excitation</a>, Lee, Shirley, Walls, Drullinger (PDF). Slow square-wave servos and blanking.</li>
+<li id="r11"><a href="https://tf.nist.gov/general/pdf/568.pdf">Progress Toward an Optically Pumped Cesium Beam Frequency Standard</a>, Drullinger, Shirley, Glaze, Hollberg, 40th Frequency Control Symposium (1986) (PDF). Why the field runs along the beam.</li>
+<li id="r12"><a href="https://timeandnavigation.si.edu/multimedia-asset/how-does-the-nist-7-atomic-clock-work">How Does the NIST-7 Atomic Clock Work?</a>, Smithsonian National Air and Space Museum. The illustration hanging above the exhibit.</li>
+<li id="r13"><a href="https://tf.nist.gov/general/pdf/2228.pdf">The Realization of the SI Second and Generation of UTC(NIST)</a>, NIST, NCSLI 2007 (PDF). NIST-7 as the last thermal beam standard.</li>
+<li id="r14"><a href="https://steck.us/alkalidata/">Cesium D Line Data</a>, D. A. Steck. Cesium's levels and how they move in a magnetic field.</li>
+<li id="r15"><a href="https://www.nist.gov/node/443611">NIST timeline entry for 1993</a>, NIST. The first laser-based atomic clock, and who designed it.</li>
+<li id="r16"><a href="https://www.nist.gov/node/1858221">NIST-7 photo caption</a>, NIST. One second in six million years.</li>
+<li id="r18">Conversations with NIST Time and Frequency Division staff beside the exhibit, NIST Boulder, November 2026, including an engineer who worked on NIST-7's circuits. Recorded for Jeff Geerling's video.</li>
+<li id="r17"><a href="https://timeandnavigation.si.edu/multimedia-asset/nist-7-cesium-frequency-standard">NIST-7 Cesium Frequency Standard</a>, Smithsonian National Air and Space Museum.</li>
+</ol>
+<p class="sub">Photos: Jeff Geerling, NIST Boulder. This page is an independent model, not a NIST product. What it simplifies is listed under <a href="#" id="noteLink">Model notes</a>.</p>
+<p class="sub">More tools at <a href="https://random.jeffgeerling.com/">random.jeffgeerling.com</a>, by <a href="https://www.jeffgeerling.com/">Jeff Geerling</a>.</p>
+</div></section>
+</main>
+</div>
+<dialog id="notes"><div class="in"><button class="btn close" data-close>Close</button><h3>What this model simplifies</h3>
+<ul>
+<li><b>Time.</b> Atoms really cross the tube in about 12 ms. The model plays 250 to 2,500 times slower; the readout at top left says how much.</li>
+<li><b>Atoms.</b> 7,000 dots stand in for a continuous beam. Speeds are drawn from a thermal distribution for 110 °C, so the bunching of slow atoms and the spread of pulse strengths are to scale. The beam is drawn 3 mm wide with no divergence; atoms that would miss the apertures aren't shown.</li>
+<li><b>Sublevels.</b> One atom in seven is treated as m = 0 after pumping. That assumes an even spread over F = 3, which is only roughly true.</li>
+<li><b>Quantum states.</b> Each m = 0 atom is colored F = 3 or F = 4 right after the second arm, by a random draw with the right probability for its own speed. In reality it stays in a superposition until the detection light measures it.</li>
+<li><b>Line shape.</b> The fringe curve adds up two ideal half flips over the thermal speeds, at the power that suits 220 m/s atoms. It gives a center peak 67 Hz wide; NIST measured 65 Hz. NIST ran 2.5 dB below optimum power, and the broad pedestal (about 10 kHz wide) is flat on this scale.</li>
+<li><b>Servo.</b> Step size, hop rate and loop speed are illustrative. "Let the servo steer" uses the ideal curve, not the noisy signal.</li>
+<li><b>Photodiode trace.</b> Computed from the same model, including each speed's flight time, so the settling after a hop is real physics at made-up timing.</li>
+<li><b>Color.</b> 852 nm light is invisible, microwaves are invisible, and atoms don't glow by state. All colors are codes.</li>
+<li><b>Geometry.</b> Lengths along the beam (1.55 m, 2.34 m, 2.5 m) and the 25 cm vacuum tube are published. Everything radial inside is estimated. The waveguide is drawn as a plain U; the real arm ends are a more elaborate ring shape. Optical-region positions, mirrors, light pipes and ovens are illustrative.</li>
+<li><b>The stand.</b> Table, frame, rack, elbows, laser ports and the foil-wrapped line are sized from photos. The rack's front panels are a sketch of the real ones: connector positions and coax runs are approximate. I assume the foil line is the vacuum manifold with its ion pumps below; the papers only say there are two ion pumps.</li>
+<li><b>Left out.</b> The laser table (in another room) and its fibers, the microwave power servo, the C-field servo electronics, heaters, whatever catches the spent cesium at each end, and the degaussing windings visible in the photos.</li>
+</ul></div></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const $=id=>document.getElementById(id),PI=Math.PI,D=PI/180,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const cssc=n=>{const s=document.createElement('span');s.style.color=`var(${n})`;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c};
+
+// ---------- beam geometry (meters; x along the beam, east = -x as in the photos) ----------
+const L=1.55,XC=L/2,X0=1.3,XE=1.25,PL=X0+XE,XP=1.06,XD=.93;   // cavity spacing published; zone positions estimated
+const sP=X0-XP,s1=X0-XC,s2=X0+XC,sD=X0+XD;                     // path coordinate of each event
+const AL=218,DEP=33,HP=.024;                                   // most probable speed at 110 C; servo step (Hz); hop half-period (s, illustrative)
+let det=0,mod=0,lock=0,one=0,dir=1,simT=1,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---------- line shape: two half flips, averaged over a thermal beam ----------
+const VK=[];{let ws=0;for(let v=50;v<=700;v+=10){const w=v*v*Math.exp(-v*v/AL/AL);VK.push({v,w});ws+=w}for(const k of VK){k.w/=ws;k.a=Math.sin(PI/2*AL/k.v)**2;k.T=L/k.v;k.d=(sD-s2)/k.v}}
+const Sa=d=>{let s=0;for(const k of VK)s+=k.w*k.a*Math.cos(PI*d*k.T)**2;return s},S0=Sa(0);
+const sqI=t=>{const n=Math.floor(t/HP),r=t-n*HP;return((n%2)+2)%2?HP-r:r};             // integral of a ±1 square wave
+const dAvg=(a,b)=>det+(mod?DEP*(sqI(b)-sqI(a))/(b-a):0);                                 // mean detuning seen during a flight
+const sigAt=t=>{let s=0;for(const k of VK){const b=t-k.d;s+=k.w*k.a*Math.cos(PI*dAvg(b-k.T,b)*k.T)**2}return s};
+
+// ---------- stages ----------
+const whole={x:0,y:0,w:2.95,h:.8,sp:.004};
+const ST=[
+ {id:'top',name:'NIST-7',x:0,y:-.42,w:3.9,h:1.9,yaw:18,el:7,open:0,sp:.002,bx:[-1.3,1.3],lb:[['Outer magnetic shield',.3,.19,0],['EAST end flange',-1.28,.1,0,1],['Laser ports',1.06,0,.22],['Vacuum elbow',-1.36,-.25,0,1],['Foil-wrapped vacuum line',.5,-.45,-.15],['Servo and multiplier rack',-.4,-.75,.3]]},
+ {id:'cut',name:'Cutaway',...whole,yaw:8,el:14,open:1,bx:[-1.3,1.3],lb:[['Ramsey cavity (copper waveguide)',-.3,.05,0,1],['Oven',-1.36,0,0,1],['Second oven',1.36,0,0],['Three magnetic shields',.8,.19,0],['Solenoid',.45,.075,0],['Microwave feed',0,.12,0],['Laser ports',-.93,0,.22,1],['Vacuum tube',.2,-.124,0]]},
+ {id:'oven',name:'Step 1 · The source',x:-1.2,y:0,w:.5,h:.3,yaw:14,el:10,open:1,sp:.0005,bx:[-1.3,-1.1],lb:[['Cesium oven, ≈ 110 °C',-1.33,.03,0,1],['Collimator tube',-1.275,-.004,0,1],['3 mm beam, every speed',-1.14,0,0],['End flange',-1.2625,.13,0]]},
+ {id:'pump',name:'Step 2 · Optical pumping',x:-1.06,y:0,w:.36,h:.22,yaw:8,el:10,open:1,sp:.0004,bx:[-1.16,-.96],lb:[['Pump laser, in through a port',-1.06,0,.13],['F = 3 and F = 4 mixed',-1.12,-.002,0,1],['All in F = 3',-.99,-.002,0]]},
+ {id:'c1',name:'Step 3 · First pulse',x:-.775,y:0,w:.32,h:.2,yaw:10,el:10,open:1,sp:.0004,bx:[-.87,-.68],lb:[['Waveguide arm, cut open',-.775,.035,0,1],['Microwave field',-.775,-.012,0,1],['On to the center feed',-.68,.05,0]]},
+ {id:'drift',name:'Step 4 · Free flight',x:0,y:0,w:2.0,h:.5,yaw:6,el:10,open:1,sp:.002,bx:[-.775,.775],lb:[['1.55 m between the arms',0,.05,0],['First arm',-.775,-.03,0,1],['Second arm',.775,-.03,0]]},
+ {id:'c2',name:'Step 5 · Second pulse',x:.775,y:0,w:.32,h:.2,yaw:-8,el:10,open:1,sp:.0004,bx:[.68,.87],lb:[['Same microwaves, 7 ms later',.775,.035,0]]},
+ {id:'det',name:'Step 6 · Detection',x:.95,y:0,w:.4,h:.26,yaw:-8,el:12,open:1,sp:.0004,bx:[.83,1.12],lb:[['Detection laser',.93,0,.12,1],['Collection mirror',.93,.036,-.005,1],['Light pipe to photodiode',.93,.11,0,1],['Idle: this end\'s pump port',1.06,0,.12]]},
+ {id:'servo',name:'Step 7 · The lock',...whole,yaw:6,el:12,open:1,bx:[-1.3,1.3],lb:[]},
+ {id:'rev',name:'Step 8 · Beam reversal',...whole,yaw:-6,el:12,open:1,bx:[-1.3,1.3],lb:[['Hot oven',()=>[-dir*1.36,0,0],()=>dir>0],['Pump',()=>[-dir*XP,0,.21],()=>dir>0],['Detect',()=>[dir*XD,0,.21],()=>dir<0],['Cold oven',()=>[dir*1.36,0,0],()=>dir<0]]},
+ {id:'field',name:'The C-field',...whole,yaw:10,el:20,open:1,fld:1,bx:[-1.3,1.3],lb:[['Field along the beam',.25,-.045,0],['Solenoid',-.5,.075,0,1],['Shields',.9,.19,0],['Microwave field points the same way',-.775,0,0,1]]},
+ {id:'rack',name:'The electronics rack',x:-.655,y:-.7,w:1.15,h:1.02,yaw:5,el:3,open:0,sp:.002,bx:[-1.3,1.3],lb:[['Multiplier chain',-.4,-.63,.3],['Servo electronics, Mark II',-.4,-.85,.3],['Coax from chain to servo',-.82,-.7,.3,1]]},
+ {id:'budget',name:'The whole beam',...whole,yaw:-10,el:12,open:1,bx:[-1.3,1.3],lb:[]},
+ {id:'facts',name:'NIST-7',x:0,y:-.42,w:3.9,h:1.9,yaw:-18,el:8,open:0,sp:.002,bx:[-1.3,1.3],lb:[]},
+ {id:'refs',name:'NIST-7',x:0,y:-.42,w:3.9,h:1.9,yaw:-18,el:8,open:0,sp:.002,bx:[-1.3,1.3],lb:[]}];
+ST.forEach(s=>{s.fld??=0});
+let si=0,S=ST[0];
+
+// ---------- scene ----------
+const view=$('view'),renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.domElement.className='gl';view.prepend(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.02,40);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+const sun=new THREE.DirectionalLight(0xffffff,1.2);sun.position.set(1.5,3,2.5);scene.add(sun);
+const M=(color,metalness,roughness,o)=>new THREE.MeshStandardMaterial({color,metalness,roughness,side:THREE.DoubleSide,...o});
+const mat={cu:M(0xc7774a,.85,.4),shield:M(0xc4c8c3,.85,.5),inner:M(0x7d8388,.7,.6),steel:M(0xb9bdc0,.9,.3),blk:M(0x17191b,.3,.4),gold:M(0xd6a31f,.9,.35),brass:M(0xa88a3a,.75,.45),white:M(0xece8dc,0,.8),foil:M(0xd9dcde,1,.38,{flatShading:true}),mirror:M(0xf2f4f5,1,.05),glass:M(0x9fc4d6,.1,.1,{transparent:true,opacity:.5})};
+const cut=new THREE.Group(),front=new THREE.Group(),ax=new THREE.Group(),axF=new THREE.Group();ax.rotation.z=axF.rotation.z=-PI/2;cut.add(ax);front.add(axF);scene.add(cut,front);
+const fade=[];
+const FM=(color,metalness,roughness)=>{const m=M(color,metalness,roughness,{transparent:true});fade.push(m);return m};
+// Revolve polylines (radius, position along beam) about the beam axis; the default keeps the back half.
+function lathe(paths,m,ps=PI/2,pl=PI,capPts){const g=new THREE.Group();
+  for(const p of paths)g.add(new THREE.Mesh(new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),64,ps,pl),m));
+  if(capPts&&pl<6.2){const sh=new THREE.ShapeGeometry(new THREE.Shape(capPts.map(q=>new THREE.Vector2(q[0],q[1]))));
+    for(const a of[ps,ps+pl]){const c=new THREE.Mesh(sh,m);c.rotation.y=a-PI/2;g.add(c)}}
+  return g}
+const segs=pts=>pts.slice(1).map((p,i)=>[pts[i],p]),wall=(pts,m,ps,pl)=>lathe(segs([...pts,pts[0]]),m,ps,pl,pts);
+const cyl=(r,h,m,x,y,z,seg=24)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);c.position.set(x,y,z);return c};
+const cylX=(r,h,m,x,y,z,seg=24)=>{const c=cyl(r,h,m,x,y,z,seg);c.rotation.z=PI/2;return c};
+const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return b};
+const pipe=(pts,r,m)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q))),40,r,14),m);
+
+// shields, vacuum tube, solenoid
+const RS=.19,HS=1.29;   // outer shield overlaps both end flanges, as on the real thing
+ax.add(lathe([[[RS,-HS],[RS,HS]]],mat.shield));
+axF.add(lathe([[[RS,-HS],[RS,HS]]],FM(0xe6eaec,.82,.2),-PI/2,PI));
+for(const s of[-1,1])ax.add(wall([[.1275,s*1.2],[.1885,s*1.2],[.1885,s*1.248],[.1275,s*1.248]],mat.white,0,2*PI));
+ax.add(wall([[.122,-XE],[.126,-XE],[.126,XE],[.122,XE]],mat.steel));
+ax.add(lathe(segs([[.02,-1.15],[.105,-1.15],[.105,1.15],[.02,1.15]]),mat.inner,PI/2-.15,PI+.3));
+ax.add(lathe(segs([[.02,-1.13],[.09,-1.13],[.09,1.13],[.02,1.13]]),mat.inner,PI/2-.3,PI+.6));
+const solMat=new THREE.LineBasicMaterial({color:0xc7774a});
+{const p=[],T=110,x0=-1.1,dx=2.2/T;for(let t=0;t<T;t++)for(let k=0;k<14;k++){for(const q of[k,k+1]){const f=PI/2+PI*q/14;p.push(x0+dx*(t+q/28),-.075*Math.sin(f),.075*Math.cos(f))}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));cut.add(new THREE.LineSegments(g,solMat))}
+// end flanges, ovens, collimators
+const ovenMat=[-1,1].map(s=>{const m=M(0x8d9296,.8,.4,{emissive:0xff5a14,emissiveIntensity:0});
+  cut.add(cylX(.15,.025,mat.steel,s*1.2645,0,0,48),cylX(.03,.075,m,s*1.345,0,0),cylX(.005,.045,mat.steel,s*1.286,0,0,12),box(.03,.03,.03,mat.gold,s*1.31,.035,0));
+  for(let k=0;k<7;k++){const a=k/7*2*PI+.4;cut.add(cylX(.017,.012,mat.steel,s*1.283,.095*Math.cos(a),.095*Math.sin(a),16))}
+  return m});
+// Ramsey cavity: U-shaped X-band waveguide, drawn cut open along the beam
+cut.add(box(L+.023,.01,.0115,mat.cu,0,.05,-.00575),box(.023,.075,.01,mat.cu,0,.0925,-.005),box(.035,.03,.03,mat.gold,0,.14,-.005));
+const glowMat=()=>new THREE.MeshBasicMaterial({color:0xff4f8f,transparent:true,opacity:.2,depthWrite:false});
+const mw=[-1,1].map(s=>{cut.add(box(.023,.085,.0015,mat.cu,s*XC,.0075,-.006));for(const e of[-1,1])cut.add(box(.0012,.085,.006,mat.cu,s*XC+e*.0115,.0075,-.003));
+  cut.add(box(.023,.0012,.006,mat.cu,s*XC,-.035,-.003));const g=box(.021,.03,.004,glowMat(),s*XC,0,-.003);cut.add(g);return g});
+// optical regions: outer = pumping, inner = detection with mirrors and a light pipe (positions illustrative)
+const lasMat=()=>new THREE.MeshBasicMaterial({color:0xe5383b,transparent:true,opacity:.1,depthWrite:false});
+const las={};for(const s of[-1,1]){las[s]={p:cyl(.0015,.33,lasMat(),s*XP,0,.045,12),d:cyl(.0015,.33,lasMat(),s*XD,0,.045,12)};las[s].p.rotation.x=las[s].d.rotation.x=PI/2;cut.add(las[s].p,las[s].d);
+  for(const x of[XP,XD]){const pt=cyl(.013,.03,mat.steel,s*x,0,RS+.012,20),rim=cyl(.018,.006,mat.steel,s*x,0,RS+.028,20);pt.rotation.x=rim.rotation.x=PI/2;cut.add(pt,rim)}
+  for(const u of[0,PI]){const c=new THREE.Mesh(new THREE.SphereGeometry(.036,28,10,0,2*PI,.12,.75),mat.mirror);c.position.set(s*XD,0,0);c.rotation.x=u;cut.add(c)}
+  cut.add(cyl(.007,.11,mat.glass,s*XD,.09,0,16),box(.03,.02,.03,mat.blk,s*XD,.152,0));
+  const rm=cyl(.012,.004,mat.mirror,s*XP,0,-.115,20);rm.rotation.x=PI/2;cut.add(rm)}
+// C-field arrows
+const fld=new THREE.Group();for(let k=-4;k<=4;k++)fld.add(new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(k*.24-.09,-.045,0),.18,0x18a5c8,.05,.022));fld.visible=false;cut.add(fld);
+
+// the display stand: table, frame, vacuum plumbing, rack
+const stand=new THREE.Group();scene.add(stand);
+stand.add(box(3.44,.04,.7,mat.white,0,-.25,0));for(const x of[-1,-.35,.35,1])stand.add(box(.05,.05,.3,mat.steel,x,-.21,0));
+for(const z of[-.31,.31]){for(const x of[-1.67,-.98,-.33,.33,.98,1.67])stand.add(box(.06,.76,.06,mat.brass,x,-.65,z));for(const y of[-.3,-1.02])stand.add(box(3.4,.06,.06,mat.brass,0,y,z))}
+for(const x of[-1.67,1.67])for(const y of[-.3,-1.02])stand.add(box(.06,.06,.62,mat.brass,x,y,0));
+for(const s of[-1,1])stand.add(pipe([[s*1.27,-.085,0],[s*1.33,-.085,0],[s*1.375,-.13,0],[s*1.385,-.26,0],[s*1.38,-.38,-.07],[s*1.33,-.45,-.15]],.036,mat.steel));
+stand.add(cylX(.045,2.7,mat.foil,0,-.45,-.15,9));for(const x of[-.2,.75])stand.add(box(.2,.2,.16,mat.blk,x,-.62,-.15),cyl(.03,.1,mat.steel,x,-.5,-.15));
+stand.add(box(.56,.74,.34,mat.blk,-.655,-.66,.12));
+{const W=1040,H=1380,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),ink='#17191b',cu='#b06c3c';
+ x.fillStyle='#2a2c2e';x.fillRect(0,0,W,H);x.lineCap=x.lineJoin='round';
+ const pan=(y,h,f='#cfd0cb')=>{x.fillStyle=f;x.fillRect(16,y,W-32,h);x.strokeStyle='#7d7f7b';x.lineWidth=3;x.strokeRect(16,y,W-32,h);x.fillStyle='#55585a';for(const px of[34,W-34])for(const py of[y+18,y+h-18]){x.beginPath();x.arc(px,py,7,0,7);x.fill()}};
+ const txt=(t,px,py,sz=15,w=500,al='left')=>{x.fillStyle=ink;x.font=`${w} ${sz}px "IBM Plex Sans",Arial,sans-serif`;x.textAlign=al;x.fillText(t,px,py)};
+ const logo=(px,py,sz)=>{x.save();x.translate(px,py);x.transform(1,0,-.18,1,0,0);x.fillStyle=ink;x.font=`700 ${sz}px "IBM Plex Sans",Arial,sans-serif`;x.textAlign='left';x.fillText('NIST-7',0,0);x.restore()};
+ const bnc=(px,py)=>{x.fillStyle='#d9dbdc';x.strokeStyle='#6b6e70';x.lineWidth=3;x.beginPath();x.arc(px,py,22,0,7);x.fill();x.stroke();x.fillStyle='#efe9d6';x.beginPath();x.arc(px,py,12,0,7);x.fill();x.stroke();x.fillStyle='#8a8d8f';x.beginPath();x.arc(px,py,4,0,7);x.fill()};
+ const sma=(px,py)=>{x.fillStyle='#d6a31f';x.strokeStyle='#8a6a10';x.lineWidth=2;x.beginPath();x.arc(px,py,10,0,7);x.fill();x.stroke()};
+ const tog=(px,py)=>{x.fillStyle='#b9bcbd';x.strokeStyle='#6b6e70';x.lineWidth=2;x.beginPath();x.arc(px,py,11,0,7);x.fill();x.stroke();x.strokeStyle='#e8e9ea';x.lineWidth=6;x.beginPath();x.moveTo(px,py);x.lineTo(px+5,py+15);x.stroke()};
+ const tri=(px,py)=>{x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.moveTo(px+20,py-11);x.lineTo(px+20,py+11);x.lineTo(px,py);x.closePath();x.stroke()};
+ const ln=(...p)=>{x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()};
+ const coax=(d,col=cu,w=9)=>{const P=new Path2D(d);x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=w+3;x.save();x.translate(3,4);x.stroke(P);x.restore();x.strokeStyle=col;x.lineWidth=w;x.stroke(P);x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.stroke(P)};
+ const bead=(px,py,a)=>{x.save();x.translate(px,py);x.rotate(a);x.fillStyle='#3a3c3f';x.beginPath();x.roundRect(-34,-13,68,26,8);x.fill();x.restore()};
+ // shaker driver, an open bay, and the black display panel
+ pan(14,170);txt('NIST',300,52,22,700);txt('SHAKER DRIVER',350,52,17);for(const[px,f]of[[110,'#b3261e'],[150,'#b3261e'],[190,ink],[230,ink]]){x.fillStyle=f;x.beginPath();x.arc(px,96,11,0,7);x.fill()}for(const px of[330,440,560])tog(px,100);
+ x.fillStyle='#b3261e';x.beginPath();x.arc(930,150,6,0,7);x.fill();
+ x.fillStyle='#17191b';x.fillRect(16,360,W-32,110);x.fillStyle='#3a0d0b';x.fillRect(760,385,190,56);x.fillStyle='#ff3b30';x.font='700 40px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText('88888',772,428);x.fillStyle='#2e3032';x.beginPath();x.arc(420,415,20,0,7);x.fill();
+ // multiplier chain: wordmark, meter, and the dashed input line from the servo
+ pan(480,300);logo(250,640,104);txt('MULTIPLIER CHAIN',300,706,40);
+ x.fillStyle='#f3f1e8';x.strokeStyle=ink;x.lineWidth=3;x.fillRect(800,520,120,84);x.strokeRect(800,520,120,84);x.lineWidth=2;x.beginPath();x.arc(860,612,62,PI*1.22,PI*1.78);x.stroke();ln(860,600,888,548);
+ x.setLineDash([9,7]);ln(292,720,292,790);x.setLineDash([]);txt('IN FROM SERVO ELECTRONICS',300,768,11);for(const px of[60,W-60])for(const py of[500,760]){x.fillStyle='#55585a';x.beginPath();x.arc(px,py,6,0,7);x.fill()}
+ // servo electronics, Mark II: block diagram, monitors, isoamps
+ const Y=790;pan(Y,576);
+ [['AM DETECTOR','OUTPUT'],['ERROR SIGNAL','MONITOR'],['AC','MONITOR'],['DEMOD.','MONITOR'],['48.9 Hz','MONITOR']].forEach((t,i)=>{const px=590+i*96;bnc(px,Y+62);txt(t[0],px,Y+20,10,500,'center');txt(t[1],px,Y+31,10,500,'center')});
+ bnc(500,Y+98);txt('48.9 Hz BUFFERED OUTPUT',500,Y+64,10,500,'center');bnc(318,Y+150);txt('48.9 Hz INPUT',318,Y+118,10,500,'center');
+ [['AC RESET',560],['AC SET',640],['DC SET',690],['INTEGRATE',790]].forEach(([t,px])=>{tog(px,Y+150);txt(t,px,Y+128,9,500,'center')});for(const px of[600,740,850]){x.fillStyle=ink;x.beginPath();x.arc(px,Y+150,13,0,7);x.fill()}
+ bnc(900,Y+150);bnc(960,Y+150);txt('97.8 Hz IN',896,Y+118,9,500,'center');txt('ODD 5 MHz VCO OUT',962,Y+118,9,500,'center');
+ sma(218,Y+148);sma(150,Y+186);txt('MODULATED OUTPUT',216,Y+124,9,500,'center');txt('ODD 5 MHz INPUT',146,Y+162,9,500,'center');
+ x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.arc(214,Y+224,17,0,7);x.stroke();ln(202,Y+212,226,Y+236);ln(226,Y+212,202,Y+236);txt('MODULATOR',214,Y+262,13,500,'center');
+ tri(262,Y+224);x.strokeRect(318,Y+208,42,32);txt('BAND',339,Y+220,8,500,'center');txt('PASS',339,Y+229,8,500,'center');ln(231,Y+224,262,Y+224);ln(282,Y+224,318,Y+224);ln(360,Y+224,392,Y+224,392,Y+150,340,Y+150);ln(214,Y+207,214,Y+160);
+ ln(560,Y+98,522,Y+98);ln(590,Y+84,590,Y+200,640,Y+200);tri(660,Y+200);x.beginPath();x.arc(736,Y+200,15,0,7);x.stroke();ln(680,Y+200,721,Y+200);ln(751,Y+200,790,Y+200);tri(790,Y+200);x.strokeRect(846,Y+186,34,28);ln(880,Y+200,930,Y+200,930,Y+172);
+ txt('ERROR SIGNAL FROM',520,Y+200,9,500,'center');txt('BEAM TUBE (IN BACK)',520,Y+211,9,500,'center');txt('DEMODULATOR',720,Y+240,13,500,'center');
+ [['EVEN 5 MHz IN',640],['LATCH ON',700],['PHASE ADJ',750],['90°',800],['180°',850]].forEach(([t,px],i)=>{i?tog(px,Y+296):sma(px,Y+296);txt(t,px,Y+274,9,500,'center')});bnc(908,Y+296);bnc(964,Y+296);txt('97.8',908,Y+262,9,500,'center');txt('48.9 Hz OUT',966,Y+262,9,500,'center');
+ x.strokeRect(628,Y+322,64,22);txt('÷ 51125',660,Y+338,11,500,'center');txt('AUDIO GENERATOR',800,Y+352,13,500,'center');bnc(988,Y+390);bnc(988,Y+446);
+ for(let k=0;k<8;k++){x.fillStyle=ink;x.beginPath();x.arc(420+k*17,Y+292,4,0,7);x.fill()}txt('PHASE SHIFT',480,Y+312,9,500,'center');
+ logo(40,Y+366,88);txt('SERVO ELECTRONICS',312,Y+340,15);txt('MARK II',312,Y+362,15);
+ x.setLineDash([9,7]);x.strokeStyle=ink;x.lineWidth=2;x.strokeRect(96,Y+392,640,144);x.setLineDash([]);txt('ODD/EVEN SYNTHESIZER',520,Y+512,13,500,'center');
+ x.beginPath();x.arc(440,Y+462,15,0,7);x.stroke();ln(429,Y+451,451,Y+473);ln(451,Y+451,429,Y+473);tri(520,Y+462);ln(455,Y+462,520,Y+462);x.beginPath();x.arc(590,Y+462,13,0,7);x.stroke();ln(540,Y+462,577,Y+462);
+ sma(366,Y+436);sma(424,Y+424);sma(560,Y+412);sma(610,Y+410);sma(640,Y+446);txt('EVEN 5 MHz IN',330,Y+420,9,500,'center');txt('EVEN 5 MHz VCO OUT',612,Y+392,9,500,'center');
+ for(let k=0;k<5;k++){sma(118,Y+446+k*26);tri(140,Y+446+k*26);sma(900,Y+440+k*27);tri(922,Y+440+k*27)}txt('ISOAMP',150,Y+424,10,500,'center');txt('ISOAMP',930,Y+418,10,500,'center');
+ sma(300,Y+536);sma(380,Y+536);sma(700,Y+548);sma(790,Y+548);txt('5.000 MHz OSCILLATOR',300,Y+562,9,500,'center');txt('5.006880 MHz OSCILLATOR',790,Y+570,9,500,'center');
+ // semi-rigid coax, roughly as patched on the displayed unit, with the copper line down from the multiplier chain and the blue 48.9 Hz jumper
+ coax(`M190 480 L190 ${Y-40} Q190 ${Y+40} 214 ${Y+70} L218 ${Y+148}`);
+ coax(`M150 ${Y+186} C190 ${Y+320} 330 ${Y+420} 500 ${Y+470} S760 ${Y+520} 900 ${Y+548}`);
+ coax(`M366 ${Y+436} C250 ${Y+470} 150 ${Y+450} 118 ${Y+472}`);coax(`M424 ${Y+424} C470 ${Y+330} 600 ${Y+250} 640 ${Y+296}`);
+ coax(`M560 ${Y+412} C560 ${Y+380} 700 ${Y+380} 760 ${Y+410} S860 ${Y+440} 900 ${Y+440}`);coax(`M640 ${Y+446} C690 ${Y+470} 600 ${Y+530} 380 ${Y+536}`);
+ coax(`M118 ${Y+524} C60 ${Y+470} 90 ${Y+440} 240 ${Y+430} S520 ${Y+500} 700 ${Y+468}`);coax(`M300 ${Y+536} C330 ${Y+570} 240 ${Y+566} 118 ${Y+550}`);
+ coax(`M790 ${Y+548} C850 ${Y+560} 880 ${Y+540} 900 ${Y+521}`);bead(600,Y+540,.05);bead(828,Y+552,.25);
+ coax(`M318 ${Y+150} C420 ${Y+190} 640 ${Y+420} 964 ${Y+296}`,'#3d8fd6',10);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const p=new THREE.Mesh(new THREE.PlaneGeometry(.52,.69),new THREE.MeshBasicMaterial({map:t}));p.position.set(-.655,-.66,.2915);stand.add(p)}
+const floor=new THREE.Mesh(new THREE.CircleGeometry(2.6,64),new THREE.MeshBasicMaterial({color:0x808890,transparent:true,opacity:.13,depthWrite:false}));floor.rotation.x=-PI/2;floor.position.y=-1.06;scene.add(floor);
+
+// ---------- atoms: a continuous beam ----------
+const N=7000,A={v:new Float32Array(N),off:new Float32Array(N),oy:new Float32Array(N),oz:new Float32Array(N),u:new Float32Array(N),m0:new Uint8Array(N)};
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random());
+for(let i=0;i<N;i++){A.v[i]=Math.max(45,Math.hypot(gauss(),gauss(),gauss())*AL/Math.SQRT2);A.off[i]=Math.random();A.u[i]=Math.random();A.m0[i]=Math.random()<1/7?1:0;
+  const r=.0015*Math.sqrt(Math.random()),a=2*PI*Math.random();A.oy[i]=r*Math.cos(a);A.oz[i]=r*Math.sin(a)}
+const pos=new Float32Array(3*N),col=new Float32Array(4*N),sz=new Float32Array(N),ageo=new THREE.BufferGeometry();
+ageo.setAttribute('position',new THREE.BufferAttribute(pos,3));ageo.setAttribute('col',new THREE.BufferAttribute(col,4));ageo.setAttribute('sz',new THREE.BufferAttribute(sz,1));
+ageo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,0,0),3);
+const amat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{px:{value:1000},mn:{value:3},al:{value:0}},
+  vertexShader:'attribute vec4 col;attribute float sz;uniform float px,mn;varying vec4 vc;void main(){vc=col;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=max(sz*px/-mv.z,mn*sz/.0015);}',
+  fragmentShader:'varying vec4 vc;uniform float al;void main(){float d=length(gl_PointCoord-.5);if(d>.5||al<.01)discard;gl_FragColor=vec4(vc.rgb,vc.a*al*smoothstep(.5,.3,d));}'});
+const atoms=new THREE.Points(ageo,amat);atoms.renderOrder=5;scene.add(atoms);
+const C={f4:[.96,.76,.07],f3:[.09,.65,.78],sup:[.6,.47,1],fl:[1,1,.92]};
+const hash=(i,p)=>{const x=Math.sin(i*12.9898+p*78.233)*43758.5453;return x-Math.floor(x)};
+function atomsAt(t){for(let i=0;i<N;i++){const v=A.v[i],q=t*v/PL+A.off[i],pass=Math.floor(q),s=(q-pass)*PL,j=3*i,k=4*i;let c=C.f3,a=1,r=.0015;
+    if(s<sP){if(A.u[i]<.5625)c=C.f4;a=.8}
+    else if(!A.m0[i]){a=.3;r=.001}
+    else if(s<s1){}
+    else if(s<s2)c=C.sup;
+    else{const b=t-(s-s2)/v,T=L/v;if(hash(i,pass)<Math.sin(PI/2*AL/v)**2*Math.cos(PI*dAvg(b-T,b)*T)**2){c=C.f4;if(s>sD-.002&&s<sD+.012){c=C.fl;r=.0032}}}
+    pos[j]=dir*(s-X0);pos[j+1]=A.oy[i];pos[j+2]=A.oz[i];col[k]=c[0];col[k+1]=c[1];col[k+2]=c[2];col[k+3]=a;sz[i]=r}
+  ageo.attributes.position.needsUpdate=ageo.attributes.col.needsUpdate=ageo.attributes.sz.needsUpdate=true}
+
+// ---------- HUD ----------
+const mob=()=>innerWidth<=860;
+const lbBox=$('labels');let lbs=[];
+function drawBar(){const n=dir>0?['oven','pump','free flight, 1.55 m','detect','']:['','detect','free flight, 1.55 m','pump','oven'],w=[X0-XP,XP-XC,L,XP-XC,X0-XP];
+  $('bar').innerHTML=n.map((t,i)=>`<span style="width:${w[i]/2.6*100}%">${t}</span>`).join('')+'<div id="win"></div>';
+  const full=S.bx[1]-S.bx[0]>2.5;$('win').style.cssText=`left:${(S.bx[0]+X0)/2.6*100}%;width:${(S.bx[1]-S.bx[0])/2.6*100}%;display:${full?'none':''}`}
+function setStage(i){if(i===si&&lbs.length)return;si=i;S=ST[i];if(S.id!=='rev'&&dir<0)setDir(1);
+  document.querySelectorAll('.step').forEach((e,k)=>e.classList.toggle('on',k===i));
+  $('stn').textContent=S.name;$('legend').style.display=S.open?'':'none';view.classList.toggle('facts',S.id==='facts');drawBar();
+  lbBox.innerHTML='';lbs=S.lb.slice(0,mob()?4:99).map(l=>{const e=document.createElement('div');e.className='lb';e.textContent=l[0];lbBox.appendChild(e);return{e,l}});
+  if(!lbs.length)lbs=[{e:document.createElement('i'),l:['',0,0,0]}];
+  $('side').style.display=['c2','det','servo','rev','budget'].includes(S.id)?'':'none'}
+const V=new THREE.Vector3();
+function placeLabels(w,h){for(const{e,l}of lbs){const f=typeof l[1]==='function',p=f?l[1]():l.slice(1,4),left=f?l[2]():l[4];V.set(p[0],p[1],p[2]).project(cam);
+  const x=(V.x+1)/2*w,y=(1-V.y)/2*h,ok=V.z<1&&x>0&&x<w&&y>20&&y<h-50,ew=e.offsetWidth;e.classList.toggle('l',!!left);
+  e.style.opacity=ok?1:0;e.style.transform=`translate(${left?Math.max(2,x-ew-16):Math.min(w-ew-2,x+16)}px,${y-11}px)`}}
+// strip chart of the photodiode signal
+const ch=$('chart').getContext('2d'),hist=[];
+function chart(){const w=300,h=148;hist.push({s:sigAt(simT)/S0,hi:mod&&!(((Math.floor(simT/HP)%2)+2)%2)});if(hist.length>w)hist.shift();
+  ch.clearRect(0,0,w,h);const Y=s=>h-8-s*(h-16),o=w-hist.length;
+  if(mod){ch.fillStyle='rgba(120,255,170,.1)';hist.forEach((p,i)=>{if(p.hi)ch.fillRect(o+i,0,1,h)})}
+  ch.strokeStyle='rgba(120,255,170,.25)';ch.lineWidth=1;for(const s of[0,.5,1]){ch.beginPath();ch.moveTo(0,Y(s));ch.lineTo(w,Y(s));ch.stroke()}
+  ch.strokeStyle='#5dff9a';ch.lineWidth=2.5;ch.beginPath();hist.forEach((p,i)=>i?ch.lineTo(o+i,Y(p.s)):ch.moveTo(o+i,Y(p.s)));ch.stroke();
+  $('cnt').innerHTML=`<span>offset</span><b>${fmt(det)} Hz</b><span>probe</span><b>${mod?'±'+DEP+' Hz':'steady'}</b><span>signal</span><b>${hist.at(-1).s.toFixed(2)}</b>`}
+const fmt=d=>(d>.05?'+':d<-.05?'−':'')+Math.abs(d).toFixed(Math.abs(d)<10?1:0);
+
+// ---------- fringe widget ----------
+const fc=$('fringe'),fx=fc.getContext('2d'),R=400;
+function fringe(){const w=fc.clientWidth,h=fc.clientHeight,r=Math.min(devicePixelRatio,2);if(!w)return;if(fc.width!==w*r){fc.width=w*r;fc.height=h*r}
+  fx.setTransform(r,0,0,r,0,0);fx.clearRect(0,0,w,h);const Lm=30,B=h-22,T=8,X=d=>Lm+(d+R)/(2*R)*(w-Lm-6),Y=p=>B-p*(B-T),dim=cssc('--dim');
+  fx.font='11px "IBM Plex Mono",monospace';fx.fillStyle=dim;fx.strokeStyle=cssc('--grid');fx.lineWidth=1;fx.textAlign='center';
+  for(let d=-R;d<=R;d+=200){fx.beginPath();fx.moveTo(X(d),T);fx.lineTo(X(d),B);fx.stroke();fx.fillText(d+(d===R?' Hz':''),X(d)-(d===R?14:0),h-6)}
+  fx.textAlign='right';for(const p of[0,.5,1]){fx.beginPath();fx.moveTo(Lm,Y(p));fx.lineTo(w-6,Y(p));fx.stroke();fx.fillText(p,Lm-5,Y(p)+4)}
+  if(one){fx.strokeStyle=cssc('--sup');fx.lineWidth=1.2;fx.beginPath();for(let i=0;i<=400;i++){const d=-R+i*2,p=Math.cos(PI*d*L/AL)**2;i?fx.lineTo(X(d),Y(p)):fx.moveTo(X(d),Y(p))}fx.stroke()}
+  fx.strokeStyle=cssc('--ink');fx.lineWidth=1.6;fx.beginPath();for(let i=0;i<=400;i++){const d=-R+i*2,p=Sa(d)/S0;i?fx.lineTo(X(d),Y(p)):fx.moveTo(X(d),Y(p))}fx.stroke();
+  const ac=cssc('--ac');fx.strokeStyle=fx.fillStyle=ac;fx.lineWidth=2;fx.beginPath();fx.moveTo(X(det),T);fx.lineTo(X(det),B);fx.stroke();
+  const p0=Sa(det)/S0,a=Sa(det-DEP)/S0,b=Sa(det+DEP)/S0;
+  if(mod){for(const[d,p]of[[det-DEP,a],[det+DEP,b]]){if(Math.abs(d)<=R){fx.beginPath();fx.arc(X(d),Y(p),5,0,7);fx.fill()}}fx.lineWidth=1;fx.setLineDash([3,3]);fx.beginPath();fx.moveTo(X(det-DEP),Y(a));fx.lineTo(X(det+DEP),Y(a));fx.lineTo(X(det+DEP),Y(b));fx.stroke();fx.setLineDash([])}
+  else{fx.beginPath();fx.arc(X(det),Y(p0),5,0,7);fx.fill()}
+  $('dv').textContent=fmt(det)+' Hz';const e=b-a;
+  $('pst').textContent=mod?`Low side reads ${a.toFixed(2)}, high side reads ${b.toFixed(2)}. `+(Math.abs(e)<.004?'Equal: the microwaves are centered on cesium.':e>0?'High side is brighter: the microwaves are too low, so steer up.':'Low side is brighter: the microwaves are too high, so steer down.')
+   :`Signal is ${p0.toFixed(2)} of its peak. `+(Math.abs(det)<8?'Near the top the curve is flat, so a few hertz either way barely shows.':'From one reading alone you can\'t tell which side of the peak you are on.')}
+let sweep=null;
+$('det').oninput=e=>{sweep=null;setLock(0);det=+e.target.value;fringe()};
+function setMod(m){mod=m;document.querySelectorAll('#mods .chip[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m));if(!m)setLock(0);fringe()}
+function setLock(v){lock=v;$('lock').setAttribute('aria-pressed',!!v)}
+$('mods').onclick=e=>{const b=e.target.closest('.chip[data-m]');if(b)setMod(+b.dataset.m)};
+$('lock').onclick=()=>{sweep=null;if(!lock&&!mod)setMod(1);setLock(!lock);if(lock&&Math.abs(det)>30)det=Math.sign(det)*30};
+$('one').onclick=()=>{one=!one;$('one').setAttribute('aria-pressed',one);fringe()};$('one').setAttribute('aria-pressed',false);
+$('scan').onclick=()=>{setLock(0);sweep=-R};
+function setDir(d){dir=d;hist.length=0;document.querySelectorAll('#dirs .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));drawBar()}
+$('dirs').onclick=e=>{const b=e.target.closest('.chip');if(b)setDir(+b.dataset.d)};
+
+// facts
+const FACTS=[['1993 to 1999','NIST-7 was the US primary frequency standard for six years, between NBS-6 and the NIST-F1 fountain.',[7,8]],
+ ['20× better than NBS-6','It eventually reached an uncertainty of 5 × 10⁻¹⁵, twenty times better than its magnet-based predecessor.',[7]],
+ ['First with lasers','NIST calls it the first laser-based atomic clock: light both prepares the atoms and reads them out. It was designed by Robert Drullinger and colleagues.',[15]],
+ ['Last of its kind','NBS-1 to NBS-6 and NIST-7 were all thermal beam clocks. NIST-7 was the last one NIST built as a primary standard.',[13]],
+ ['Beaten by 3×','When NIST-F1 passed its tests in 1999 it was about three times more accurate than NIST-7.',[8]],
+ ['They agreed','NIST-7\'s last evaluations matched the new NIST-F1 fountain, a completely different machine, to within their uncertainties.',[4]],
+ ['Not a clock','It ran in campaigns: 12-hour measurements, six to ten or more of them, repeated about every sixty days. A hydrogen maser kept time in between.',[4]],
+ ['A monitor did it','NIST found the servo computer\'s CRT monitor was shifting the clock by 2 × 10⁻¹⁵.',[3]],
+ ['A hidden leak','The phase between the two arms jumped once, in 1997, when NIST closed a microwave leak inside the tube.',[4]],
+ ['1% speed limit','To correct for time dilation, NIST had to know the atoms\' average speed to about 1%, and later servoed the oven temperature to hold it.',[9,6]],
+ ['30 mg a year','The design sips cesium: about 30 milligrams a year.',[1]],
+ ['Same cartoon, different job','A rack-mount cesium clock has the same three parts: a beam, two microwave zones and a detector, with magnets and a hot wire where NIST-7 has lasers. The difference is that here every setting can be varied to measure its own errors.',[18]],
+ ['Home-made panels','The lab screen-printed its own front panels and etched its own circuit boards.',[18]],
+ ['Kept GPS honest','The Smithsonian notes that in the 1990s NIST-7 was the most accurate clock in the country and helped keep the GPS clocks synchronized.',[17]]];
+const fh=FACTS.map(f=>`<div class="fact"><b>${f[0]}</b>${f[1]}<sup>${f[2].map(n=>`<a href="#r${n}">${n}</a>`).join(',')}</sup></div>`).join('');
+$('fgrid').innerHTML='<h3>Worth knowing</h3>'+fh;$('finline').innerHTML=fh;
+
+// ---------- interaction ----------
+const steps=[...document.querySelectorAll('.step')];
+function pick(){const line=innerHeight*(mob()?.72:.4);let b=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)b=i});setStage(b)}
+addEventListener('scroll',pick,{passive:true});
+let yawOff=0,drag=null;
+view.addEventListener('pointerdown',e=>{if(e.target.closest('#tl,#facts'))return;drag={x:e.clientX,y:yawOff};view.style.cursor='grabbing'});
+addEventListener('pointermove',e=>{if(drag)yawOff=clamp(drag.y-(e.clientX-drag.x)*.35,-75,75)});
+addEventListener('pointerup',()=>{drag=null;view.style.cursor=''});addEventListener('pointercancel',()=>{drag=null});
+$('pp').onclick=()=>{playing=!playing;$('pp').textContent=playing?'Pause':'Play';$('pp').setAttribute('aria-label',playing?'Pause animation':'Play animation')};
+if(!playing)$('pp').textContent='Play';
+const dlg=$('notes');$('noteBtn').onclick=()=>dlg.showModal();$('noteLink').onclick=e=>{e.preventDefault();dlg.showModal()};
+dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()};
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();fringe()}
+new ResizeObserver(size).observe(view);
+
+// ---------- loop ----------
+const cur={x:0,y:-.42,h:1.9,w:3.9,yaw:18,el:7,open:0};let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(sweep!==null){sweep+=dt*160;det=Math.min(R,sweep);if(sweep>=R){sweep=null;det=0}$('det').value=det;fringe()}
+  if(lock){const e=(Sa(det+DEP)-Sa(det-DEP))/S0;det+=e*dt*70;$('det').value=det;fringe()}
+  if(playing)simT+=dt*S.sp;
+  const k=1-Math.exp(-dt*3.2);for(const p in cur)cur[p]+=(S[p]-cur[p])*k;
+  const w=view.clientWidth,h=view.clientHeight,tan=Math.tan(cam.fov*D/2),dist=Math.max(cur.h,cur.w/cam.aspect)/(2*tan),yaw=(cur.yaw+yawOff)*D,el=cur.el*D;
+  cam.position.set(cur.x+dist*Math.sin(yaw)*Math.cos(el),cur.y+dist*Math.sin(el),dist*Math.cos(yaw)*Math.cos(el));cam.lookAt(cur.x,cur.y,0);
+  const fo=1-cur.open;for(const m of fade){m.opacity=fo;m.depthWrite=fo>.98;m.transparent=fo<=.98}front.visible=fo>.02;
+  atomsAt(simT);amat.uniforms.px.value=renderer.domElement.height/(2*tan);amat.uniforms.mn.value=2.4*renderer.getPixelRatio();amat.uniforms.al.value=clamp(cur.open*1.5-.3,0,1);
+  // the entrance end pumps, the exit end detects, and only the upstream oven is hot
+  for(const s of[-1,1]){const inn=s===-dir;las[s].p.material.opacity=inn?.75:.06;las[s].d.material.opacity=inn?.06:.75}
+  ovenMat[0].emissiveIntensity+=((dir>0?1.3:0)-ovenMat[0].emissiveIntensity)*k;ovenMat[1].emissiveIntensity+=((dir<0?1.3:0)-ovenMat[1].emissiveIntensity)*k;
+  for(const g of mw)g.material.opacity=.3+.08*Math.sin(now/110);fld.visible=!!S.fld&&cur.open>.6;solMat.color.set(S.fld?0xff8a3c:0xc7774a);
+  renderer.render(scene,cam);placeLabels(w,h);
+  $('clk').textContent=`slowed ${Math.round(1/S.sp).toLocaleString('en-US')}×`+(dir<0?' · beam reversed':'');
+  if($('side').style.display!=='none')chart()}
+setMod(0);setDir(1);size();pick();requestAnimationFrame(frame);
+}
+</script>
+</body></html>

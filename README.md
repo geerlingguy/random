@@ -6,12 +6,14 @@ Random stuff I'm testing or working on.
 
   - [Antenna Pattern Lab](https://random.jeffgeerling.com/antenna-pattern-lab.html): A page to visualize different RF antenna patterns in 3D.
   - [Rubidium Fountain Clock](https://random.jeffgeerling.com/rubidium-fountain.html): A scrolling 3D walkthrough of one shot of a USNO rubidium fountain atomic clock.
+  - [NIST-7 Cesium Beam Clock](https://random.jeffgeerling.com/nist-7.html): A scrolling 3D walkthrough of NIST-7, the last US cesium beam primary frequency standard.
+  - [NIST-F4 Cesium Fountain Clock](https://random.jeffgeerling.com/nist-f4.html): A scrolling 3D walkthrough of the NIST-F4 lab and one shot of the US primary frequency standard.
 
 All pages are listed at [random.jeffgeerling.com](https://random.jeffgeerling.com/).
 
 ## Adding a page
 
-Drop a self-contained `.html` file into `pages/`. On every push to `master`, the [Pages workflow](.github/workflows/pages.yml) generates an index from each page's `<title>` and `<meta name="description">` and deploys the `pages/` folder to GitHub Pages.
+Drop a self-contained `.html` file into `pages/`. If a page needs images, put them in `pages/img/`, prefixed with the page's name. On every push to `master`, the [Pages workflow](.github/workflows/pages.yml) generates an index from each page's `<title>` and `<meta name="description">` and deploys the `pages/` folder to GitHub Pages.
 
 For link previews, also add `og:title`, `og:description` and `og:url` meta tags matching the title and description (see the existing pages).
 
