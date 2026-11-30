@@ -555,7 +555,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   phE=S.id==='p2'?phs:0;dE=S.id==='p2'?det:det+(shot%2?-.25:.25)/TR;atomsAt(tc,rt);amat.uniforms.px.value=renderer.domElement.height/(2*tan);amat.uniforms.mn.value=2.2*renderer.getPixelRatio();
   // light and fields follow the shot clock
   const on=tc<T0,near=(t,a,b)=>tc>t-a&&tc<t+b;
-  beamMat.opacity=on?.14:.02;photons.visible=on&&cur.open>.5;mat.coil.emissiveIntensity=tc<TL?1.6:tc<TD?1.6*(TD-tc)/(TD-TL):0;
+  beamMat.opacity=on?.14:.02;photons.material.size=clamp(.0035*h/(2*tan)/dist,.8,3.5);photons.visible=on&&cur.open>.5;mat.coil.emissiveIntensity=tc<TL?1.6:tc<TD?1.6*(TD-tc)/(TD-TL):0;
   if(on){const lau=tc>TM;for(let i=0;i<NP;i++){const b=i%6,k3=K[b>>1],up=b&1?1:-1,s=(((i/NP*6+b*.37+rt*(lau?.9:.5))%1)-.5)*.2*up,c=lau?(up>0?[1,.62,.2]:[.55,.08,.1]):[.95,.25,.25];
     pp[3*i]=k3.x*s;pp[3*i+1]=k3.y*s;pp[3*i+2]=k3.z*s;pc[3*i]=c[0];pc[3*i+1]=c[1];pc[3*i+2]=c[2]}pgeo.attributes.position.needsUpdate=pgeo.attributes.color.needsUpdate=true}
   const detOn=near((tD1+tD2)/2,.04,.04);sheet.d2.material.opacity=near(tPush,.015,.03)||detOn?.75:.06;sheet.d1.material.opacity=detOn?.75:.06;sheet.rep.material.opacity=detOn?.7:.05;
