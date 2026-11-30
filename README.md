@@ -15,6 +15,8 @@ All pages are listed at [random.jeffgeerling.com](https://random.jeffgeerling.co
 
 Drop a self-contained `.html` file into `pages/`. If a page needs images, put them in `pages/img/`, prefixed with the page's name. On every push to `master`, the [Pages workflow](.github/workflows/pages.yml) generates an index from each page's `<title>` and `<meta name="description">` and deploys the `pages/` folder to GitHub Pages.
 
+For link previews, also add `og:title`, `og:description` and `og:url` meta tags matching the title and description (see the existing pages).
+
 To preview the index locally:
 
 ```
