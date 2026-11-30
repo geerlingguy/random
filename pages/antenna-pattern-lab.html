@@ -7,7 +7,7 @@
 <style>
 /* VOICE: a calm bench instrument that teaches; numbers first, words on demand.
    IDEA: an antenna range readout: the far-field plot, its two classic cuts, and the meter panel.
-   PICTURE: the live 3D pattern with the real antenna wires (coloured by current) at its centre.
+   PICTURE: the live 3D pattern with the real antenna wires (colored by current) at its center.
    COLOUR and TYPE: graphite or paper ground, plasma heat scale, one magenta signal accent; IBM Plex Sans + Mono.
    LAYOUT: controls | pattern | analysis on desktop; pattern first, then controls and analysis on phones. */
 :root{color-scheme:light dark;--bg:light-dark(#eceeed,#111315);--pn:light-dark(#fbfbfa,#191c20);--ln:light-dark(#d6dbd9,#2a3036);--ink:light-dark(#141a1d,#e7ebee);--dim:light-dark(#5d686e,#8e99a2);--ac:light-dark(#b0164f,#ff6b9c);--grid:light-dark(#b4bdc1,#3b434b);--chip:light-dark(#e3e7e5,#23272c);--chipon:light-dark(#141a1d,#e7ebee);--chipink:light-dark(#fbfbfa,#111315)}
@@ -131,7 +131,7 @@ dialog ul{padding-left:20px}
  <div class="sub" id="gnote"></div>
  <h2>Display <button class="i" data-tip="scale" aria-label="About scales">i</button></h2>
  <div class="chips" id="sc"><button class="chip" data-s="db30">dB, 30 dB range</button><button class="chip" data-s="db40">dB, 40</button><button class="chip" data-s="lin">Linear field</button></div>
- <label class="switch"><input type="checkbox" id="showAnt" checked> Antenna &amp; currents at centre</label>
+ <label class="switch"><input type="checkbox" id="showAnt" checked> Antenna &amp; currents at center</label>
  <label class="switch"><input type="checkbox" id="showCuts" checked> Highlight the two cut planes</label>
  <details id="adv"><summary>Advanced</summary>
   <div id="opts"></div>
@@ -166,11 +166,11 @@ dialog ul{padding-left:20px}
 <h4>1. Currents: method of moments</h4>
 <p>Wires are cut into segments of about λ/10 to λ/25. A thin-wire electric-field integral equation with piecewise-linear (triangle) current basis functions and Galerkin testing gives an impedance matrix that is solved directly. Parasitic elements (Yagi), junctions (radials, discone, helix reflector) and loops all come out of the same solve. The LPDA's criss-cross feeder is a lossless transmission line of impedance Z₀ joining every element, terminated at the rear. Copper skin-effect loss is included.</p>
 <h4>2. Ground</h4>
-<p>Over ground, currents are solved with a perfect-ground image. The far field is then built from the direct wave plus a reflected wave weighted by the Fresnel reflection coefficients for horizontal and vertical polarization, using the soil's permittivity and conductivity. This is the MININEC approach, and it is accurate for the pattern shape at the heights shown. Feed impedance and loss for antennas very close to real (lossy) soil are approximate. Ground-fed antennas (the whip and WWVB) connect straight to the ground plane through image theory, and their radial-system loss is added as a series resistance at the feed. Surface and ground waves are not modelled: as in NEC's far-field plots, the pattern is zero at exactly 0° elevation over real ground.</p>
+<p>Over ground, currents are solved with a perfect-ground image. The far field is then built from the direct wave plus a reflected wave weighted by the Fresnel reflection coefficients for horizontal and vertical polarization, using the soil's permittivity and conductivity. This is the MININEC approach, and it is accurate for the pattern shape at the heights shown. Feed impedance and loss for antennas very close to real (lossy) soil are approximate. Ground-fed antennas (the whip and WWVB) connect straight to the ground plane through image theory, and their radial-system loss is added as a series resistance at the feed. Surface and ground waves are not modeled: as in NEC's far-field plots, the pattern is zero at exactly 0° elevation over real ground.</p>
 <h4>3. Numbers</h4>
 <p>Gain is 4π × radiated intensity ÷ input power, so it includes conductor and ground losses. In free space the integrated pattern matches the input power to within a percent or two, which checks the solution. A ½ λ dipole comes out at 2.1 dBi and about 70 Ω, as the textbooks say.</p>
-<h4>Not modelled</h4>
-<ul><li>Feedline radiation (common-mode current), baluns, coax loss, insulation, and nearby buildings or trees.</li><li>Curved earth, terrain and the ionosphere. A pattern shows what leaves the antenna, not where it lands.</li><li>The collinear's phasing network, which is idealised as perfect in-phase feeds, and the J-pole's coax, which is idealised as a balanced feed at the tap.</li></ul>
+<h4>Not modeled</h4>
+<ul><li>Feedline radiation (common-mode current), baluns, coax loss, insulation, and nearby buildings or trees.</li><li>Curved earth, terrain and the ionosphere. A pattern shows what leaves the antenna, not where it lands.</li><li>The collinear's phasing network, which is idealized as perfect in-phase feeds, and the J-pole's coax, which is idealized as a balanced feed at the tap.</li></ul>
 </div></dialog>
 <dialog id="refs"><div class="in"><button class="btn close" data-close>Close</button><h3>Further reading</h3>
 <ul class="refs">
@@ -179,7 +179,7 @@ dialog ul{padding-left:20px}
 <li><a href="https://antenna2.github.io/cebik/content/gup/gup3.html">Antennas from the Ground Up</a>, L. B. Cebik W4RNL. How to read azimuth and elevation plots, and why they're taken where they are.</li>
 <li><a href="https://antenna2.github.io/cebik/content/wire/high.html">How High is My Antenna?</a>, W4RNL. Height in wavelengths vs take-off angle for horizontal antennas.</li>
 <li><a href="https://antenna2.github.io/cebik/content/fdim/fdim4.html">10 Questions You Always Wanted to Pose to Your Vertical</a>, W4RNL. Verticals, radials and ground.</li>
-<li><a href="https://antenna2.github.io/cebik/content/mu/mu0.html">Modeling and Understanding Small Beams</a>, W4RNL. Yagi and parasitic-array behaviour.</li>
+<li><a href="https://antenna2.github.io/cebik/content/mu/mu0.html">Modeling and Understanding Small Beams</a>, W4RNL. Yagi and parasitic-array behavior.</li>
 <li><a href="https://antenna2.github.io/cebik/content/lpda/lpmod.html">So You Want to Build Your Own LPDA</a>, W4RNL. τ, σ, feeder impedance and the active region.</li>
 <li><a href="https://arrl.org/antenna-ground">The Effects of Real Ground on Antennas</a>, ARRL (QST, 1984 series). Why real soil differs from "perfect ground".</li>
 <li><a href="https://ARRL.org/files/file/QEX_Next_Issue/2016/March-April2016/Zavrel.pdf">Elevation and Pseudo-Brewster Angle Formation of Ground-Mounted Verticals</a>, R. Zavrel W7SX, QEX 2016 (PDF).</li>
@@ -192,7 +192,7 @@ dialog ul{padding-left:20px}
 <li><a href="https://www.qsl.net/n7fan/comm/amateur/ht_ops.htm">Getting the Most from Your Hand-Held Transceiver</a>, N7FAN. Rubber ducks, quarter waves and tiger tails, with real-world range figures.</li>
 <li><a href="https://www.arrl.org/antenna-modeling-for-beginners">Antenna Modeling for Beginners</a>, ARRL. Next steps if you want to model your own antennas in EZNEC or 4nec2.</li>
 </ul><p>More tools at <a href="https://random.jeffgeerling.com/">random.jeffgeerling.com</a>, by <a href="https://www.jeffgeerling.com/">Jeff Geerling</a>.</p></div></dialog>
-<script type="text/plain" id="asrc">// Antenna catalogue: geometry in metres (x=E, y=N, z=up) built for design frequency f0.
+<script type="text/plain" id="asrc">// Antenna catalog: geometry in meters (x=E, y=N, z=up) built for design frequency f0.
 const LAMf=f=>299.792458/f, DEG=Math.PI/180;
 function htModel(f0,h,o){const l=299.792458/f0,W=0.06,Dp=0.035,Hb=0.12,r=0.0015,z0=h,z1=h+Hb,w=[];
  const box=(z)=>{const P=[[-W/2,-Dp/2],[0,-Dp/2],[W/2,-Dp/2],[W/2,0],[W/2,Dp/2],[0,Dp/2],[-W/2,Dp/2],[-W/2,0],[-W/2,-Dp/2]].map(([x,y])=>[x,y,z]);
@@ -236,7 +236,7 @@ const ANTS=[
    const cx=[...xs.slice(0,4),0,...xs.slice(4)];for(let i=0;i<cx.length-1;i++)w.push({pts:[[cx[i],0,zat(cx[i])],[cx[i+1],0,zat(cx[i+1])]],r,min:1})}
   for(const [x,y] of [[0,a+8],[0,-a-8],[b+8,0],[-b-8,0]])w.push({pts:[[x,y,0],[x,y,122]],r:1,min:6});
   return{wires:w,ports:[{at:[0,0,0],R:o.rg??0}],len:122}},
- learn:`NIST's WWVB near Fort Collins transmits the time code on 60 kHz, where a wavelength is about 5 km. A ¼ λ vertical would be 1250 m tall, so instead the station uses four 122 m towers in a diamond holding up a web of cables: the "top hat" or capacitance hat. The hat is insulated from the towers and connects to a downlead hanging from its centre, which does the radiating. The hat stores charge at the top, so current stays high all the way up the downlead and radiation resistance rises several-fold. Even so, the antenna is tiny in wavelengths: a huge inductor in the helix house tunes out the capacitive reactance, the bandwidth is only a few hundred hertz, and ground and coil losses take a large share of the power. This model is simplified (straight cables with sag, no guy wires), so it lands near, not on, NIST's measured values: 0.46 Ω radiation resistance, −115 Ω base reactance, self-resonance at 94 kHz.`,
+ learn:`NIST's WWVB near Fort Collins transmits the time code on 60 kHz, where a wavelength is about 5 km. A ¼ λ vertical would be 1250 m tall, so instead the station uses four 122 m towers in a diamond holding up a web of cables: the "top hat" or capacitance hat. The hat is insulated from the towers and connects to a downlead hanging from its center, which does the radiating. The hat stores charge at the top, so current stays high all the way up the downlead and radiation resistance rises several-fold. Even so, the antenna is tiny in wavelengths: a huge inductor in the helix house tunes out the capacitive reactance, the bandwidth is only a few hundred hertz, and ground and coil losses take a large share of the power. This model is simplified (straight cables with sag, no guy wires), so it lands near, not on, NIST's measured values: 0.46 Ω radiation resistance, −115 Ω base reactance, self-resonance at 94 kHz.`,
  tries:[['As built, 60 kHz',{ground:'pec',fx:1,hat:1,rg:0.341},'Over near-perfect ground: the half-doughnut of any short vertical, peak on the horizon. The interesting numbers are the impedance (under an ohm plus a large −jX) and the efficiency, which uses NIST\'s measured loss resistance.'],
   ['On real soil',{ground:'avg',fx:1,hat:1,rg:0.341},'The plotted null at the horizon is a far-field artefact here. At 60 kHz the signal reaches your clock mainly as a ground wave that hugs the earth. This plot, like NEC\'s far-field plots, leaves that wave out.'],
   ['Remove the top hat',{ground:'pec',fx:1,hat:0,rg:0.341},'Just the downlead: the pattern barely changes, but radiation resistance collapses to a fraction of its value and the reactance goes up more than 20×. Most of the power would now be lost to ground and the tuning coil.'],
@@ -246,9 +246,9 @@ const ANTS=[
 {id:'ht',name:'Handheld radio (HT)',tag:'Whip on a radio body, optional tiger tail',
  bands:[['2 m',146],['70 cm',446]],band:0,fr:[0.85,1.2],gnd:true,hDef:0.75,hMin:0.3,hLabel:'Radio height',opt:{wt:'duck',tail:0},
  build(f0,h,o){return htModel(f0,h,o)},
- learn:`A handheld's antenna is only half the story. A ¼ λ whip needs something to push against, and on an HT that is the radio's metal body (6 × 3.5 × 12 cm here), plus in real life your hand and body. The radio is much smaller than ¼ λ on 2 m, so it makes a poor counterpoise. The stock "rubber duck" is a coil wound into a short stub: the coil makes up the missing length but has loss (modelled here as a base loading coil with Q = 60), and its tiny radiation resistance makes that loss matter. A "tiger tail" is a ¼ λ wire clipped to the antenna ground, giving the whip a proper second half. The model leaves out your hand and head, which in real use absorb several dB and also act as part of the counterpoise.`,
+ learn:`A handheld's antenna is only half the story. A ¼ λ whip needs something to push against, and on an HT that is the radio's metal body (6 × 3.5 × 12 cm here), plus in real life your hand and body. The radio is much smaller than ¼ λ on 2 m, so it makes a poor counterpoise. The stock "rubber duck" is a coil wound into a short stub: the coil makes up the missing length but has loss (modeled here as a base loading coil with Q = 60), and its tiny radiation resistance makes that loss matter. A "tiger tail" is a ¼ λ wire clipped to the antenna ground, giving the whip a proper second half. The model leaves out your hand and head, which in real use absorb several dB and also act as part of the counterpoise.`,
  tries:[['Stock rubber duck',{ground:'free',fx:1,wt:'duck',tail:0},'A 15 cm loaded stub on a small radio: only about a quarter of the power is radiated. Most of the rest heats the loading coil.'],
-  ['Duck + tiger tail',{ground:'free',fx:1,wt:'duck',tail:1},'The ¼ λ tail turns the duck into an off-centre-fed dipole. Radiation resistance goes up more than 10×, so the coil loss stops dominating: roughly 5 dB more signal.'],
+  ['Duck + tiger tail',{ground:'free',fx:1,wt:'duck',tail:1},'The ¼ λ tail turns the duck into an off-center-fed dipole. Radiation resistance goes up more than 10×, so the coil loss stops dominating: roughly 5 dB more signal.'],
   ['¼ λ whip, no tail',{ground:'free',fx:1,wt:'quarter',tail:0},'A full-size whip radiates well even on a small radio, but the body carries current too. The feed impedance is far from 50 Ω, which is why real radios add matching.'],
   ['½ λ telescopic',{ground:'free',fx:1,wt:'half',tail:0},'An end-fed half wave barely needs a counterpoise: very little current flows on the radio. Very high feed impedance, near dipole gain.'],
   ['Held at head height',{ground:'avg',h:0.75,fx:1,wt:'duck',tail:1},'Over ground, about 1.5 m up on 2 m: the low-angle lobe is what reaches the repeater.']]},
@@ -261,7 +261,7 @@ const ANTS=[
   const P=or==='flat'?p=>[p[0],p[1]-H/3,h]:p=>[p[0],0,h+p[1]];
   const loop=side?[F,R,L,A,F]:or==='down'?[A,R,L,A]:[F,R,A,L,F];
   return{wires:[{pts:loop.map(P),r}],ports:[{at:P(F)}],len:3*s}},
- learn:`A loop of wire about one wavelength around (a little over, ≈ 1.06 λ, to resonate). Most hams hang it in a vertical plane with the point up, so it needs only one tall support; that is the default here. Apex down needs two supports but puts more of the wire up high. Current flows around the loop and peaks at two opposite points, so a vertical delta behaves roughly like two short dipoles stacked about ¼ λ apart: about 1 dB more gain than a dipole, broadside to the loop, with a feed impedance near 100–120 Ω. Where you feed it sets the polarization. Fed at the bottom (the middle of the base wire, or the lower corner when apex-down) it radiates horizontally polarized; fed ¼ λ along a sloping side it becomes vertically polarized, which favours low-angle DX. Laid flat, it becomes a horizontal loop that mostly radiates straight up.`,
+ learn:`A loop of wire about one wavelength around (a little over, ≈ 1.06 λ, to resonate). Most hams hang it in a vertical plane with the point up, so it needs only one tall support; that is the default here. Apex down needs two supports but puts more of the wire up high. Current flows around the loop and peaks at two opposite points, so a vertical delta behaves roughly like two short dipoles stacked about ¼ λ apart: about 1 dB more gain than a dipole, broadside to the loop, with a feed impedance near 100–120 Ω. Where you feed it sets the polarization. Fed at the bottom (the middle of the base wire, or the lower corner when apex-down) it radiates horizontally polarized; fed ¼ λ along a sloping side it becomes vertically polarized, which favors low-angle DX. Laid flat, it becomes a horizontal loop that mostly radiates straight up.`,
  tries:[['Free space, bottom feed',{ground:'free',fx:1,orient:'up',feed:'bottom'},'About 2.9 dBi broadside (north and south here), horizontally polarized, roughly 0.8 dB more than a dipole. Feed impedance is around 115 Ω, which is why people use a ¼ λ 75 Ω matching section.'],
   ['Low: bottom at 0.1 λ',{ground:'avg',h:0.1,fx:1,orient:'up',feed:'bottom'},'Horizontal polarization close to the ground sends most of the energy up, peaking near 58°: good for nearby contacts, poor for DX.'],
   ['Bottom at 0.3 λ',{ground:'avg',h:0.3,fx:1,orient:'up',feed:'bottom'},'Raising it pulls the main lobe down to around 33° with about 6 dBi of gain over average soil.'],
@@ -305,7 +305,7 @@ const ANTS=[
      Yi[i*P+i]+=-Y0*ct;Yi[(i+1)*P+i+1]+=-Y0*ct;Yi[i*P+i+1]+=-Y0*cs;Yi[(i+1)*P+i]+=-Y0*cs}
     Yr[0]+=Y0;const Ir=new Float64Array(P),Ii=new Float64Array(P);Ir[P-1]=1;return{Yr,Yi,Ir,Ii,feed:P-1}}}},
  learn:`A row of dipoles whose lengths and spacings shrink by a constant ratio (τ = 0.86), fed from the short end through a criss-crossed (transposed) feeder. At any frequency only the 2–3 elements near ½ λ draw much current: the "active region" slides along the boom as you tune, so gain and pattern stay nearly constant over a 5:1 range.`,
- tries:[['Low end, 100 MHz',{ground:'free',fx:1},'The longest elements at the back are active. Watch the current colouring in the corner view.'],
+ tries:[['Low end, 100 MHz',{ground:'free',fx:1},'The longest elements at the back are active. Watch the current coloring in the corner view.'],
   ['High end, 450 MHz',{ground:'free',fx:4.5},'Now the active region is the short elements near the front, yet the pattern looks almost the same.'],
   ['Off the bottom, 85 MHz',{ground:'free',fx:0.85},'Below the longest element\'s resonance there is nothing to hand off to: gain and F/B fall away.']]},
 {id:'disc',name:'Discone',tag:'Wideband vertical, 100–400 MHz',
@@ -339,7 +339,7 @@ const ANTS=[
  tries:[['3 sections',{ground:'free',fx:1,n:3},'A pancake-flat beam, ≈ 6–7 dBi at the horizon, with small lobes above and below.'],
   ['Off frequency',{ground:'free',fx:1.2},'The sections are now 0.9 λ apart in electrical terms: grating lobes grow and the main beam weakens.']]},
 {id:'loop',name:'Small magnetic loop',tag:'1 m copper loop for 40 m',
- bands:[['40 m',7.1],['20 m',14.15]],band:0,fr:[0.5,3],gnd:true,hDef:0.08,hMin:0.04,hLabel:'Centre height',
+ bands:[['40 m',7.1],['20 m',14.15]],band:0,fr:[0.5,3],gnd:true,hDef:0.08,hMin:0.04,hLabel:'Center height',
  build(f0,h){const l=LAMf(f0),D=0.0237*l,R=D/2,r=0.011*l/42.2,n=24,p=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;p.push([R*Math.sin(a),0,h-R*Math.cos(a)])}
   return{wires:[{pts:p,r}],ports:[{at:[0,0,h-R]}],len:D}},
  learn:`A loop far smaller than a wavelength (here ¼ of ½ λ around). Current is the same all the way round, so it acts like a magnetic dipole: a figure-8 in the plane of the loop with nulls through its axis. Radiation resistance is tiny, so copper loss dominates efficiency, which the model includes (skin effect). Real loops add a tuning capacitor; the huge inductive reactance shown here is what that capacitor cancels.`,
@@ -561,10 +561,10 @@ const GRN=[['free','Free space'],['pec','Perfect'],['sea','Sea water'],['vgood',
 const GTXT={free:'No ground at all: the antenna\'s own pattern.',pec:'A perfectly conducting plane (σ = ∞). The textbook image-theory case.',sea:'Salt water: εr 81, σ 5 S/m.',vgood:'Rich pastoral soil: εr 20, σ 0.0303 S/m.',avg:'Average soil: εr 13, σ 0.005 S/m.',poor:'Rocky, sandy or city ground: εr 5, σ 0.001 S/m.'};
 const TIPS={
  band:'The physical size of the antenna is cut for this band. Changing the operating frequency below keeps the metal the same, so you can see what happens off-design.',
- freq:'The antenna stays the same size; only the wavelength changes. Patterns depend on size in wavelengths (λ = 300 / f[MHz] metres), so watch the electrical length underneath.',
- ground:'Real antennas sit over earth. The wave that bounces off the ground meets the direct wave and they add or cancel depending on angle, height, polarization and soil. Soil values are the typical ones used in NEC/EZNEC modelling; ITU-R P.527 gives the full range.',
+ freq:'The antenna stays the same size; only the wavelength changes. Patterns depend on size in wavelengths (λ = 300 / f[MHz] meters), so watch the electrical length underneath.',
+ ground:'Real antennas sit over earth. The wave that bounces off the ground meets the direct wave and they add or cancel depending on angle, height, polarization and soil. Soil values are the typical ones used in NEC/EZNEC modeling; ITU-R P.527 gives the full range.',
  height:'Height in wavelengths at the design frequency. Raising a horizontal antenna pushes its main lobe toward the horizon: the first lobe peaks near asin(1/(4h)), with h in λ.',
- scale:'dB scale: the outer surface is the peak and the centre is 30 or 40 dB down. That is how EZNEC and the ARRL plot patterns, and it makes side lobes and nulls easy to see. Linear field scale shows how small those side lobes really are.',
+ scale:'dB scale: the outer surface is the peak and the center is 30 or 40 dB down. That is how EZNEC and the ARRL plot patterns, and it makes side lobes and nulls easy to see. Linear field scale shows how small those side lobes really are.',
  loss:'Skin-effect resistance of copper wire or tube. It matters most for small loops, whose radiation resistance can be a fraction of an ohm.',
  link:'Friis free-space path loss from the peak gain. This holds for line-of-sight VHF/UHF only: it says nothing about HF skywave. S-units: S9 = −73 dBm below 30 MHz and −93 dBm above, 6 dB per S-unit.',
  gain:'Power density in the best direction compared with a lossless isotropic radiator fed the same power. It includes conductor loss and, over real ground, ground loss. dBd = dBi − 2.15 (gain over a free-space dipole).',
@@ -837,7 +837,7 @@ function linkBudget(){if(!last)return;const r=last,G=dBi(r.gmax),eirp=10*L10(st.
   $('dv').textContent=st.dist<10?st.dist.toFixed(1)+' km':Math.round(st.dist)+' km';
   $('link').innerHTML=`EIRP ${eirp.toFixed(1)} dBm (${(Math.pow(10,eirp/10)/1000).toFixed(0)} W)<br>Path loss ${fspl.toFixed(1)} dB<br>Received ${rx.toFixed(1)} dBm · ${s>=9?'S9+'+Math.round(rx-s9):s<1?'below S1':'S'+Math.floor(s)}`}
 
-// theme changes: rebuild colours
+// theme changes: rebuild colors
 const retheme=()=>{buildRef();if(last)render(last)};
 new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
