@@ -5,7 +5,7 @@ Random stuff I'm testing or working on.
 ## A list of stuff
 
   - [Antenna Pattern Lab](https://random.jeffgeerling.com/antenna-pattern-lab.html): A page to visualize different RF antenna patterns in 3D.
-  - [Rubidium Fountain Clock](https://random.jeffgeerling.com/rubidium-fountain.html): A scrolling 3D walkthrough of one shot of a USNO rubidium fountain atomic clock.
+  - [Rubidium Fountain Clock](https://random.jeffgeerling.com/rubidium-fountain.html): A scrolling 3D walkthrough of a USNO rubidium fountain, with interactive Ramsey measurements and the continuous 5 MHz signal chain.
   - [NIST-7 Cesium Beam Clock](https://random.jeffgeerling.com/nist-7.html): A scrolling 3D walkthrough of NIST-7, the last US cesium beam primary frequency standard.
 
 All pages are listed at [random.jeffgeerling.com](https://random.jeffgeerling.com/).
