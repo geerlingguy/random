@@ -253,16 +253,22 @@ const ANTS=[
   ['½ λ telescopic',{ground:'free',fx:1,wt:'half',tail:0},'An end-fed half wave barely needs a counterpoise: very little current flows on the radio. Very high feed impedance, near dipole gain.'],
   ['Held at head height',{ground:'avg',h:0.75,fx:1,wt:'duck',tail:1},'Over ground, about 1.5 m up on 2 m: the low-angle lobe is what reaches the repeater.']]},
 {id:'delta',name:'Full-wave delta loop',tag:'Triangle of wire, one wavelength around',
- bands:[['40 m',7.1],['20 m',14.15],['10 m',28.4]],band:1,fr:[0.6,2.2],gnd:true,hDef:0.3,hMin:0.05,hLabel:'Bottom wire height',opt:{feed:'bottom'},
- build(f0,h,o){const l=LAMf(f0),s=1.065*l/3,H=s*Math.sqrt(3)/2,A=[0,0,h+H],L=[-s/2,0,h],R=[s/2,0,h],r=0.001;
-  if(o.feed==='side'){const t=0.25*l/s,F=[R[0]*t,0,A[2]+(R[2]-A[2])*t];return{wires:[{pts:[F,R,L,A,F],r}],ports:[{at:F}],len:3*s}}
-  const F=[0,0,h];return{wires:[{pts:[F,R,A,L,F],r}],ports:[{at:F}],len:3*s}},
- learn:`A loop of wire about one wavelength around (a little over, ≈ 1.06 λ, to resonate), strung as a triangle in a vertical plane with the point up, so it needs only one tall support. Current flows around the loop and peaks at two opposite points, so the loop behaves roughly like two short dipoles stacked about ¼ λ apart. That gives about 1 dB more gain than a dipole, broadside to the loop, and a feed impedance near 100–120 Ω. Where you feed it sets the polarization. At the middle of the bottom wire it radiates horizontally polarized; about ¼ λ down from the apex on a sloping side it becomes vertically polarized, which favours low-angle DX.`,
- tries:[['Free space, bottom feed',{ground:'free',fx:1,feed:'bottom'},'About 2.9 dBi broadside (north and south here), horizontally polarized, roughly 0.8 dB more than a dipole. Feed impedance is around 115 Ω, which is why people use a ¼ λ 75 Ω matching section.'],
-  ['Low: bottom at 0.1 λ',{ground:'avg',h:0.1,fx:1,feed:'bottom'},'Horizontal polarization close to the ground sends most of the energy up, peaking near 58°: good for nearby contacts, poor for DX.'],
-  ['Bottom at 0.3 λ',{ground:'avg',h:0.3,fx:1,feed:'bottom'},'Raising it pulls the main lobe down to around 33° with about 6 dBi of gain over average soil.'],
-  ['Feed it on the side',{ground:'avg',h:0.3,fx:1,feed:'side'},'Same loop, fed ¼ λ down a side: now vertically polarized. The peak drops to about 15°, but over average soil the peak gain falls too, because ground reflections cost more for vertical polarization. Over sea water that trade-off goes away.'],
-  ['Twice the frequency',{ground:'free',fx:2,feed:'bottom'},'Now the loop is 2 λ around. The current reverses within each side and the broadside lobe splits into several lobes, with a much higher feed impedance.']]},
+ bands:[['40 m',7.1],['20 m',14.15],['10 m',28.4]],band:1,fr:[0.6,2.2],gnd:true,hDef:0.3,hMin:0.05,hLabel:'Lowest point height',opt:{orient:'up',feed:'bottom'},
+ build(f0,h,o){const l=LAMf(f0),s=1.065*l/3,H=s*Math.sqrt(3)/2,r=0.001,or=o.orient||'up',side=o.feed==='side'&&or!=='flat';
+  let A=[0,H],L=[-s/2,0],R=[s/2,0],F=[0,0];
+  if(side){const t=0.25*l/s;F=[R[0]*t,H*(1-t)]}
+  if(or==='down'){const fl=p=>[p[0],H-p[1]];A=fl(A);L=fl(L);R=fl(R);F=side?fl(F):A}
+  const P=or==='flat'?p=>[p[0],p[1]-H/3,h]:p=>[p[0],0,h+p[1]];
+  const loop=side?[F,R,L,A,F]:or==='down'?[A,R,L,A]:[F,R,A,L,F];
+  return{wires:[{pts:loop.map(P),r}],ports:[{at:P(F)}],len:3*s}},
+ learn:`A loop of wire about one wavelength around (a little over, ≈ 1.06 λ, to resonate). Most hams hang it in a vertical plane with the point up, so it needs only one tall support; that is the default here. Apex down needs two supports but puts more of the wire up high. Current flows around the loop and peaks at two opposite points, so a vertical delta behaves roughly like two short dipoles stacked about ¼ λ apart: about 1 dB more gain than a dipole, broadside to the loop, with a feed impedance near 100–120 Ω. Where you feed it sets the polarization. Fed at the bottom (the middle of the base wire, or the lower corner when apex-down) it radiates horizontally polarized; fed ¼ λ along a sloping side it becomes vertically polarized, which favours low-angle DX. Laid flat, it becomes a horizontal loop that mostly radiates straight up.`,
+ tries:[['Free space, bottom feed',{ground:'free',fx:1,orient:'up',feed:'bottom'},'About 2.9 dBi broadside (north and south here), horizontally polarized, roughly 0.8 dB more than a dipole. Feed impedance is around 115 Ω, which is why people use a ¼ λ 75 Ω matching section.'],
+  ['Low: bottom at 0.1 λ',{ground:'avg',h:0.1,fx:1,orient:'up',feed:'bottom'},'Horizontal polarization close to the ground sends most of the energy up, peaking near 58°: good for nearby contacts, poor for DX.'],
+  ['Bottom at 0.3 λ',{ground:'avg',h:0.3,fx:1,orient:'up',feed:'bottom'},'Raising it pulls the main lobe down to around 33° with about 6 dBi of gain over average soil.'],
+  ['Feed it on the side',{ground:'avg',h:0.3,fx:1,orient:'up',feed:'side'},'Same loop, fed ¼ λ down a side: now vertically polarized. The peak drops to about 15°, but over average soil the peak gain falls too, because ground reflections cost more for vertical polarization. Over sea water that trade-off goes away.'],
+  ['Flip it apex-down',{ground:'avg',h:0.3,fx:1,orient:'down',feed:'bottom'},'Same lowest-point height, but the long base wire is now at the top. More current sits higher up, so the lobe drops to about 26° and gain rises to nearly 8 dBi.'],
+  ['Lay it flat',{ground:'avg',h:0.3,fx:1,orient:'flat'},'A horizontal loop at 0.3 λ fires mostly upward (about 50°) and is close to omnidirectional: a cloud-warmer for regional contacts.'],
+  ['Twice the frequency',{ground:'free',fx:2,orient:'up',feed:'bottom'},'Now the loop is 2 λ around. The current reverses within each side and the broadside lobe splits into several lobes, with a much higher feed impedance.']]},
 {id:'gp',name:'Ground-plane vertical',tag:'¼ λ whip + four radials',
  bands:[['20 m',14.15],['10 m',28.4],['6 m',50.1],['2 m',146],['70 cm',435]],band:3,fr:[0.6,2.6],gnd:true,hDef:0.5,hMin:0.2,hLabel:'Base height',
  build(f0,h){const l=LAMf(f0),W=0.237*l,R=0.25*l,r=f0<60?0.005:0.002;const w=[{pts:[[0,0,h],[0,0,h+W]],r}];
@@ -651,7 +657,7 @@ function buildAntUI(){
   if(a.id==='col')o=`<div class="row"><label for="ncol">Stacked sections</label><select id="ncol"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>`;
   if(a.id==='lpda')o=`<div class="row"><label for="z0">Feeder impedance Z₀ (Ω)</label><select id="z0"><option>75</option><option>100</option><option>150</option><option>200</option></select></div>`;
   if(a.id==='ht')o=`<div class="row"><label for="htant">Antenna</label><select id="htant"><option value="duck">Rubber duck (loaded)</option><option value="quarter">¼ λ whip</option><option value="half">½ λ telescopic</option></select></div><label class="switch"><input type="checkbox" id="tail"> ¼ λ tiger tail counterpoise</label>`;
-  if(a.id==='delta')o=`<div class="row"><label for="dfeed">Feed point</label><select id="dfeed"><option value="bottom">Bottom centre (horizontal)</option><option value="side">¼ λ down a side (vertical)</option></select></div>`;
+  if(a.id==='delta')o=`<div class="row"><label for="dorient">Orientation</label><select id="dorient"><option value="up">Vertical, apex up</option><option value="down">Vertical, apex down</option><option value="flat">Horizontal (flat)</option></select></div><div class="row" id="dfeedrow"><label for="dfeed">Feed point</label><select id="dfeed"><option value="bottom">Bottom (horizontal pol.)</option><option value="side">¼ λ along a side (vertical pol.)</option></select></div>`;
   if(a.id==='whip')o=`<div class="row"><label for="wlen">Whip length</label><select id="wlen"><option value="0.1">0.1 λ (short)</option><option value="0.25">¼ λ</option><option value="0.5">½ λ</option><option value="0.625">⅝ λ</option></select></div><div class="row"><label for="rg">Radials <button class="i" data-tip="radials" aria-label="About radials">i</button></label><select id="rg"><option value="0">Ideal (0 Ω)</option><option value="3">64, ~3 Ω</option><option value="10">16, ~10 Ω</option><option value="25">4, ~25 Ω</option></select></div>`;
   if(a.id==='wwvb')o=`<label class="switch"><input type="checkbox" id="hat"> Capacitive top hat</label><div class="row"><label for="rg">Ground + coil loss</label><select id="rg"><option value="0.341">NIST measured (0.34 Ω)</option><option value="0">None</option></select></div>`;
   $('opts').innerHTML=o;
@@ -661,6 +667,7 @@ function buildAntUI(){
   if($('htant')){$('htant').value=op.wt;$('htant').onchange=e=>{st.opt.wt=e.target.value;update(false)}}
   if($('tail')){$('tail').checked=!!op.tail;$('tail').onchange=e=>{st.opt.tail=e.target.checked?1:0;update(false)}}
   if($('dfeed')){$('dfeed').value=op.feed;$('dfeed').onchange=e=>{st.opt.feed=e.target.value;update(false)}}
+  if($('dorient')){$('dorient').value=op.orient;$('dfeedrow').hidden=op.orient==='flat';$('dorient').onchange=e=>{st.opt.orient=e.target.value;$('dfeedrow').hidden=e.target.value==='flat';update(false)}}
   if($('wlen')){$('wlen').value=String(op.len);$('wlen').onchange=e=>{st.opt.len=+e.target.value;update(false)}}
   if($('rg')){$('rg').value=String(op.rg);$('rg').onchange=e=>{st.opt.rg=+e.target.value;update(false)}}
   if($('hat')){$('hat').checked=!!op.hat;$('hat').onchange=e=>{st.opt.hat=e.target.checked?1:0;update(false)}}
