@@ -93,17 +93,20 @@ details ul{margin:6px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
     <div class="seg" id="stat" role="group" aria-label="Statistic"></div>
     <div class="seg" id="taus" role="group" aria-label="Tau spacing"></div>
     <label class="row" style="gap:6px"><input type="checkbox" id="detrend"> Remove linear drift from phase plot</label>
+    <label class="row" style="gap:6px"><input type="checkbox" id="hat"> Three-cornered hat</label>
   </section>
 
   <section class="card">
     <div class="row spread"><h2 id="devTitle"></h2>
       <div class="row"><span class="sub"><span class="key dash" style="border-color:var(--dim)"></span> dashed: fewer than 10 independent averages</span>
       <div class="row" style="gap:6px"><span class="sub">Download</span><div class="seg sm" role="group" aria-label="Download deviation chart" data-dl="dev"></div></div></div></div>
+    <div class="row sub" id="devLegend"></div>
     <div class="chart" id="dev"><canvas class="base"></canvas><canvas class="over" aria-label="Deviation chart. Values are listed in the results table below."></canvas><div class="tip" hidden></div></div>
+    <p class="sub" id="hatNote" hidden></p>
   </section>
 
   <section class="card">
-    <div class="row spread"><h2>Phase offset over time</h2>
+    <div class="row spread"><h2>Phase offset over time</h2><span class="sub" id="phaseNote"></span>
       <div class="row" style="gap:6px"><span class="sub">Download</span><div class="seg sm" role="group" aria-label="Download phase chart" data-dl="phase"></div></div></div>
     <div class="chart" id="phase"><canvas class="base"></canvas><canvas class="over" aria-label="Phase chart"></canvas><div class="tip" hidden></div></div>
   </section>
@@ -263,7 +266,7 @@ const Core = (() => {
           t[k] = dateSec(p[0]);
           cols.forEach((j, q) => { const s = (p[j] || '').trim(); data[q][k] = isNum(s) ? +s : NaN; });
         });
-        const series = cols.map((j, q) => ({ name: head[j].trim(), v: data[q], t, grid: true, kind: 'phase', unit: 'ns' }))
+        const series = cols.map((j, q) => ({ name: head[j].trim(), v: data[q], t, grid: true, kind: 'phase', unit: 'ns', floor: j === 1 && /REF/i.test(head[j]) }))
           .filter(s => s.v.some(Number.isFinite));
         return { series, notes: [] };
       }
@@ -445,7 +448,14 @@ const Core = (() => {
     for (const v of x) ss += (v - mean) ** 2;
     return { n: x.length, mean, sd: Math.sqrt(ss / (x.length - 1)), min: lo, max: hi };
   }
-  return { UNITS, KINDS, FORMATS, parse, toPhase, deviation, summary };
+  // Three-cornered hat: xa and xb are two clocks' phase against one shared reference clock.
+  function hat(xa, xb, tau0, type, mode) {
+    const n = Math.min(xa.length, xb.length), a = xa.subarray(0, n), b = xb.subarray(0, n), d = Float64Array.from(a, (v, i) => v - b[i]);
+    const A = deviation(a, tau0, type, mode), B = deviation(b, tau0, type, mode), D = deviation(d, tau0, type, mode);
+    const solve = f => A.map((p, i) => { const v = f(p.dev ** 2, B[i].dev ** 2, D[i].dev ** 2) / 2; return { ...p, dev: v > 0 ? Math.sqrt(v) : NaN }; });
+    return { ref: solve((a, b, d) => a + b - d), a: solve((a, b, d) => a + d - b), b: solve((a, b, d) => b + d - a) };
+  }
+  return { UNITS, KINDS, FORMATS, parse, toPhase, deviation, hat, summary };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
 /*CORE-END*/
@@ -474,7 +484,7 @@ const STATS = {
 };
 const TAUS = { octave: 'Octave τ', decade: 'Decade τ', all: 'All τ' };
 const FONT = '"IBM Plex Sans", system-ui, sans-serif';
-const S = { sources: [], list: [], stat: 'adev', taus: 'decade', detrend: false, hidden: new Set(), colors: new Map(), cache: new Map(), uid: 0 };
+const S = { sources: [], list: [], stat: 'adev', taus: 'decade', detrend: false, hat: false, hidden: new Set(), colors: new Map(), cache: new Map(), uid: 0 };
 
 // ---------- formatting ----------
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
@@ -586,7 +596,7 @@ function draw(g, W, H, cfg) {
     for (const s of cfg.series) {
       const w = 22 + g.measureText(s.name).width + 18;
       if (x > L && x + w > L + pw) { x = L; y += 18; }
-      g.strokeStyle = s.color; g.lineWidth = 2; g.setLineDash(s.dash ? [6, 4] : []);
+      g.strokeStyle = s.color; g.lineWidth = 2; g.setLineDash(s.dash || []);
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + 16, y); g.stroke(); g.setLineDash([]);
       g.fillStyle = ink; g.fillText(s.name, x + 22, y);
       x += w;
@@ -642,42 +652,58 @@ function draw(g, W, H, cfg) {
   // marks
   g.save(); g.beginPath(); g.rect(L, T - 2, pw, ph + 4); g.clip();
   g.lineWidth = 2; g.lineJoin = 'round'; g.lineCap = 'round';
-  for (const s of cfg.series) {
+  // Noisiest first on a time plot, so quieter series stay visible on top.
+  const spread = s => { let lo = Infinity, hi = -Infinity; for (const v of s.ys) { if (v < lo) lo = v; if (v > hi) hi = v; } return hi - lo; };
+  const order = cfg.log ? cfg.series : cfg.series.map(s => [s, spread(s)]).sort((p, q) => q[1] - p[1]).map(p => p[0]);
+  const dense = [];
+  for (const s of order) {
     const n = s.ys.length;
     g.strokeStyle = s.color;
-    const base = s.dash ? [6, 4] : [];
-    if (!s.xs && n > 3 * pw) {            // min/max per pixel column
-      g.setLineDash(base); g.beginPath();
-      const per = n / pw;
+    const base = s.dash || [];
+    if (!s.xs && n > 3 * pw) {            // dense: translucent min/max band, mean line drawn after all bands
+      const per = n / pw, px = [], lo = [], hi = [], mid = [];
       for (let p = 0; p < pw; p++) {
-        let lo = Infinity, hi = -Infinity;
-        for (let i = Math.floor(p * per), e = Math.min(n, Math.floor((p + 1) * per) + 1); i < e; i++) { const v = s.ys[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
-        if (lo === Infinity) continue;
-        const px = L + p + .5;
-        if (p === 0) g.moveTo(px, sy(lo)); else g.lineTo(px, sy(lo));
-        g.lineTo(px, sy(hi));
+        let l = Infinity, h = -Infinity, sum = 0, c = 0;
+        for (let i = Math.floor(p * per), e = Math.min(n, Math.floor((p + 1) * per) + 1); i < e; i++) { const v = s.ys[i]; if (v < l) l = v; if (v > h) h = v; sum += v; c++; }
+        if (!c) continue;
+        px.push(sx(X(s, Math.floor((p + .5) * per)))); lo.push(sy(l)); hi.push(sy(h)); mid.push(sy(sum / c));
       }
-      g.stroke();
+      g.beginPath();
+      px.forEach((x, k) => k ? g.lineTo(x, hi[k]) : g.moveTo(x, hi[k]));
+      for (let k = px.length - 1; k >= 0; k--) g.lineTo(px[k], lo[k]);
+      g.globalAlpha = .3; g.fillStyle = s.color; g.fill(); g.globalAlpha = 1;
+      dense.push({ s, px, mid });
     } else {
       const cut = s.solid === undefined ? n : s.solid;   // points past `cut` have low confidence
       for (const [from, to, d, alpha] of [[0, Math.min(cut, n), base, 1], [Math.max(cut - 1, 0), n, [3, 5], .75]]) {
         if (to - from < 2) continue;
         g.setLineDash(d); g.globalAlpha = alpha; g.beginPath();
-        for (let i = from; i < to; i++) { const px = sx(X(s, i)), py = sy(s.ys[i]); if (i === from) g.moveTo(px, py); else g.lineTo(px, py); }
+        for (let i = from, pen = false; i < to; i++) {
+          if (Number.isNaN(s.ys[i])) { pen = false; continue; }   // gap
+          const px = sx(X(s, i)), py = sy(s.ys[i]);
+          if (pen) g.lineTo(px, py); else g.moveTo(px, py);
+          pen = true;
+        }
         g.stroke();
       }
       g.globalAlpha = 1; g.setLineDash([]);
       if (s.xs && n <= 40) for (let i = 0; i < n; i++) {
+        if (Number.isNaN(s.ys[i])) continue;
         g.beginPath(); g.arc(sx(X(s, i)), sy(s.ys[i]), 4, 0, 6.3); g.fillStyle = s.color; g.fill();
         g.lineWidth = 2; g.strokeStyle = surface; g.stroke(); g.strokeStyle = s.color;
       }
     }
   }
+  for (const d of dense) {
+    g.strokeStyle = d.s.color; g.lineWidth = 1.5; g.setLineDash(d.s.dash || []); g.beginPath();
+    d.px.forEach((x, k) => k ? g.lineTo(x, d.mid[k]) : g.moveTo(x, d.mid[k]));
+    g.stroke();
+  }
   g.restore(); g.setLineDash([]);
 
   // direct labels at line ends, for up to four series
   if (cfg.labels && !cfg.head && cfg.series.length <= 4) {
-    const labs = cfg.series.map(s => ({ s, y: sy(s.ys[s.ys.length - 1]) - 11 })).sort((p, q) => p.y - q.y);
+    const labs = cfg.series.map(s => ({ s, y: sy(s.ys.findLast(v => !Number.isNaN(v))) - 11 })).sort((p, q) => p.y - q.y);
     for (let i = 1; i < labs.length; i++) if (labs[i].y < labs[i - 1].y + 15) labs[i].y = labs[i - 1].y + 15;
     g.textAlign = 'right';
     for (const l of labs) {
@@ -713,7 +739,7 @@ function hover(box, ev) {
   for (const s of G.cfg.series) {
     const n = s.ys.length;
     let i;
-    if (s.xs) { let best = Infinity; for (let j = 0; j < n; j++) { const d = Math.abs(G.sx(s.xs[j]) - mx); if (d < best) { best = d; i = j; } } }
+    if (s.xs) { let best = Infinity; for (let j = 0; j < n; j++) { const d = Number.isNaN(s.ys[j]) ? Infinity : Math.abs(G.sx(s.xs[j]) - mx); if (d < best) { best = d; i = j; } } }
     else i = Math.min(n - 1, Math.max(0, Math.round(xv / s.dx)));
     const px = G.sx(G.X(s, i));
     if (snap === null || Math.abs(px - mx) < Math.abs(snap.px - mx)) snap = { px, x: G.X(s, i) };
@@ -795,7 +821,7 @@ async function download(which, type) {
   const box = $('#' + which), base = box._cfg;
   if (!base || !base.series.length) return;
   const isDev = which === 'dev', title = isDev ? STATS[S.stat].title : 'Phase offset over time';
-  const cfg = { ...base, head: { title, note: isDev && base.series.some(s => s.solid < s.ys.length) ? 'short dashes: fewer than 10 independent averages' : '' } };
+  const cfg = { ...base, head: { title, note: !isDev ? S.phaseNote : base.series.some(s => s.solid < s.ys.length) ? 'short dashes: fewer than 10 independent averages' : '' } };
   const W = Math.max(box.clientWidth, 900), H = box.clientHeight + 60 + 18 * Math.ceil(cfg.series.length / 3);
   let blob;
   if (type === 'svg') {
@@ -870,9 +896,29 @@ function renderSeriesTable() {
       el('td', { text: fmtTime(s.sum.mean) }), el('td', { text: fmtTime(s.sum.sd) }), el('td', { text: fmtTime(s.sum.min) }), el('td', { text: fmtTime(s.sum.max) }));
   }));
 }
+// One curve per visible series, plus three-cornered hat estimates when enabled.
+function curves() {
+  const vis = visible(), out = vis.map(s => ({ label: s.label, color: colorOf(s), dash: dashed(s) ? [6, 4] : null, pts: devOf(s) }));
+  S.hatNote = '';
+  if (!S.hat) return out;
+  const c = vis.filter(s => !s.raw.floor);
+  if (c.length !== 2) S.hatNote = 'Three-cornered hat needs exactly two visible series measured against the same reference clock. Hide the others in the Series table.';
+  else if (Math.abs(c[0].ph.tau0 - c[1].ph.tau0) > 1e-9 * c[0].ph.tau0) S.hatNote = 'Three-cornered hat needs both series to have the same τ₀.';
+  else {
+    const k = 'hat' + c[0].key + c[1].key + S.stat + S.taus, dash = [9, 3, 2, 3];
+    if (!S.cache.has(k)) S.cache.set(k, Core.hat(c[0].ph.x, c[1].ph.x, c[0].ph.tau0, S.stat, S.taus));
+    const h = S.cache.get(k), bad = [h.ref, h.a, h.b].flat().filter(p => Number.isNaN(p.dev)).length;
+    out.push({ label: 'Reference (hat)', color: css('--dim'), dash, pts: h.ref },
+      { label: c[0].label + ' (hat)', color: colorOf(c[0]), dash, pts: h.a }, { label: c[1].label + ' (hat)', color: colorOf(c[1]), dash, pts: h.b });
+    S.hatNote = 'Hat lines estimate each clock on its own: ' + c[0].label + ', ' + c[1].label + ' and the reference they were both measured against. ' +
+      'This assumes the three clocks are independent; shared GNSS errors and instrument noise are not separated.' +
+      (bad ? ' ' + bad + ' point' + (bad > 1 ? 's' : '') + ' with a negative variance left out.' : '');
+  }
+  return out;
+}
 function resultRows() {
-  const vis = visible(), map = new Map();
-  vis.forEach((s, j) => { for (const p of devOf(s)) { const k = p.tau.toPrecision(9); if (!map.has(k)) map.set(k, { tau: p.tau, v: [] }); map.get(k).v[j] = p.dev; } });
+  const vis = curves(), map = new Map();
+  vis.forEach((s, j) => { for (const p of s.pts) if (p.dev > 0) { const k = p.tau.toPrecision(9); if (!map.has(k)) map.set(k, { tau: p.tau, v: [] }); map.get(k).v[j] = p.dev; } });
   return { vis, rows: [...map.values()].sort((a, b) => a.tau - b.tau) };
 }
 function renderResults() {
@@ -888,20 +934,30 @@ function render() {
   seg($('#taus'), TAUS, S.taus, v => S.taus = v);
   renderSources(); renderSeriesTable();
   const st = STATS[S.stat], vis = visible();
+  const devSeries = curves().map(c => {
+    const cut = c.pts.findIndex(p => p.avgs < 10);
+    return { name: c.label, color: c.color, dash: c.dash, xs: c.pts.map(p => p.tau), ys: c.pts.map(p => p.dev), solid: cut < 0 ? c.pts.length : cut };
+  }).filter(s => s.ys.some(v => v > 0));
   $('#devTitle').textContent = st.title;
   plot($('#dev'), {
     log: true, labels: true, xTitle: 'Averaging time τ (s)',
     xTick: decadeLabel, yTick: k => st.time ? fmtTime(10 ** k) : '10' + sup(k),
     xfmt: v => 'τ = ' + fmtTau(v), yfmt: v => st.time ? fmtTime(v) : fmtSci(v) + '  (' + fmtPpb(v) + ')',
-    series: vis.map(s => {
-      const d = devOf(s), cut = d.findIndex(p => p.avgs < 10);
-      return { name: s.label, color: colorOf(s), dash: dashed(s), xs: d.map(p => p.tau), ys: d.map(p => p.dev), solid: cut < 0 ? d.length : cut };
-    }).filter(s => s.ys.length)
+    series: devSeries
   });
+  $('#devLegend').replaceChildren(...(devSeries.length > 1 ? devSeries : []).map(s => {
+    const key = el('span', { class: 'key' + (s.dash ? ' dash' : '') });
+    key.style.borderColor = s.color;
+    return el('span', { class: 'row', style: 'gap:6px;flex-wrap:nowrap' }, key, el('span', { text: s.name }));
+  }));
+  $('#hatNote').textContent = S.hatNote;
+  $('#hatNote').hidden = !S.hatNote;
   plot($('#phase'), {
     log: false, xTitle: 'Elapsed time', xfmt: v => 't = ' + fmtDur(v), yfmt: fmtTime,
-    series: vis.map(s => ({ name: s.label, color: colorOf(s), dash: dashed(s), dx: s.ph.tau0, ys: detrended(s) }))
+    series: vis.map(s => ({ name: s.label, color: colorOf(s), dash: dashed(s) ? [6, 4] : null, dx: s.ph.tau0, ys: detrended(s) }))
   });
+  S.phaseNote = vis.some(s => s.ph.x.length > 3 * ($('#phase').clientWidth - 84)) ? 'band: min to max · line: mean' : '';
+  $('#phaseNote').textContent = S.phaseNote;
   renderResults();
 }
 function update() { build(); render(); }
@@ -928,6 +984,7 @@ $('#file').addEventListener('change', e => { loadFiles([...e.target.files]); e.t
 $('#sample').addEventListener('click', () => { addSource('Sample data', sampleText(), true); update(); });
 $('#clear').addEventListener('click', () => { S.sources = []; S.hidden.clear(); S.colors.clear(); update(); });
 $('#detrend').addEventListener('change', e => { S.detrend = e.target.checked; render(); });
+$('#hat').addEventListener('change', e => { S.hat = e.target.checked; render(); });
 $('#copy').addEventListener('click', async e => {
   const { vis, rows } = resultRows(), q = s => '"' + s.replace(/"/g, '""') + '"';
   const csv = [['tau_s', ...vis.map(s => q(s.label))].join(','), ...rows.map(r => [r.tau, ...vis.map((s, j) => r.v[j] === undefined ? '' : r.v[j].toExponential(6))].join(','))].join('\n');
