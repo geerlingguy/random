@@ -106,7 +106,7 @@ details ul{margin:6px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
   </section>
 
   <section class="card">
-    <div class="row spread"><h2>Phase offset over time</h2>
+    <div class="row spread"><h2>Phase offset over time</h2><span class="sub" id="phaseNote"></span>
       <div class="row" style="gap:6px"><span class="sub">Download</span><div class="seg sm" role="group" aria-label="Download phase chart" data-dl="phase"></div></div></div>
     <div class="chart" id="phase"><canvas class="base"></canvas><canvas class="over" aria-label="Phase chart"></canvas><div class="tip" hidden></div></div>
   </section>
@@ -652,22 +652,27 @@ function draw(g, W, H, cfg) {
   // marks
   g.save(); g.beginPath(); g.rect(L, T - 2, pw, ph + 4); g.clip();
   g.lineWidth = 2; g.lineJoin = 'round'; g.lineCap = 'round';
-  for (const s of cfg.series) {
+  // Noisiest first on a time plot, so quieter series stay visible on top.
+  const spread = s => { let lo = Infinity, hi = -Infinity; for (const v of s.ys) { if (v < lo) lo = v; if (v > hi) hi = v; } return hi - lo; };
+  const order = cfg.log ? cfg.series : cfg.series.map(s => [s, spread(s)]).sort((p, q) => q[1] - p[1]).map(p => p[0]);
+  const dense = [];
+  for (const s of order) {
     const n = s.ys.length;
     g.strokeStyle = s.color;
     const base = s.dash || [];
-    if (!s.xs && n > 3 * pw) {            // min/max per pixel column
-      g.setLineDash(base); g.beginPath();
-      const per = n / pw;
+    if (!s.xs && n > 3 * pw) {            // dense: translucent min/max band, mean line drawn after all bands
+      const per = n / pw, px = [], lo = [], hi = [], mid = [];
       for (let p = 0; p < pw; p++) {
-        let lo = Infinity, hi = -Infinity;
-        for (let i = Math.floor(p * per), e = Math.min(n, Math.floor((p + 1) * per) + 1); i < e; i++) { const v = s.ys[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
-        if (lo === Infinity) continue;
-        const px = L + p + .5;
-        if (p === 0) g.moveTo(px, sy(lo)); else g.lineTo(px, sy(lo));
-        g.lineTo(px, sy(hi));
+        let l = Infinity, h = -Infinity, sum = 0, c = 0;
+        for (let i = Math.floor(p * per), e = Math.min(n, Math.floor((p + 1) * per) + 1); i < e; i++) { const v = s.ys[i]; if (v < l) l = v; if (v > h) h = v; sum += v; c++; }
+        if (!c) continue;
+        px.push(sx(X(s, Math.floor((p + .5) * per)))); lo.push(sy(l)); hi.push(sy(h)); mid.push(sy(sum / c));
       }
-      g.stroke();
+      g.beginPath();
+      px.forEach((x, k) => k ? g.lineTo(x, hi[k]) : g.moveTo(x, hi[k]));
+      for (let k = px.length - 1; k >= 0; k--) g.lineTo(px[k], lo[k]);
+      g.globalAlpha = .3; g.fillStyle = s.color; g.fill(); g.globalAlpha = 1;
+      dense.push({ s, px, mid });
     } else {
       const cut = s.solid === undefined ? n : s.solid;   // points past `cut` have low confidence
       for (const [from, to, d, alpha] of [[0, Math.min(cut, n), base, 1], [Math.max(cut - 1, 0), n, [3, 5], .75]]) {
@@ -688,6 +693,11 @@ function draw(g, W, H, cfg) {
         g.lineWidth = 2; g.strokeStyle = surface; g.stroke(); g.strokeStyle = s.color;
       }
     }
+  }
+  for (const d of dense) {
+    g.strokeStyle = d.s.color; g.lineWidth = 1.5; g.setLineDash(d.s.dash || []); g.beginPath();
+    d.px.forEach((x, k) => k ? g.lineTo(x, d.mid[k]) : g.moveTo(x, d.mid[k]));
+    g.stroke();
   }
   g.restore(); g.setLineDash([]);
 
@@ -811,7 +821,7 @@ async function download(which, type) {
   const box = $('#' + which), base = box._cfg;
   if (!base || !base.series.length) return;
   const isDev = which === 'dev', title = isDev ? STATS[S.stat].title : 'Phase offset over time';
-  const cfg = { ...base, head: { title, note: isDev && base.series.some(s => s.solid < s.ys.length) ? 'short dashes: fewer than 10 independent averages' : '' } };
+  const cfg = { ...base, head: { title, note: !isDev ? S.phaseNote : base.series.some(s => s.solid < s.ys.length) ? 'short dashes: fewer than 10 independent averages' : '' } };
   const W = Math.max(box.clientWidth, 900), H = box.clientHeight + 60 + 18 * Math.ceil(cfg.series.length / 3);
   let blob;
   if (type === 'svg') {
@@ -946,6 +956,8 @@ function render() {
     log: false, xTitle: 'Elapsed time', xfmt: v => 't = ' + fmtDur(v), yfmt: fmtTime,
     series: vis.map(s => ({ name: s.label, color: colorOf(s), dash: dashed(s) ? [6, 4] : null, dx: s.ph.tau0, ys: detrended(s) }))
   });
+  S.phaseNote = vis.some(s => s.ph.x.length > 3 * ($('#phase').clientWidth - 84)) ? 'band: min to max · line: mean' : '';
+  $('#phaseNote').textContent = S.phaseNote;
   renderResults();
 }
 function update() { build(); render(); }
