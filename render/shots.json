@@ -1,0 +1,41 @@
+{
+  "fps": "30000/1001",
+  "seconds": 10,
+  "yaw": [-4, 4],
+  "seed": 1,
+  "pages": {
+    "nist-7": [
+      {"stage": "top", "yaw": [-6, 6]},
+      {"stage": "cut"},
+      {"stage": "oven", "yaw": [-3, 3]},
+      {"stage": "pump", "yaw": [-3, 3]},
+      {"stage": "c1", "yaw": [-3, 3]},
+      {"stage": "drift"},
+      {"stage": "c2", "yaw": [-3, 3]},
+      {"stage": "det", "yaw": [-3, 3]},
+      {"stage": "servo", "click": [[0, "#mods [data-m='1']"]]},
+      {"stage": "rev", "click": [[0, "#dirs [data-d='1']"], [5, "#dirs [data-d='-1']"]]},
+      {"stage": "field"},
+      {"stage": "rack", "yaw": [-2, 2]},
+      {"stage": "budget"},
+      {"stage": "facts", "yaw": [-8, 8]}
+    ],
+    "nist-f4": [
+      {"stage": "top", "yaw": [-6, 6]},
+      {"stage": "room"},
+      {"stage": "cut"},
+      {"stage": "load", "yaw": [-3, 3]},
+      {"stage": "launch", "yaw": [-3, 3]},
+      {"stage": "sel", "yaw": [-3, 3]},
+      {"stage": "p1", "yaw": [-3, 3]},
+      {"stage": "drift"},
+      {"stage": "p2", "yaw": [-3, 3]},
+      {"stage": "det", "yaw": [-3, 3]},
+      {"stage": "loop"},
+      {"stage": "dens"},
+      {"stage": "grav"},
+      {"stage": "chain"},
+      {"stage": "facts", "yaw": [-8, 8]}
+    ]
+  }
+}
