@@ -725,6 +725,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   $('cur').style.left=tc/CYC*100+'%';$('clk').textContent=`t = ${(tc*1000).toFixed(tc>.29&&S.sp<.01?2:0).padStart(4,' ')} ms · ${S.sp>=1?'real time':Math.round(1/S.sp)+'× slower'}`;
   if($('side').style.display!=='none'){bloch(tc);const cd=tc>tD1-.03;$('tof').style.visibility=cd?'':'hidden';if(cd)tof(tc);
     $('cnt').innerHTML=(S.id==='dens'?`<span>density</span><b>${lowD?'low':'high'}</b>`:'')+(cd?`<span>offset</span><b>${dE<0?'−':'+'}${Math.abs(dE).toFixed(2)} Hz</b><span>N₄</span><b>${n4}</b><span>N₃</span><b>${n3}</b><span>N₄/(N₃+N₄)</span><b>${n3+n4?(n4/(n3+n4)).toFixed(2):'–'}</b>`:'')}}
+// For render/render.mjs: ?render exposes stage and camera control.
+if(new URLSearchParams(location.search).has('render'))window.render={stages:ST.map(s=>s.id),stage:i=>{si=-1;setStage(i)},yaw:v=>{yawOff=v}};
 size();pick();requestAnimationFrame(frame);
 }
 </script>

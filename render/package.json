@@ -1,0 +1,12 @@
+{
+  "name": "random-render",
+  "private": true,
+  "type": "module",
+  "description": "Render the 3D pages in ../pages to 4K video clips.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}

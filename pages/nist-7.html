@@ -594,6 +594,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   renderer.render(scene,cam);placeLabels(w,h);
   $('clk').textContent=`slowed ${Math.round(1/S.sp).toLocaleString('en-US')}×`+(dir<0?' · beam reversed':'');
   if($('side').style.display!=='none')chart()}
+// For render/render.mjs: ?render exposes stage and camera control.
+if(new URLSearchParams(location.search).has('render'))window.render={stages:ST.map(s=>s.id),stage:i=>{si=-1;setStage(i)},yaw:v=>{yawOff=v}};
 setMod(0);setDir(1);size();pick();requestAnimationFrame(frame);
 }
 </script>

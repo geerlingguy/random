@@ -26,6 +26,10 @@ python3 .github/scripts/build-index.py pages && open pages/index.html
 
 (The generated `pages/index.html` is ignored by git.)
 
+## Rendering video
+
+The NIST-7 and NIST-F4 walkthroughs can be rendered stage by stage to 4K ProRes clips; see [`render/`](render/README.md).
+
 ## License
 
 MIT, unless otherwise stated.
