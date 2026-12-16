@@ -22,9 +22,31 @@ const {values: opt} = parseArgs({options: {
   'label-size': {type: 'string', default: '15'},
   headless: {type: 'boolean'},
   force: {type: 'boolean'},
+  help: {type: 'boolean', short: 'h'},
 }});
 
 const cfg = JSON.parse(fs.readFileSync(opt.shots, 'utf8'));
+
+if (opt.help) {
+  console.log(`Usage: node render.mjs [options]
+
+  --page <name>        only this page (repeatable)
+  --stage <id>         only this stage (repeatable)
+  --motion-blur <n>    subframes per frame, 180° shutter (default 1)
+  --preview            1080p H.264 .mp4, no motion blur
+  --hud                keep the on-page HUD
+  --no-labels          hide part labels
+  --label-size <px>    label font size in CSS px (default 15)
+  --force              re-render existing clips
+  --headless           no window (may fall back to software rendering)
+  --shots <file>       shot list (default shots.json)
+  --out <dir>          output folder (default out/)
+  -h, --help           show this help
+
+Stages (${path.basename(opt.shots)}):`);
+  for (const [name, shots] of Object.entries(cfg.pages)) console.log(`  ${name.padEnd(9)} ${shots.map(s => s.stage).join(' ')}`);
+  process.exit(0);
+}
 const [fpsN, fpsD] = cfg.fps.split('/').map(Number);
 const FD = (fpsD || 1) / fpsN;                    // seconds per output frame
 const blur = opt.preview ? 1 : Math.max(1, +opt['motion-blur']);

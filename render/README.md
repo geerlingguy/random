@@ -33,6 +33,7 @@ That renders every shot in [`shots.json`](shots.json) to `out/<page>/<nn>-<stage
 | `--no-labels` | Hide the part labels and leader lines. |
 | `--label-size 18` | Label font size in CSS pixels (doubled at 4K). Default 15. |
 | `--force` | Re-render clips that already exist. |
+| `-h`, `--help` | List options and every page's stages. |
 | `--headless` | No window. Chromium may fall back to software rendering, which is much slower; the script warns if it does. |
 
 ## Shots
