@@ -76,10 +76,6 @@ h3{font-size:17px;font-weight:600;margin:0 0 8px}
 p{margin:0 0 11px}
 .sub{color:var(--dim);font-size:13px}
 sup,sub{font-size:11px;line-height:0}sup a{text-decoration:none;padding:0 1px}
-.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
-.nums div{background:var(--bg);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--dim)}
-.nums b{display:block;font:500 15.5px/1.3 "IBM Plex Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
-.nums .w{grid-column:1/-1}
 ul.plain{padding-left:18px;margin:0 0 11px}ul.plain li{margin-bottom:7px;font-size:14px}
 .flag{border-left:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 7%,transparent);border-radius:0 10px 10px 0;padding:8px 12px;margin:12px 0;font-size:13.5px}
 .flag b{display:block;font-size:12px;color:var(--ac);font-weight:600;margin-bottom:2px}
@@ -110,12 +106,13 @@ ol.steps li.on span{display:block}
 .fact{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;font-size:14px}
 .fact b{display:block;font:600 16px/1.3 "IBM Plex Sans",sans-serif;margin-bottom:4px}
 .tbl{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:680px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}.tbl table{min-width:680px}
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
 th{font:500 11.5px/1.3 "IBM Plex Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.03em}
-tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
-tbody tr.on{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+#cmp tr{cursor:pointer}#cmp tr:hover{background:var(--bg)}
+#cmp tr.on{background:color-mix(in srgb,var(--ac) 8%,transparent)}
 td.mono{white-space:nowrap}
+table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans-serif;color:var(--dim);text-transform:none;letter-spacing:0;width:40%;padding-left:0}table.kv td{padding-right:0}table.kv td.mono{white-space:normal;overflow-wrap:anywhere}
 .refs{padding-left:22px;margin:0}.refs li{margin-bottom:8px;font-size:14px}
 .refs li:target{background:color-mix(in srgb,var(--ac) 12%,transparent)}
 .more{display:flex;flex-wrap:wrap;gap:8px}
@@ -173,7 +170,7 @@ td.mono{white-space:nowrap}
  <section class="panel" id="p-tick" role="tabpanel" aria-labelledby="t-tick"><div class="scroll"><div class="wrap">
   <div class="card"><div class="two">
    <div><span class="tag" id="tkTag"></span><h2 class="t" id="tkH"></h2><div id="tkText"></div></div>
-   <div><div class="nums" id="tkNums"></div>
+   <div><table class="kv" id="tkNums" style="margin-top:0"></table>
     <div class="flag info"><b>An atom isn't a clock by itself</b>The atom is a tuning fork. A clock shines microwaves or laser light at it, and the atom only responds when the frequency is exactly right. Electronics keep the light on that sweet spot and count its waves. Those counted waves are the ticks.</div></div>
   </div></div>
 
@@ -186,7 +183,7 @@ td.mono{white-space:nowrap}
      <div class="chips" style="margin:8px 0 0"><button class="chip" id="scPP">Pause</button><span class="sub">Cyan atoms are in the lower state, yellow in the upper state, purple in both at once.</span></div></div>
     <div><ol class="steps" id="steps"></ol></div>
    </div>
-   <div class="nums" id="mcNums" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+   <table class="kv" id="mcNums" style="max-width:720px"></table>
    <div class="more" id="mcMore"></div>
   </div>
 
@@ -701,9 +698,10 @@ function buildNav(){let g='',h='';for(const a of ATOMS){if(a.group!==g){g=a.grou
 function renderAtom(){
  const a=cur,e=a.Z-(a.ion||0);
  document.querySelectorAll('.atom').forEach(b=>b.setAttribute('aria-current',b.dataset.id===a.id));
- const kindTxt={flip:'The outer electron flips its magnet',pair:'An outer electron hops and flips',hop:'The outer electron changes orbit',deep:'An inner electron jumps outward',nuke:'The nucleus itself changes'}[a.kind];
+ const kindTxt={flip:`The outer electron behaves like a tiny bar magnet, and so does the nucleus. One tick is the electron's magnet turning over, from pointing against the nucleus's magnet to pointing along with it. In the model, watch the small arrow on the bright electron flip.`,pair:'One of the two outer electrons hops out to a larger orbit, and its magnet turns over as it goes. In the model, watch the bright electron move outward and its arrow flip.',hop:'The single outer electron moves from its round orbit to a larger, stretched one. In the model, watch the bright electron\'s path change shape.',deep:'An electron from one of the inner shells jumps all the way out to the outer shell. In the model, watch the bright electron leave the inside of the atom.',nuke:'The protons and neutrons in the nucleus shift into a slightly different arrangement. The electrons do nothing. In the model, watch the nucleus glow and wobble.'}[a.kind];
  $('#info').innerHTML=`<span class="tag">${a.group.replace(/s$/,'')}</span><h2 class="t">${a.name}</h2><p class="sub" style="margin-top:-4px">${a.tag}. ${a.line}</p>
- <div class="nums"><div><b>${a.Z}</b>Protons</div><div><b>${a.N}</b>Neutrons</div><div><b>${e}</b>Electrons${a.ion?' (one removed)':''}</div><div><b>${words(a.fn)}</b>Ticks per second</div><div class="w"><b style="font-size:14.5px">${kindTxt}</b>What a "tick" is for this atom</div></div>
+ <table class="kv"><tbody><tr><th>Protons</th><td class="mono">${a.Z}</td></tr><tr><th>Neutrons</th><td class="mono">${a.N}</td></tr><tr><th>Electrons</th><td class="mono">${e}${a.ion?' (one removed)':''}</td></tr><tr><th>Ticks per second</th><td class="mono">${words(a.fn)}</td></tr><tr><th>Kind of light</th><td>${a.light}</td></tr></tbody></table>
+ <h3>What one tick is</h3><p>${kindTxt}</p>
  <h3>Why clockmakers like it</h3><ul class="plain">${a.why.map(x=>`<li>${x}</li>`).join('')}</ul>
  <div class="flag info"><b>What you're looking at</b>${a.kind==='nuke'?'The clump in the middle is the nucleus. The electrons around it are only spectators here: the clock jump happens inside the nucleus.':'The clump in the middle is the nucleus. The small electrons are the inner ones: they come in pairs that cancel each other out. The big bright one is the clock electron, and its arrow is its "spin", which makes it a tiny magnet.'} Press <b style="display:inline;font-size:inherit">Flip it</b> to send in ${a.light.toLowerCase()} and watch the clock jump.</div>
  <div class="flag"><b>Cartoon vs. reality</b>Real electrons are not balls on tracks. Each is a fuzzy cloud, and its position is never that definite. The scale is off too: if the nucleus were really as big as drawn here, the outer electron would be about a kilometer away.</div>`;
@@ -713,7 +711,7 @@ function renderAtom(){
  // tick tab
  $('#tkTag').innerHTML=symH(a)+' · '+a.light;$('#tkH').textContent={flip:'A tiny magnet flips',pair:'An electron hops and flips',hop:'An electron changes orbit',deep:'An electron jumps from deep inside',nuke:'The nucleus changes shape'}[a.kind];
  $('#tkText').innerHTML=a.tick.map(x=>`<p>${x}</p>`).join('');
- $('#tkNums').innerHTML=`<div class="w"><b>${fHz(a)}</b>${a.exact?'Exact, by definition':'Measured tick frequency'}${a.exact?'':cite(a.id==='th'?16:a.id==='h'?8:1)}</div><div><b>${words(a.fn)}</b>Ticks every second</div><div><b>${lambda(a.fn)}</b>Wavelength: ${a.light.toLowerCase()}</div><div class="w"><b style="font-size:14px">${a.st[0].split(': ')[0]} ⇄ ${a.st[1].split(': ')[0]}</b>The two clock states</div>`;
+ $('#tkNums').innerHTML=`<tbody><tr><th>${a.exact?'Tick frequency (exact, by definition)':'Tick frequency (measured)'}</th><td class="mono">${fHz(a)}${a.exact?'':cite(a.id==='th'?16:a.id==='h'?8:1)}</td></tr><tr><th>Ticks every second</th><td class="mono">${words(a.fn)}</td></tr><tr><th>Wavelength</th><td class="mono">${lambda(a.fn)}</td></tr><tr><th>Kind of light</th><td>${a.light}</td></tr><tr><th>Lower state</th><td>${a.st[0].replace(': ',', ')}</td></tr><tr><th>Upper state</th><td>${a.st[1].replace(': ',', ')}</td></tr></tbody>`;
  techI=0;renderTech();
  // facts tab
  $('#fxTag').innerHTML=symH(a)+' · '+a.tag;$('#fxH').textContent=a.name+': fun facts';
@@ -726,7 +724,7 @@ function renderTech(){
  $('#mcH').textContent='How '+an(def.name.toLowerCase())+' clock gets it to tick';$('#mcBlurb').textContent=def.blurb;
  $('#steps').innerHTML=def.steps.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');setStep(0);
  const q=a.fn/t.lw;
- $('#mcNums').innerHTML=`<div><b>${t.probe}</b>Time the atoms get, per try</div><div><b>${t.lwT||('about '+t.lw+' Hz')}</b>Width of the sweet spot</div><div><b>1 part in ${words(q)}</b>Sweet spot width compared with the tick frequency</div><div><b style="font-size:14px">${t.ex}</b>Where you find it</div>`+(a.best.u&&techI===0?`<div><b>1 s in ${years(a.best.u)} years</b>Best published accuracy: ${a.best.who}${cite(...a.best.c)}</div>`:'');
+ $('#mcNums').innerHTML=`<tbody><tr><th>Time the atoms get, per try</th><td>${t.probe}</td></tr><tr><th>Width of the sweet spot</th><td>${t.lwT||('about '+t.lw+' Hz')}, which is 1 part in ${words(q)} of the tick frequency</td></tr><tr><th>Where you find it</th><td>${t.ex}</td></tr>`+(a.best.u&&techI===0?`<tr><th>Best published accuracy</th><td>One second in ${years(a.best.u)} years (${a.best.who})${cite(...a.best.c)}</td></tr>`:'')+'</tbody>';
  $('#mcMore').innerHTML=t.link?`<a class="btn" href="${t.link[0]}">${t.link[1]} →</a>`:'';
  $('#tuW').textContent=a.wave?'laser light':'microwaves';
  $('#tuNote').textContent=`For ${a.name.toLowerCase()} in ${an(def.name.toLowerCase())} clock, the peak is ${t.lwT||('about '+t.lw+' Hz')} wide, out of ${words(a.fn)} Hz. The slider covers three peak-widths either side. A real clock averages many tries to find the center of the peak far more finely than its width.`;
