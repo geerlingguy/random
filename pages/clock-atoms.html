@@ -75,7 +75,9 @@ main{display:flex;flex-direction:column;min-height:0}
 .try::after{content:"";position:absolute;left:50%;top:100%;translate:-50% 0;border:5px solid transparent;border-top-color:var(--ink)}
 @keyframes try{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-7px)}38%{transform:translateY(0)}46%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.try{animation:none}}
-#stage{container-type:inline-size}@container (max-width:660px){#legend{display:none}}
+#lgT{display:none;pointer-events:auto;font:inherit;font-size:12px;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+#stage{container-type:inline-size}
+@container (max-width:660px){#lgT{display:block}#legend:not(.open){padding:5px 10px}#legend:not(.open)>span{display:none}#legend.open #lgT{margin-bottom:3px}}
 #info{border-left:1px solid var(--ln);background:var(--pn);overflow:auto;padding:16px 18px 28px}
 .tag{font:500 12px/1.3 "IBM Plex Mono",monospace;color:var(--ac);letter-spacing:.02em;text-transform:uppercase}
 h2.t{font-size:24px;line-height:1.2;font-weight:600;margin:6px 0 8px;text-wrap:balance}
@@ -139,7 +141,6 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
  #p-atom.on{display:block}
  #stage{height:min(72dvh,560px)}
  #info{border-left:0;border-top:1px solid var(--ln)}
- #legend{display:none}
  .scroll{height:auto;overflow:visible}
  .wrap{padding:14px 12px 50px}
 }
@@ -159,6 +160,7 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
    <canvas id="atomC"></canvas>
    <div class="hud" id="state"><div id="rungs"><i></i><i></i><u></u></div><div><b id="stN"></b><span id="stD"></span></div></div>
    <div class="hud" id="legend">
+    <button id="lgT" aria-expanded="false">+ Legend</button>
     <span><i style="background:var(--pr)"></i>Proton</span><span><i style="background:var(--ne)"></i>Neutron</span>
     <span><i style="background:#45acd0"></i>Electron</span>
     <span><i style="background:var(--lo)"></i>Clock electron or nucleus, lower state</span><span><i style="background:var(--up)"></i>Clock electron or nucleus, upper state</span>
@@ -787,6 +789,7 @@ function readHash(){const m=location.hash.slice(1).split('/');if(/^r\d+$/.test(m
 /* ---------- events ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.tab)});
 document.addEventListener('click',e=>{const r=e.target.closest('a[data-ref]');if(r){e.preventDefault();setTab('facts',true);const li=$('#r'+r.dataset.ref);li.scrollIntoView({block:'center'});history.replaceState(null,'','#r'+r.dataset.ref);document.querySelectorAll('.refs li').forEach(x=>x.style.background='');li.style.background='color-mix(in srgb,var(--ac) 14%,transparent)'}});
+$('#lgT').onclick=e=>{const o=$('#legend').classList.toggle('open');e.currentTarget.textContent=(o?'\u2212':'+')+' Legend';e.currentTarget.setAttribute('aria-expanded',o)};
 $('#flip').onclick=()=>{$('#try').hidden=true;doFlip()};
 const tog=(id,key,fn)=>$(id).onclick=e=>{S[key]=!S[key];e.currentTarget.setAttribute('aria-pressed',S[key]);fn&&fn()};
 tog('#auto','auto',()=>{$('#try').hidden=true;S.next=performance.now()/1000+.3});tog('#core','core');tog('#spin','turn');tog('#labs','labels');
