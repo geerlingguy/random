@@ -438,7 +438,7 @@ function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&
 function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(1,r.width),h=Math.max(1,r.height);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return {c,w,h}}
 function ball(c,x,y,r,col,glow,dim){
  if(glow){const g=c.createRadialGradient(x,y,r*.4,x,y,r*3.2);g.addColorStop(0,hexA(col,.55*glow));g.addColorStop(1,hexA(col,0));c.fillStyle=g;c.beginPath();c.arc(x,y,r*3.2,0,TAU);c.fill()}
- const k=Math.round(clamp(dim||0,0,1)*6),key=col+k;let sp=ball.cache.get(key);
+ const k=Math.round(clamp(dim||0,0,1)*24)/4,key=col+k;let sp=ball.cache.get(key);
  if(!sp){if(ball.cache.size>500)ball.cache.clear();sp=document.createElement('canvas');sp.width=sp.height=64;const g=sp.getContext('2d'),b=k?mix(col,PAL.bg,k/6*.5):col,gr=g.createRadialGradient(21,19,1,32,32,31);
   gr.addColorStop(0,mix(b,'#ffffff',.8-k*.08));gr.addColorStop(.28,mix(b,'#ffffff',.2));gr.addColorStop(.62,b);gr.addColorStop(1,mix(b,'#000000',.5));
   g.beginPath();g.arc(32,32,30.5,0,TAU);g.fillStyle=gr;g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(0,0,0,.3)';g.stroke();ball.cache.set(key,sp)}
@@ -468,10 +468,12 @@ const rotX=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*
 const rotY=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)];
 function model(a){
  if(a.m)return a.m;
- const A=a.A,Rn=Math.max(15,10.5*Math.cbrt(A)),rb=A===1?15:Rn/Math.cbrt(A)*1.04,nuc=[];
+ const A=a.A,Rn=Math.max(15,10.5*Math.cbrt(A)),nuc=[];let rb=A===1?15:Rn/Math.cbrt(A)*.86;
  const order=[...Array(A).keys()].sort((i,j)=>rnd(i+3)-rnd(j+3));const isP=new Set(order.slice(0,a.Z));
  for(let i=0;i<A;i++){const r=A===1?0:(Rn-rb*.8)*Math.cbrt(rnd(i+900)),y=1-2*rnd(i+300),ph=rnd(i+600)*TAU,q=Math.sqrt(1-y*y);nuc.push({x:r*q*Math.cos(ph),y:r*y,z:r*q*Math.sin(ph),p:isP.has(i),w:1.5+rnd(i)*2,f:rnd(i+50)*TAU})}
- for(let it=0;it<40&&A>1;it++)for(let i=0;i<A;i++){const q=nuc[i];for(let j=i+1;j<A;j++){const o=nuc[j],dx=o.x-q.x,dy=o.y-q.y,dz=o.z-q.z,d=Math.hypot(dx,dy,dz)||.01,m=rb*1.55;if(d<m){const k=(m-d)/d*.5;q.x-=dx*k;q.y-=dy*k;q.z-=dz*k;o.x+=dx*k;o.y+=dy*k;o.z+=dz*k}}const d=Math.hypot(q.x,q.y,q.z),mx=Rn-rb*.8;if(d>mx){q.x*=mx/d;q.y*=mx/d;q.z*=mx/d}}
+ // relax until no two spheres overlap: equal spheres that do not intersect can be depth-sorted without popping
+ for(let it=0;it<260&&A>1;it++){const free=it>=200;for(let i=0;i<A;i++){const q=nuc[i];for(let j=i+1;j<A;j++){const o=nuc[j],dx=o.x-q.x,dy=o.y-q.y,dz=o.z-q.z,d=Math.hypot(dx,dy,dz)||.01,m=rb*2.02;if(d<m){const k=(m-d)/d*.5;q.x-=dx*k;q.y-=dy*k;q.z-=dz*k;o.x+=dx*k;o.y+=dy*k;o.z+=dz*k}}const d=Math.hypot(q.x,q.y,q.z),mx=Rn-rb*.55;if(!free&&d>mx){q.x*=mx/d;q.y*=mx/d;q.z*=mx/d}}}
+ if(A>1){let md=1e9;for(let i=0;i<A;i++)for(let j=i+1;j<A;j++)md=Math.min(md,Math.hypot(nuc[i].x-nuc[j].x,nuc[i].y-nuc[j].y,nuc[i].z-nuc[j].z));rb=Math.min(rb,md/2)}
  const n=a.shells.length,rad=[],lo=Rn+24,hi=150;
  for(let k=0;k<n;k++)rad.push(n===1?118:k===n-1?192:n===2?96:lerp(lo,hi,k/(n-2||1)));
  const rings=[],AL=[.28,1.2,-1.02,1.92];
@@ -503,8 +505,8 @@ function drawAtom(T,dt){
  if(S.core){for(const r of m.rings){const fn=ring(r.u,r.v,r.r,0);path(fn,PAL.e,.3,1);for(let i=0;i<r.n;i++){const p=fn(r.ph+i/r.n*TAU+T*r.w);items.push({z:p[2],d:()=>ball(c,p[0],p[1],Math.max(2,3.9*sc*p[3]),PAL.e,0,far(p[2])*.8)})}}}
  else if(m.coreN){const R=(m.rad[m.rad.length-2]+12)*sc,g=c.createRadialGradient(cx,cy,m.Rn*sc,cx,cy,R);g.addColorStop(0,hexA(PAL.e,.30));g.addColorStop(1,hexA(PAL.e,.03));c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,TAU);c.fill()}
  // nucleus
- const A1=a.A===1,nk=a.kind==='nuke'?s:0,jig=1+nk*2.2,str=1+nk*.16;
- for(const q of m.nuc){const j=Math.sin(T*q.w*jig+q.f)*1.5*jig,p=P((q.x+j)/Math.sqrt(str),(q.y+j*.6)*str,(q.z-j)/Math.sqrt(str));items.push({z:p[2],d:()=>ball(c,p[0],p[1],m.rb*sc*p[3],q.p?PAL.p:PAL.n,0,A1?0:clamp(.42+((p[0]-cx)*.5+(p[1]-cy)*.55)/(m.Rn*sc)*.4-p[2]/m.Rn*.35,0,.9))})}
+ const A1=a.A===1,nk=a.kind==='nuke'?s:0,str=1+nk*.16;
+ for(const q of m.nuc){const p=P(q.x/Math.sqrt(str),q.y*str,q.z/Math.sqrt(str));items.push({z:p[2],d:()=>ball(c,p[0],p[1],m.rb*sc*p[3]/Math.sqrt(str),q.p?PAL.p:PAL.n,0,A1?0:clamp(.42+((p[0]-cx)*.5+(p[1]-cy)*.55)/(m.Rn*sc)*.4-p[2]/m.Rn*.35,0,.9))})}
  // valence / clock electrons
  const th=T*.9,fv=ring(m.u,m.v,m.rv,0);
  let cp0=null,clockCol=stCol(s);
@@ -734,7 +736,7 @@ function buildNav(){let g='',h='';for(const a of ATOMS){if(a.group!==g){g=a.grou
 function renderAtom(){
  const a=cur,e=a.Z-(a.ion||0);
  document.querySelectorAll('.atom').forEach(b=>b.setAttribute('aria-current',b.dataset.id===a.id));
- const kindTxt={flip:`The outer electron behaves like a small bar magnet, and so does the nucleus. In the clock transition the electron's magnet reverses, from opposing the nuclear magnet to aligning with it. In the model, the arrow on the highlighted electron reverses.`,pair:'One of the two outer electrons moves to a larger orbit and its spin reverses at the same time. In the model, the highlighted electron moves outward and its arrow reverses.',hop:'The single outer electron moves from a round orbit to a larger, elongated one. In the model, the highlighted electron\'s path changes shape.',deep:'An electron from an inner shell moves out to the outer shell. In the model, the highlighted electron leaves the interior of the atom.',nuke:'The protons and neutrons in the nucleus shift into a slightly different arrangement. The electrons take no part. In the model, the nucleus brightens and its motion increases.'}[a.kind];
+ const kindTxt={flip:`The outer electron behaves like a small bar magnet, and so does the nucleus. In the clock transition the electron's magnet reverses, from opposing the nuclear magnet to aligning with it. In the model, the arrow on the highlighted electron reverses.`,pair:'One of the two outer electrons moves to a larger orbit and its spin reverses at the same time. In the model, the highlighted electron moves outward and its arrow reverses.',hop:'The single outer electron moves from a round orbit to a larger, elongated one. In the model, the highlighted electron\'s path changes shape.',deep:'An electron from an inner shell moves out to the outer shell. In the model, the highlighted electron leaves the interior of the atom.',nuke:'The protons and neutrons in the nucleus shift into a slightly different arrangement. The electrons take no part. In the model, the nucleus brightens and stretches slightly.'}[a.kind];
  $('#info').innerHTML=`<span class="tag">${a.group.replace(/s$/,'')}</span><h2 class="t">${a.name}</h2><p class="sub" style="margin-top:-4px">${a.tag}. ${a.line}</p>
  <table class="kv"><tbody><tr><th>Protons</th><td class="mono">${a.Z}</td></tr><tr><th>Neutrons</th><td class="mono">${a.N}</td></tr><tr><th>Electrons</th><td class="mono">${e}${a.ion?' (one removed)':''}</td></tr><tr><th>Transition frequency</th><td class="mono">${words(a.fn)} Hz</td></tr><tr><th>Radiation</th><td>${a.light}</td></tr></tbody></table>
  <h3>The clock transition</h3><p>${kindTxt}</p>
