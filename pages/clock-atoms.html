@@ -191,7 +191,7 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
    <p id="mcBlurb"></p>
    <div class="machine">
     <div><div class="scn"><canvas id="scnC" aria-label="Animated diagram of the clock's steps"></canvas></div>
-     <div class="chips" style="margin:8px 0 0"><button class="chip" id="scPP">Pause</button><label class="spd">Speed <input type="range" id="scSp" min="0.1" max="2" step="0.05" value="0.5" aria-label="Animation speed"><output id="scSpO" class="mono">0.5×</output></label><span class="sub" style="flex-basis:100%">Cyan atoms are in the lower state, yellow in the upper state, and purple in a mix of both.</span></div></div>
+     <div class="chips" style="margin:8px 0 0"><button class="chip" id="scPP">Pause</button><label class="spd">Speed <input type="range" id="scSp" min="0.05" max="2" step="0.05" value="0.5" aria-label="Animation speed"><output id="scSpO" class="mono">0.5×</output></label><span class="sub" style="flex-basis:100%">Cyan atoms are in the lower state, yellow in the upper state, and purple in a mix of both.</span></div></div>
     <div><ol class="steps" id="steps"></ol></div>
    </div>
    <table class="kv" id="mcNums" style="max-width:720px"></table>
@@ -261,7 +261,7 @@ const cite=(...n)=>'<sup>'+n.map(i=>`<a href="#r${i}" data-ref="${i}">${i}</a>`)
 
 /* ---------- how each kind of clock works ---------- */
 const TECH={
-fountain:{name:'Fountain',blurb:'A fountain laser-cools a cloud of atoms, launches it upward through a microwave cavity, and lets gravity return it through the same cavity about one second later. The long interval between the two passes gives a very narrow resonance.',steps:[
+fountain:{name:'Fountain',durs:[1.2,.0943,.0402,.731,.0402,.967],blurb:'A fountain laser-cools a cloud of atoms, launches it upward through a microwave cavity, and lets gravity return it through the same cavity about one second later. The long interval between the two passes gives a very narrow resonance.',steps:[
  ['Cool and collect','Six laser beams slow millions of atoms and collect them into a cloud a few millionths of a degree above absolute zero.'],
  ['Launch','The lasers push the cloud upward, then switch off. From here the atoms travel in the dark.'],
  ['First microwave pulse','On the way up, the cloud passes through a microwave cavity. The pulse puts each atom in an equal mix of the two clock states.'],
@@ -590,15 +590,18 @@ fountain(c,S,p,T,a){
  part(c,X-40,204,80,30,hexA(PAL.cu,.6),6);part(c,X-30,252,60,34,hexA(PAL.metal,.35),6);c.beginPath();c.arc(X,330,34,0,TAU);c.fillStyle=hexA(PAL.metal,.35);c.fill();c.strokeStyle=hexA(PAL.ink,.45);c.stroke();
  const la=S===0?.9:S===1?.9*(1-p):.0;if(la>0)for(const d of [[1,1],[1,-1],[1,0]])for(const s2 of [1,-1])beam(c,X+s2*d[0]*70,330+s2*d[1]*46,X,330,PAL.las,3,la);
  if(S===1&&p<.6)beam(c,X,372,X,330,PAL.las,4,.9);
- if(S===2||S===4){c.lineWidth=2;wave(c,X-34,219,X+34,219,PAL.ac,14,7,T*8)}
- let y,st,sp=5;const e=ss(p);
- if(S===0){y=330;st=-1+e;sp=lerp(22,6,e)}else if(S===1){y=lerp(330,236,e);st=0}else if(S===2){y=lerp(236,202,p);st=.5*e}else if(S===3){y=202-150*4*p*(1-p);st=.5;sp=6+p*5}else if(S===4){y=lerp(202,236,p);st=.5+.5*e;sp=11}else{y=lerp(236,300,e);st=1;sp=12}
+ {const on=S===2||S===4;c.lineWidth=2;wave(c,X-34,219,X+34,219,hexA(PAL.ac,on?1:.4),14,7,T*8)}
+ // one continuous ballistic flight: launched at 1100 units/s against 2200 units/s2, apex 275 units up, back at launch height after 1 s
+ const D=TECH.fountain.durs,e=ss(p);let tau=-1,y=330,st,sp;
+ if(S>0){tau=p*D[S];for(let i=1;i<S;i++)tau+=D[i];y=Math.min(302,330-(1100*tau-1100*tau*tau))}
+ if(S===0){st=-1+e;sp=lerp(22,5,e)}else{st=S===1?0:S===2?.5*p:S===3?.5:S===4?.5+.5*p:1;sp=5+Math.min(tau,1)*7}
+ const gone=S===5?clamp((tau-.99)/.35):0;
  const det=S===5&&Math.abs(y-269)<16;beam(c,X-110,269,X+60,269,PAL.las,3,det?.95:.25);part(c,X+60,254,34,30,PAL.metal2,6);
- for(let i=0;i<34;i++){const g=Math.sqrt(-2*Math.log(rnd(i)*.96+.02)),an=rnd(i+40)*TAU;let s3=S===0?(e>rnd(i+8)?0:-1):st>=1?(rnd(i+9)<.88?1:0):st;ball(c,X+Math.cos(an)*g*sp*.8,y+Math.sin(an)*g*sp*.7,3.6,stCol(s3),det&&s3===1?1.2:0)}
+ for(let i=0;i<34;i++){const g=Math.sqrt(-2*Math.log(rnd(i)*.96+.02)),an=rnd(i+40)*TAU;let s3=S===0?(e>rnd(i+8)?0:-1):st>=1?(rnd(i+9)<.88?1:0):st;c.globalAlpha=1-gone;ball(c,X+Math.cos(an)*g*sp*.8,y+Math.sin(an)*g*sp*.7,3.6,stCol(s3),det&&s3===1?1.2:0)}c.globalAlpha=1;
  if(S===3){const cx=X+62,cy=y;c.beginPath();c.arc(cx,cy,13,0,TAU);c.fillStyle=PAL.pn;c.fill();c.strokeStyle=PAL.sup;c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.sin(T*8)*10,cy-Math.cos(T*8)*10);c.stroke()}
  const L=430;for(const [s2,yy,on] of [['Drift tube: atoms coast here in the dark',90,S===3],['Microwave cavity',224,S===2||S===4],['Detection laser and sensor',274,S===5],['Laser cooling zone',334,S<2]]){c.strokeStyle=hexA(PAL.ink,.3);c.lineWidth=1;c.beginPath();c.moveTo(X+50,yy-4);c.lineTo(L-8,yy-4);c.stroke();txt(c,s2,L,yy,{al:'left',on})}
  if(S===3)txt(c,'About one second between the two pulses',L,116,{al:'left',col:PAL.ink});
- if(S===5)meter(c,X+110,240,56,.2+.68*e,'');txt(c,'up',X-58,60);c.strokeStyle=PAL.dim;c.beginPath();c.moveTo(X-58,120);c.lineTo(X-58,70);c.moveTo(X-63,78);c.lineTo(X-58,70);c.lineTo(X-53,78);c.stroke()},
+ if(S===5)meter(c,X+110,240,56,.88*ss(clamp((tau-.94)/.3)),'');txt(c,'At 1× speed the flight takes its real time, about one second.',L,384,{al:'left'});txt(c,'up',X-58,60);c.strokeStyle=PAL.dim;c.beginPath();c.moveTo(X-58,120);c.lineTo(X-58,70);c.moveTo(X-63,78);c.lineTo(X-58,70);c.lineTo(X-53,78);c.stroke()},
 cell(c,S,p,T,a){
  const e=ss(p),flip=S===2?e:S===3?1:0,pump=S===0?e:1,dark=(1-pump)*.75+flip*.6;
  c.beginPath();c.arc(90,200,26,0,TAU);c.fillStyle=hexA('#ffb347',.9);c.fill();c.strokeStyle=hexA(PAL.ink,.45);c.stroke();
@@ -684,8 +687,9 @@ const scn={cv:$('#scnC'),step:0,play:true,DUR:4.5,pT:0,sT:0,cyc:0,speed:.5};
 function drawScene(T){
  const {c,w,h}=fit(scn.cv);c.clearRect(0,0,w,h);const k=w/800;c.save();c.scale(k,k);SCF=clamp(12.5/k,13,17);
  const d=scn.play?Math.min(.1,T-scn.last)*scn.speed:0;scn.pT+=d;scn.sT+=d;scn.last=T;
- let p=scn.pT/scn.DUR;const t=cur.techs[techI],def=TECH[t.id];
- if(p>=1){p=0;const n=(scn.step+1)%def.steps.length;if(!n)scn.cyc++;setStep(n)}
+ const t=cur.techs[techI],def=TECH[t.id],dur=i=>def.durs?def.durs[i]:scn.DUR;
+ while(scn.pT>=dur(scn.step)){const r=scn.pT-dur(scn.step),n=(scn.step+1)%def.steps.length;if(!n)scn.cyc++;setStep(n);scn.pT=def.durs?r:0}
+ const p=scn.pT/dur(scn.step);
  SCENES[t.id](c,scn.step,p,scn.sT,cur);c.restore()}
 function setStep(i){scn.step=i;scn.pT=0;[...$('#steps').children].forEach((li,j)=>li.classList.toggle('on',j===i))}
 
