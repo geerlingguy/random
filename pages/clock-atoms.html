@@ -499,8 +499,10 @@ function drawAtom(T,dt){
  // incoming light: a broad wave, far wider than the atom, washing over all of it
  if(S.wp>=0){const R=250*sc,wc=a.wave||PAL.ac,dx=Math.cos(.6),dy=Math.sin(.6),pc=lerp(-1.9*R,1.4*R,S.wp/1.25),lam=Math.max(14,a.lam*2.6*sc),wid=R*.75,hit=Math.exp(-((pc/(R*.8))**2));
   const g=c.createRadialGradient(cx,cy,0,cx,cy,R*1.1);g.addColorStop(0,hexA(wc,.26*hit));g.addColorStop(1,hexA(wc,0));c.fillStyle=g;c.beginPath();c.arc(cx,cy,R*1.1,0,TAU);c.fill();
-  c.lineCap='round';const n=Math.ceil(wid*2.2/lam);
-  for(let i=-n;i<=n;i++){const o=i*lam,al=.3*Math.exp(-((o/wid)**2));if(al<.01)continue;const px=cx+dx*(pc+o),py=cy+dy*(pc+o),L=R*1.5;for(const [lw,k] of [[.56,.4],[.3,.55],[.12,.6]]){c.lineWidth=lam*lw;c.strokeStyle=hexA(wc,al*k);c.beginPath();c.moveTo(px-dy*L,py+dx*L);c.quadraticCurveTo(px+dx*lam*.25,py+dy*lam*.25,px+dy*L,py-dx*L);c.stroke()}}}
+  // one linear gradient along the direction of travel: brightness follows a sine, so crests fade smoothly into troughs
+  const span=wid*2.4,x0=cx+dx*(pc-span),y0=cy+dy*(pc-span),lg=c.createLinearGradient(x0,y0,cx+dx*(pc+span),cy+dy*(pc+span)),ns=Math.min(400,Math.ceil(span*2/lam*14));
+  for(let i=0;i<=ns;i++){const o=(i/ns*2-1)*span;lg.addColorStop(i/ns,hexA(wc,.34*Math.exp(-((o/wid)**2))*(.5+.5*Math.cos(o/lam*TAU))))}
+  c.fillStyle=lg;c.fillRect(0,0,w,h)}
  // core electrons
  if(S.core){for(const r of m.rings){const fn=ring(r.u,r.v,r.r,0);path(fn,PAL.e,.3,1);for(let i=0;i<r.n;i++){const p=fn(r.ph+i/r.n*TAU+T*r.w);items.push({z:p[2],d:()=>ball(c,p[0],p[1],Math.max(2,3.9*sc*p[3]),PAL.e,0,far(p[2])*.8)})}}}
  else if(m.coreN){const R=(m.rad[m.rad.length-2]+12)*sc,g=c.createRadialGradient(cx,cy,m.Rn*sc,cx,cy,R);g.addColorStop(0,hexA(PAL.e,.30));g.addColorStop(1,hexA(PAL.e,.03));c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,TAU);c.fill()}
