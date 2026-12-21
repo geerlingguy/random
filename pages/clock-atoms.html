@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Clock Atoms</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Meet the atoms inside atomic clocks: cesium, rubidium, hydrogen, strontium, ytterbium, aluminum and thorium, animated, with what makes each one tick.">
+<meta name="description" content="Animated models of the atoms used in atomic clocks: cesium, rubidium, hydrogen, strontium, ytterbium, aluminum and thorium, with the transition each clock is built on.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="random.jeffgeerling.com">
-<meta property="og:title" content="Clock Atoms"><meta property="og:description" content="Meet the atoms inside atomic clocks: cesium, rubidium, hydrogen, strontium, ytterbium, aluminum and thorium, animated, with what makes each one tick.">
+<meta property="og:title" content="Clock Atoms"><meta property="og:description" content="Animated models of the atoms used in atomic clocks: cesium, rubidium, hydrogen, strontium, ytterbium, aluminum and thorium, with the transition each clock is built on.">
 <meta property="og:url" content="https://random.jeffgeerling.com/clock-atoms.html"><meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -137,14 +137,14 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
  .wrap{padding:14px 12px 50px}
 }
 </style></head><body>
-<header><h1><a class="crumb" href="https://random.jeffgeerling.com/">random</a><span class="crumb"> / </span>Clock Atoms</h1><p>The atoms inside atomic clocks, and what makes each one tick</p></header>
+<header><h1><a class="crumb" href="https://random.jeffgeerling.com/">random</a><span class="crumb"> / </span>Clock Atoms</h1><p>The atoms used in atomic clocks and the transitions that set their frequency</p></header>
 <div class="app">
 <nav id="atoms" aria-label="Choose an atom"></nav>
 <main>
  <div class="tabs" role="tablist" aria-label="Views">
   <button class="tab" role="tab" id="t-atom" data-tab="atom" aria-controls="p-atom">The atom</button>
-  <button class="tab" role="tab" id="t-tick" data-tab="tick" aria-controls="p-tick">The tick, and the clock</button>
-  <button class="tab" role="tab" id="t-facts" data-tab="facts" aria-controls="p-facts">Fun facts and sources</button>
+  <button class="tab" role="tab" id="t-tick" data-tab="tick" aria-controls="p-tick">Transition and clock</button>
+  <button class="tab" role="tab" id="t-facts" data-tab="facts" aria-controls="p-facts">Facts and sources</button>
  </div>
 
  <section class="panel" id="p-atom" role="tabpanel" aria-labelledby="t-atom">
@@ -154,15 +154,15 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
    <div class="hud" id="legend">
     <span><i style="background:var(--pr)"></i>Proton</span><span><i style="background:var(--ne)"></i>Neutron</span>
     <span><i style="background:#5b9fb5"></i>Electron</span>
-    <span><i style="background:var(--lo)"></i>Clock part, lower state</span><span><i style="background:var(--up)"></i>Clock part, upper state</span>
+    <span><i style="background:var(--lo)"></i>Clock electron or nucleus, lower state</span><span><i style="background:var(--up)"></i>Clock electron or nucleus, upper state</span>
     <span id="lgW"><i id="lgWi"></i><span id="lgWt"></span></span>
    </div>
    <div class="hud" id="ctl">
-    <button class="chip go" id="flip">Flip it</button>
-    <button class="chip" id="auto" aria-pressed="true">Keep ticking</button>
+    <button class="chip go" id="flip">Send a pulse</button>
+    <button class="chip" id="auto" aria-pressed="true">Repeat</button>
     <button class="chip" id="core" aria-pressed="true">Show inner electrons</button>
-    <button class="chip" id="spin" aria-pressed="true">Turn</button>
-    <span class="sp"></span><small>Drag to turn the atom</small>
+    <button class="chip" id="spin" aria-pressed="true">Rotate</button>
+    <span class="sp"></span><small>Drag to rotate</small>
    </div>
   </div>
   <aside id="info"></aside>
@@ -172,16 +172,16 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
   <div class="card"><div class="two">
    <div><span class="tag" id="tkTag"></span><h2 class="t" id="tkH"></h2><div id="tkText"></div></div>
    <div><table class="kv" id="tkNums" style="margin-top:0"></table>
-    <div class="flag info"><b>An atom isn't a clock by itself</b>The atom is a tuning fork. A clock shines microwaves or laser light at it, and the atom only responds when the frequency is exactly right. Electronics keep the light on that sweet spot and count its waves. Those counted waves are the ticks.</div></div>
+    <div class="flag info"><b>The atom is a reference, not a clock</b>The atom works like a tuning fork. A clock applies microwaves or laser light to it, and the atom responds only when the frequency is exactly right. Electronics hold the radiation at that frequency and count its cycles. Those counted cycles are the ticks.</div></div>
   </div></div>
 
   <div class="card">
-   <h3 id="mcH">How a clock gets it to tick</h3>
+   <h3 id="mcH">How a clock drives the transition</h3>
    <div class="chips" id="techs"></div>
    <p id="mcBlurb"></p>
    <div class="machine">
     <div><div class="scn"><canvas id="scnC" aria-label="Animated diagram of the clock's steps"></canvas></div>
-     <div class="chips" style="margin:8px 0 0"><button class="chip" id="scPP">Pause</button><label class="spd">Speed <input type="range" id="scSp" min="0.1" max="2" step="0.05" value="0.5" aria-label="Animation speed"><output id="scSpO" class="mono">0.5×</output></label><span class="sub" style="flex-basis:100%">Cyan atoms are in the lower state, yellow in the upper state, purple in both at once.</span></div></div>
+     <div class="chips" style="margin:8px 0 0"><button class="chip" id="scPP">Pause</button><label class="spd">Speed <input type="range" id="scSp" min="0.1" max="2" step="0.05" value="0.5" aria-label="Animation speed"><output id="scSpO" class="mono">0.5×</output></label><span class="sub" style="flex-basis:100%">Cyan atoms are in the lower state, yellow in the upper state, and purple in a mix of both.</span></div></div>
     <div><ol class="steps" id="steps"></ol></div>
    </div>
    <table class="kv" id="mcNums" style="max-width:720px"></table>
@@ -189,20 +189,20 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
   </div>
 
   <div class="card"><div class="two">
-   <div><h3>Tune it yourself</h3>
-    <p>Drag the slider to change the frequency of the <span id="tuW"></span> hitting the atoms. Near the right frequency, atoms flip. A little off, and almost none do. A real clock does this all day: it checks slightly low and slightly high, and nudges itself toward the middle of the peak.</p>
+   <div><h3>Finding the resonance</h3>
+    <p>Drag the slider to change the frequency of the <span id="tuW"></span> hitting the atoms. Near the correct frequency the atoms change state. Slightly off, almost none do. A clock does this continuously: it measures slightly below and slightly above the resonance and steers itself toward the center of the peak.</p>
     <p class="sub" id="tuNote"></p></div>
    <div class="widget">
     <div class="big"><output id="tuP"></output><span id="tuOff"></span></div>
     <canvas id="tuC" height="170"></canvas>
     <input type="range" id="tuS" min="-3" max="3" step="0.01" value="1.4" aria-label="Frequency offset">
-    <div class="chips" style="margin:2px 0 0"><button class="chip" id="tuLock">Let the clock lock on</button></div>
+    <div class="chips" style="margin:2px 0 0"><button class="chip" id="tuLock">Lock to the peak</button></div>
    </div>
   </div></div>
 
   <div class="card">
-   <h3>Where this tick sits</h3>
-   <p>A faster tick cuts every second into more slices, like a ruler with finer marks. Microwave atoms tick billions of times a second. Optical atoms tick hundreds of trillions of times, in visible or ultraviolet light. Hover over a range (or tap it) to expand it, and select any atom on the scale.</p>
+   <h3>Position in the spectrum</h3>
+   <p>A higher frequency divides each second more finely, like a ruler with closer marks. Microwave transitions run at billions of cycles per second. Optical transitions run at hundreds of trillions, in visible or ultraviolet light. Hover over a range (or tap it) to expand it, and select any atom on the scale.</p>
    <canvas id="rulC" height="170" style="display:block;width:100%"></canvas>
   </div>
  </div></div></section>
@@ -210,13 +210,13 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
  <section class="panel" id="p-facts" role="tabpanel" aria-labelledby="t-facts"><div class="scroll"><div class="wrap">
   <div><span class="tag" id="fxTag"></span><h2 class="t" id="fxH"></h2></div>
   <div class="fgrid" id="fgrid"></div>
-  <div class="card"><h3>All the clock atoms, side by side</h3>
-   <div class="tbl"><table><thead><tr><th>Atom</th><th>What flips</th><th>Ticks per second (Hz)</th><th>Light</th><th>Usual clock</th><th>How good</th></tr></thead><tbody id="cmp"></tbody></table></div>
-   <p class="sub" style="margin:10px 0 0">"One second in N years" is the published systematic uncertainty turned into everyday words. No clock has run that long. For scale, the universe is about 13.8 billion years old.</p></div>
-  <div class="card"><h3>Go deeper on this site</h3><div class="more">
+  <div class="card"><h3>Comparison of the clock atoms</h3>
+   <div class="tbl"><table><thead><tr><th>Atom</th><th>Transition</th><th>Frequency (Hz)</th><th>Radiation</th><th>Clock type</th><th>Performance</th></tr></thead><tbody id="cmp"></tbody></table></div>
+   <p class="sub" style="margin:10px 0 0">"One second in N years" restates the published systematic uncertainty in everyday terms. No clock has run that long. For comparison, the universe is about 13.8 billion years old.</p></div>
+  <div class="card"><h3>Related pages on this site</h3><div class="more">
    <a class="btn" href="nist-f4.html">NIST-F4 cesium fountain, in 3D</a><a class="btn" href="nist-7.html">NIST-7 cesium beam, in 3D</a><a class="btn" href="rubidium-fountain.html">USNO rubidium fountain, in 3D</a><a class="btn" href="clock-stability-lab.html">Clock Stability Lab</a></div></div>
   <div class="card"><h3>Sources</h3><ol class="refs" id="refs"></ol>
-   <div class="flag"><b>Simplified on purpose</b>This page trades precision for clarity. Electrons are drawn as balls on tracks, "spin" as a little arrow, and transitions as clean flips and hops. The frequencies, dates and performance numbers are the real ones from the sources above. The pictures are cartoons.</div></div>
+   <div class="flag"><b>Deliberate simplifications</b>This page favors clarity over rigor. Electrons are drawn as particles on fixed orbits, spin as an arrow, and transitions as discrete flips and jumps. The frequencies, dates and performance figures are taken from the sources above. The illustrations are schematic.</div></div>
  </div></div></section>
 </main>
 </div>
@@ -251,178 +251,178 @@ const cite=(...n)=>'<sup>'+n.map(i=>`<a href="#r${i}" data-ref="${i}">${i}</a>`)
 
 /* ---------- how each kind of clock works ---------- */
 const TECH={
-fountain:{name:'Fountain',blurb:'A fountain cools a ball of atoms until they barely move, tosses the ball straight up through a microwave cavity, and lets gravity bring it back down through the same cavity about a second later. The long gap between the two passes is what makes it so sharp.',steps:[
- ['Cool and gather','Six laser beams slow millions of atoms to a crawl and collect them into a ball a few millionths of a degree above absolute zero.'],
- ['Toss','The lasers give the ball a gentle upward push, then switch off. From here on the atoms fly in the dark.'],
- ['First nudge','On the way up, the ball passes through a microwave cavity. The microwaves put every atom halfway between the two clock states.'],
- ['Up and back down','For about a second the atoms coast up and fall back. Inside each atom, an internal "stopwatch" runs at the atom\'s own frequency.'],
- ['Second nudge','Falling through the same cavity, the atoms get a second dose. If the microwaves kept perfect time with the atoms, the flip completes.'],
- ['Count the flips','A laser makes the atoms glow, and a detector counts how many flipped. More flips means the microwaves are closer to the right frequency.']]},
-beam:{name:'Beam',blurb:'The original atomic clock design. Atoms boil out of an oven and fly down a long tube at hundreds of meters per second, passing through two microwave zones on the way. It works, but the atoms only spend a few thousandths of a second between the zones.',steps:[
- ['Boil','An oven heats the metal to a vapor. Atoms stream out through a small hole in a thin beam.'],
- ['Sort','A magnet or a laser makes sure all the atoms entering the tube start in the same clock state.'],
- ['First nudge','The first microwave zone puts each atom halfway between the two clock states.'],
- ['Coast','The atoms fly through an empty, shielded tube. In NIST-7 this took about 7 milliseconds.'],
- ['Second nudge','A second microwave zone, fed by the same signal, finishes the flip if the frequency is right.'],
- ['Count the flips','A laser lights up the flipped atoms and a detector measures the glow. Electronics tune the microwaves to keep the glow at its peak.']]},
-cell:{name:'Vapor cell',blurb:'The small, cheap, tough way to do it. A thimble of warm vapor sits in a glass cell, with light shining through it. No vacuum pumps, no launching, nothing to aim. This is the kind of atomic clock that flies on GPS satellites.',steps:[
- ['Shine','Light tuned to the atoms pushes them all into one clock state. Once they are there, they stop absorbing the light, so the cell turns clear and the detector sees a bright beam.'],
- ['Add microwaves','A microwave signal fills the cavity around the cell. If its frequency is off, nothing happens. The beam stays bright.'],
- ['Hit the right note','At exactly the right frequency the atoms flip back. Now they can soak up light again, so the cell darkens and the detector sees a dip.'],
- ['Hold the dip','Electronics steer a quartz oscillator to keep the beam at its darkest. The quartz is now locked to the atoms, and its output is the clock signal.']]},
-maser:{name:'Hydrogen maser',blurb:'Every other clock on this page shines something at the atoms and watches how they respond. A maser is different: the atoms themselves give off the microwave signal, and the clock simply listens.',steps:[
- ['Split','Hydrogen gas is molecules, two atoms stuck together. An electric discharge (it glows pink) tears them into single atoms.'],
- ['Sort','A magnet steers atoms in the upper clock state into the storage bulb and throws the lower-state atoms away.'],
- ['Store','The atoms bounce around a Teflon-coated quartz bulb for about a second. The coating lets them bounce without disturbing their state.'],
- ['Sing','As atoms drop to the lower state they each give off a tiny puff of microwaves at 1.42 GHz. One atom\'s puff triggers the next, and the cavity fills with a steady, pure tone.'],
- ['Listen','An antenna picks up that tone, a billionth of a milliwatt or less, and a quartz oscillator is locked to it.']]},
-lattice:{name:'Optical lattice',blurb:'Lattice clocks hold thousands of cold, neutral atoms in an "egg carton" made of laser light, then probe them all at once with an extremely pure laser. Thousands of atoms at once means a clean answer fast.',steps:[
- ['Cool','Lasers slow a hot beam of atoms and gather a cloud just millionths of a degree above absolute zero.'],
- ['Trap in light','A laser beam reflected back on itself makes a stack of bright pancakes. Atoms settle into them and stay put, so their motion can\'t blur the tick.'],
- ['Clock laser','A very steady laser shines along the stack. If its color is exactly right, atoms jump to the upper state.'],
- ['Take a picture','A flash of light makes the atoms that did not jump glow, and a camera counts them. That tells you what fraction jumped.'],
- ['Steer and count','The laser is nudged toward the color where the most atoms jump. A frequency comb then gears that light down into an electronic signal you can count.']]},
-ion:{name:'Single ion trap',blurb:'Remove one electron from an atom and it has an electric charge, so electric fields can hold it. An ion clock holds a single atom nearly motionless in a vacuum, sometimes for weeks, and asks it the same question over and over.',steps:[
- ['Catch one ion','Electrodes flip their voltage millions of times a second. The ion can never escape in any direction for long, so it hovers in the middle.'],
- ['Laser-cool it','A cooling laser takes away the ion\'s motion until it sits almost perfectly still.'],
- ['Clock laser','The cooling light goes off and a very steady laser gives the ion one pulse. It either jumps to the upper state or it doesn\'t.'],
- ['Did it jump?','The cooling laser comes back on. If the ion glows, it stayed put. If it stays dark, it jumped. You can see this with a camera: one atom, on or off.'],
- ['Repeat and steer','One answer isn\'t much. Hundreds of tries give a fraction, and the laser is nudged to keep that fraction at its peak.']]},
-qlogic:{name:'Quantum logic ion trap',blurb:'Aluminum ions make superb clocks but are nearly impossible to cool or read with lasers directly. So the clock traps a helper ion next to it. The two repel each other like balls joined by a spring, and the helper does the cooling and the reading.',steps:[
- ['Trap a pair','One aluminum ion and one magnesium ion sit side by side in the same trap, pushing on each other.'],
- ['Cool the helper','Lasers cool the magnesium ion. Because the two are tied together, the aluminum ion cools down too.'],
- ['Clock laser','An ultraviolet laser gives the aluminum ion one pulse, up to a full second long. It either jumps or it doesn\'t.'],
- ['Pass the note','Laser pulses turn aluminum\'s answer into a tiny shared rocking motion of the pair, then turn that motion into a change in the magnesium ion.'],
- ['Read the helper','Magnesium glows or stays dark, and that reveals what aluminum did. Then the whole thing repeats.']]},
-crystal:{name:'Doped crystal',blurb:'A nucleus is buried deep inside its atom, shielded by all its electrons. That means thorium nuclei can sit inside a solid, clear crystal and still keep their tick. No trap, no vacuum chamber full of floating atoms, and trillions of nuclei at once.',steps:[
- ['Grow a crystal','A clear calcium fluoride crystal is grown with a pinch of thorium-229 mixed in.'],
- ['Make the light','No ordinary laser reaches 148 nm. Infrared laser light is converted in xenon gas into deep ultraviolet, with a frequency comb to measure it.'],
- ['Shine','The ultraviolet light passes through the crystal. If the color is right, some of the thorium nuclei jump to their excited state.'],
- ['Wait and watch','The laser goes off. Over the next several minutes the excited nuclei drop back, each giving off one ultraviolet photon, and a detector counts them.'],
- ['Tune and compare','Repeating at slightly different colors traces out the peak. Its frequency was measured against a strontium clock.']]}
+fountain:{name:'Fountain',blurb:'A fountain laser-cools a cloud of atoms, launches it upward through a microwave cavity, and lets gravity return it through the same cavity about one second later. The long interval between the two passes gives a very narrow resonance.',steps:[
+ ['Cool and collect','Six laser beams slow millions of atoms and collect them into a cloud a few millionths of a degree above absolute zero.'],
+ ['Launch','The lasers push the cloud upward, then switch off. From here the atoms travel in the dark.'],
+ ['First microwave pulse','On the way up, the cloud passes through a microwave cavity. The pulse puts each atom in an equal mix of the two clock states.'],
+ ['Free flight','For about one second the atoms rise and fall. During that time each atom\'s internal state evolves at the atom\'s own frequency.'],
+ ['Second microwave pulse','The atoms fall back through the same cavity. If the microwave frequency matched the atoms throughout the flight, the transition completes.'],
+ ['Detect','A laser makes the atoms fluoresce, and a detector measures the fraction that changed state. A larger fraction means the microwaves are closer to resonance.']]},
+beam:{name:'Beam',blurb:'The original atomic clock design. Atoms leave an oven and travel down a tube at hundreds of meters per second, passing through two microwave zones. The atoms spend only a few milliseconds between the zones, which limits the precision.',steps:[
+ ['Vaporize','An oven heats the metal to a vapor. Atoms leave through a small hole as a narrow beam.'],
+ ['Prepare','A magnet or a laser ensures that all atoms entering the tube start in the same clock state.'],
+ ['First microwave pulse','The first microwave zone puts each atom in an equal mix of the two clock states.'],
+ ['Drift','The atoms cross an empty, magnetically shielded tube. In NIST-7 this took about 7 milliseconds.'],
+ ['Second microwave pulse','A second zone, fed by the same signal, completes the transition if the frequency is correct.'],
+ ['Detect','A laser makes the atoms that changed state fluoresce, and a detector measures the light. Electronics adjust the microwave frequency to keep that signal at its maximum.']]},
+cell:{name:'Vapor cell',blurb:'The compact, inexpensive and rugged design. A small amount of warm vapor is sealed in a glass cell with light passing through it. It needs no vacuum pumps and no laser cooling. This is the type of atomic clock carried on GPS satellites.',steps:[
+ ['Optical pumping','Light tuned to the atoms moves them all into one clock state. Atoms in that state no longer absorb the light, so the cell becomes transparent and the detector sees a bright beam.'],
+ ['Apply microwaves','A microwave signal fills the cavity around the cell. If its frequency is off resonance, nothing changes and the beam stays bright.'],
+ ['On resonance','At the correct frequency the atoms return to the other state and absorb light again. The cell darkens and the detector sees a dip.'],
+ ['Lock','Electronics steer a quartz oscillator to keep the transmitted light at its minimum. The oscillator is then locked to the atoms, and its output is the clock signal.']]},
+maser:{name:'Hydrogen maser',blurb:'The other clocks on this page apply radiation to the atoms and measure the response. A maser works the other way: the atoms emit the microwave signal themselves, and the clock detects it.',steps:[
+ ['Dissociate','Hydrogen gas consists of two-atom molecules. An electric discharge, which glows pink, splits them into single atoms.'],
+ ['Select','A magnet directs atoms in the upper clock state into the storage bulb and deflects atoms in the lower state away.'],
+ ['Store','The atoms move around a Teflon-coated quartz bulb for about one second. The coating lets them strike the wall without disturbing their state.'],
+ ['Emit','As atoms drop to the lower state, each emits microwaves at 1.42 GHz. That radiation stimulates other atoms to emit in step, and a steady signal builds up in the cavity.'],
+ ['Detect','An antenna picks up the signal, which is a billionth of a milliwatt or less, and a quartz oscillator is locked to it.']]},
+lattice:{name:'Optical lattice',blurb:'A lattice clock holds thousands of cold, neutral atoms in a grid of laser light and probes them all at once with a very stable laser. Measuring thousands of atoms together gives a precise result quickly.',steps:[
+ ['Cool','Lasers slow a hot beam of atoms and collect a cloud a few millionths of a degree above absolute zero.'],
+ ['Load the lattice','A laser beam reflected back on itself forms a stack of thin, bright layers. Atoms are held in the layers, so their motion does not broaden the resonance.'],
+ ['Clock laser','A very stable laser shines along the stack. If its frequency is correct, atoms move to the upper state.'],
+ ['Image the atoms','A pulse of light makes the atoms that stayed in the lower state fluoresce, and a camera counts them. This gives the fraction that made the transition.'],
+ ['Steer and count','The laser is adjusted toward the frequency where the most atoms make the transition. A frequency comb then divides that optical frequency down to an electronic signal that can be counted.']]},
+ion:{name:'Single ion trap',blurb:'An atom with one electron removed carries an electric charge, so electric fields can hold it. An ion clock holds a single atom nearly motionless in a vacuum, sometimes for weeks, and measures it repeatedly.',steps:[
+ ['Trap one ion','The electrode voltages reverse millions of times per second. The ion is pushed back toward the center from every direction, so it stays in the middle.'],
+ ['Laser cooling','A cooling laser removes the ion\'s motion until it is almost at rest.'],
+ ['Clock laser','The cooling light is switched off and a very stable laser applies one pulse. The ion either moves to the upper state or stays where it is.'],
+ ['Read the state','The cooling laser is switched back on. An ion in the lower state fluoresces. An ion in the upper state stays dark. A camera can see this from a single atom.'],
+ ['Repeat and steer','One measurement gives only a yes or a no. Hundreds of repetitions give a fraction, and the laser is adjusted to keep that fraction at its maximum.']]},
+qlogic:{name:'Quantum logic ion trap',blurb:'Aluminum ions have an excellent clock transition but cannot practically be cooled or read out with lasers. The clock therefore traps a second ion beside it. The two repel each other and move as a coupled pair, and the second ion handles the cooling and the readout.',steps:[
+ ['Trap a pair','One aluminum ion and one magnesium ion sit side by side in the same trap, each repelling the other.'],
+ ['Cool the partner','Lasers cool the magnesium ion. Because the two ions are coupled, the aluminum ion is cooled as well.'],
+ ['Clock laser','An ultraviolet laser applies one pulse to the aluminum ion, up to one second long. The ion either makes the transition or does not.'],
+ ['Transfer the state','Laser pulses map the aluminum ion\'s state onto a shared motion of the pair, then map that motion onto the state of the magnesium ion.'],
+ ['Read the partner','The magnesium ion fluoresces or stays dark, which reveals the state of the aluminum ion. The cycle then repeats.']]},
+crystal:{name:'Doped crystal',blurb:'A nucleus sits deep inside its atom, shielded by the electrons around it. Thorium nuclei can therefore be embedded in a transparent solid crystal and still keep a well-defined transition. This needs no trap, and a single crystal holds trillions of nuclei.',steps:[
+ ['Grow a crystal','A transparent calcium fluoride crystal is grown with a small amount of thorium-229 added.'],
+ ['Generate the light','No ordinary laser reaches 148 nm. Infrared laser light is converted in xenon gas to vacuum-ultraviolet light, and a frequency comb measures its frequency.'],
+ ['Excite','The ultraviolet light passes through the crystal. If its frequency is correct, some of the thorium nuclei move to the excited state.'],
+ ['Detect the decay','The laser is switched off. Over several minutes the excited nuclei return to the ground state, each emitting one ultraviolet photon, and a detector counts them.'],
+ ['Scan and compare','Repeating the measurement at slightly different frequencies traces out the resonance. Its frequency was measured against a strontium clock.']]}
 };
 
 /* ---------- the atoms ---------- */
 const ATOMS=[
 {id:'cs',group:'Microwave clocks',sym:'Cs',A:133,name:'Cesium-133',tag:'Defines the second',Z:55,N:78,shells:[2,8,18,18,8,1],kind:'flip',spin:1,
  f:'9 192 631 770',fn:9192631770,exact:true,light:'Microwaves',wave:null,lam:46,
- st:['F = 3: electron and nucleus magnets opposed','F = 4: electron and nucleus magnets lined up'],
- line:'Stable. Not radioactive.',
- why:['It has one lonely outer electron. Everything inside is paired up and cancels out, so the atom behaves like one simple magnet beside another.','All natural cesium is cesium-133. Every atom in the oven is identical.','The atoms are heavy and slow, and the tick is fast for a microwave atom, so 1950s electronics could already measure it well.'],
- tick:['The outer electron is a tiny magnet. So is the nucleus. They can point the same way or opposite ways, and the two arrangements differ by a very small, very exact amount of energy.','Microwaves at exactly 9,192,631,770 cycles per second flip the electron from one arrangement to the other. Since 1967 that number has been the definition of the second.'+cite(1,21)],
+ st:['F = 3: electron and nuclear magnets opposed','F = 4: electron and nuclear magnets aligned'],
+ line:'Stable, not radioactive.',
+ why:['It has a single outer electron. The inner electrons are paired and their magnetism cancels, so the atom behaves as one electron magnet beside one nuclear magnet.','All natural cesium is cesium-133, so every atom in the clock is identical.','The atoms are heavy and therefore slow, and the transition frequency is high for a microwave transition. Electronics of the 1950s could already measure it well.'],
+ tick:['The outer electron acts as a small magnet, and so does the nucleus. The two can point the same way or opposite ways, and the two arrangements differ by a small, precisely fixed amount of energy.','Microwaves at exactly 9,192,631,770 cycles per second move the electron from one arrangement to the other. Since 1967 that number has defined the second.'+cite(1,21)],
  techs:[{id:'fountain',lw:1,probe:'about 1 second',ex:'NIST-F4 and about a dozen others worldwide',link:['nist-f4.html','Walk through NIST-F4 in 3D']},{id:'beam',lw:65,probe:'about 7 milliseconds',ex:'NBS-1 to NIST-7, and commercial cesium clocks',link:['nist-7.html','Walk through NIST-7 in 3D']}],
  best:{u:2.2e-16,who:'NIST-F4',c:[3,4]},
- facts:[['The definition of the second','Since 1967, one second has been <a href="https://bipm.org/en/si-base-units/second">defined by the BIPM</a> as exactly 9,192,631,770 ticks of cesium-133. Before that, the second was a fraction of the year.'+cite(1,21)],
-  ['One second in 140 million years','NIST-F4, the newest US cesium fountain, is good to 2.2 parts in 10 quadrillion.'+cite(3,4)],
-  ['Not the scary cesium','Cesium-133 is the only stable isotope, and it makes up all natural cesium. The radioactive one from reactor accidents is cesium-137.'+cite(5)],
-  ['Melts in your hand','Cesium metal melts at 28 °C (83 °F) and reacts violently with water. A clock only holds a few grams, sealed in vacuum.'+cite(5)],
-  ['A clock on a chip','Chip-scale atomic clocks, first sold in 2011, squeeze a vapor cell into something the size of a matchbox. More than 100,000 have been sold.'+cite(7)],
-  ['Retirement is planned','Optical clocks now beat cesium by a wide margin. In October 2026 the world\'s metrology conference voted to prepare a new definition of the second for adoption in 2030.'+cite(18,19)]]},
-{id:'rb',group:'Microwave clocks',sym:'Rb',A:87,name:'Rubidium-87',tag:'The everyday workhorse',Z:37,N:50,shells:[2,8,18,8,1],kind:'flip',spin:1,
+ facts:[['The definition of the second','Since 1967, one second has been <a href="https://bipm.org/en/si-base-units/second">defined by the BIPM</a> as exactly 9,192,631,770 cycles of the cesium-133 transition. Before that, the second was defined as a fraction of the year.'+cite(1,21)],
+  ['One second in 140 million years','NIST-F4, the newest US cesium fountain, has an uncertainty of 2.2 parts in 10 quadrillion.'+cite(3,4)],
+  ['A stable isotope','Cesium-133 is the only stable isotope of cesium and makes up all natural cesium. The radioactive isotope associated with reactor accidents is cesium-137.'+cite(5)],
+  ['A reactive metal','Cesium metal melts at 28 °C (83 °F) and reacts violently with water. A clock holds only a few grams, sealed under vacuum.'+cite(5)],
+  ['Chip-scale clocks','Chip-scale atomic clocks, first sold in 2011, fit a vapor cell into a package about the size of a matchbox. More than 100,000 have been sold.'+cite(7)],
+  ['A planned successor','Optical clocks now outperform cesium by a wide margin. In October 2026 the General Conference on Weights and Measures resolved to prepare a new definition of the second for adoption in 2030.'+cite(18,19)]]},
+{id:'rb',group:'Microwave clocks',sym:'Rb',A:87,name:'Rubidium-87',tag:'The most widely used',Z:37,N:50,shells:[2,8,18,8,1],kind:'flip',spin:1,
  f:'6 834 682 610.904 312 6',fn:6834682610.9043126,light:'Microwaves',wave:null,lam:54,
- st:['F = 1: electron and nucleus magnets opposed','F = 2: electron and nucleus magnets lined up'],
- line:'Very slightly radioactive: half-life about 49 billion years.',
- why:['Same recipe as cesium, one row up the periodic table: one outer electron beside a magnetic nucleus.','It works well as a warm vapor in a small glass cell, so the clock can be small, cheap and tough.','Cold rubidium atoms disturb each other far less than cesium atoms do when they collide, which helps a fountain run steadily for years.'],
- tick:['Rubidium ticks the same way cesium does. The outer electron\'s magnet flips relative to the nucleus, just at a different frequency: about 6.83 billion times a second.','It isn\'t the official definition, but it is so well measured that it is an approved stand-in, a "secondary representation of the second".'+cite(1)],
+ st:['F = 1: electron and nuclear magnets opposed','F = 2: electron and nuclear magnets aligned'],
+ line:'Very weakly radioactive, with a half-life of about 49 billion years.',
+ why:['It has the same structure as cesium, one row up the periodic table: a single outer electron beside a magnetic nucleus.','It works well as a warm vapor in a small glass cell, so the clock can be compact, inexpensive and rugged.','Cold rubidium atoms shift each other\'s frequency far less than cesium atoms do when they collide, which helps a fountain run steadily for years.'],
+ tick:['Rubidium works the same way as cesium. The outer electron\'s magnet reverses relative to the nucleus, at a different frequency: about 6.83 billion cycles per second.','It is not the official definition, but it is measured well enough to be an approved alternative, a "secondary representation of the second".'+cite(1)],
  techs:[{id:'cell',lw:400,lwT:'a few hundred Hz',probe:'continuous',ex:'GPS satellites, cell towers, lab instruments'},{id:'fountain',lw:1,probe:'about 1 second',ex:'The U.S. Naval Observatory\'s rubidium fountains',link:['rubidium-fountain.html','Walk through a USNO rubidium fountain in 3D']}],
- best:{t:'Cell clocks drift a few nanoseconds a day',c:[7]},
- facts:[['The clock in the sky','Every current GPS satellite keeps time with rubidium clocks. Your phone\'s location depends on them.'+cite(7)],
-  ['A few nanoseconds a day','That is how much a good rubidium cell clock drifts. Not record-setting, but plenty for a clock the size of a paperback.'+cite(7)],
-  ['Technically radioactive','Rubidium-87 has a half-life of about 49 billion years, more than three times the age of the universe. It is 28% of all natural rubidium, including the rubidium in your body.'+cite(5)],
-  ['Official understudy','Rubidium-87 was the first atom approved as a secondary representation of the second.'+cite(1,2)],
-  ['Fountains that never stop','The U.S. Naval Observatory runs rubidium fountains around the clock as part of its master clock. Cesium fountains are usually run in sessions.'+cite(20)]]},
-{id:'h',group:'Microwave clocks',sym:'H',A:1,name:'Hydrogen',tag:'The maser that sings',Z:1,N:0,shells:[1],kind:'flip',spin:1,
+ best:{t:'Cell clocks drift a few nanoseconds per day',c:[7]},
+ facts:[['The clocks on GPS','Every current GPS satellite keeps time with rubidium clocks. Satellite positioning depends on them.'+cite(7)],
+  ['A few nanoseconds a day','That is the typical drift of a good rubidium cell clock. It is far from a record, but ample for a clock the size of a paperback.'+cite(7)],
+  ['Weakly radioactive','Rubidium-87 has a half-life of about 49 billion years, more than three times the age of the universe. It makes up 28% of natural rubidium, including the rubidium in the human body.'+cite(5)],
+  ['Secondary representation','Rubidium-87 was the first transition approved as a secondary representation of the second.'+cite(1,2)],
+  ['Continuous fountains','The U.S. Naval Observatory runs rubidium fountains continuously as part of its master clock. Cesium fountains are usually run in sessions.'+cite(20)]]},
+{id:'h',group:'Microwave clocks',sym:'H',A:1,name:'Hydrogen',tag:'The atoms emit the signal',Z:1,N:0,shells:[1],kind:'flip',spin:1,
  f:'1 420 405 751.768',fn:1420405751.768,light:'Microwaves',wave:null,lam:78,
- st:['F = 0: electron and proton magnets opposed','F = 1: electron and proton magnets lined up'],
+ st:['F = 0: electron and proton magnets opposed','F = 1: electron and proton magnets aligned'],
  line:'Stable. The most common atom in the universe.',
- why:['It is the simplest atom there is: one proton, one electron, nothing else to complicate things.','Sort the atoms into the upper state and they give the energy back as microwaves, all by themselves. No probing needed.','That signal is extremely steady from one second to the next, which is exactly what you want from a clock that has to run nonstop.'],
- tick:['One electron, one proton, both tiny magnets. Lined up, they have slightly more energy than when opposed. When the electron flips to the opposed arrangement, the atom gives off a microwave at about 1.42 billion cycles per second.','A hydrogen maser collects that faint glow from trillions of atoms at once. It is less accurate than cesium over months, but steadier over hours and days, so masers are the clocks that actually run around the clock at national labs.'+cite(7,8)],
+ why:['It is the simplest atom: one proton and one electron.','Atoms prepared in the upper state release that energy as microwaves without being probed.','The resulting signal is very stable from one second to the next, which suits a clock that must run continuously.'],
+ tick:['The electron and the proton each act as a small magnet. Aligned, they have slightly more energy than when opposed. When the electron reverses to the opposed arrangement, the atom emits a microwave at about 1.42 billion cycles per second.','A hydrogen maser collects that weak emission from trillions of atoms at once. It is less accurate than cesium over months but more stable over hours and days, so masers are the clocks that run continuously at national laboratories.'+cite(7,8)],
  techs:[{id:'maser',lw:1,probe:'about 1 second in the bulb',ex:'The masers behind UTC(NIST), radio telescopes, Galileo satellites'}],
- best:{t:'Superb over a day, drifts over weeks',c:[8]},
- facts:[['The only clock that sings','A maser is the only kind of atomic clock where the atoms produce the signal themselves, by stimulated emission. "Maser" is the microwave ancestor of the word "laser".'+cite(7)],
-  ['The flywheel of official time','Labs like NIST keep official time with groups of hydrogen masers that never stop. Cesium fountains check the masers and correct them.'+cite(3,7)],
-  ['Steady, then drifty','A maser holds about one part in a quadrillion over a day. Over weeks its cavity slowly changes and cesium wins.'+cite(8)],
-  ['The 21 centimeter line','This same flip is how radio astronomers map hydrogen gas across the galaxy. The wave is 21 cm long.'],
+ best:{t:'Very stable over a day, drifts over weeks',c:[8]},
+ facts:[['A clock that emits its own signal','A maser is the only type of atomic clock in which the atoms produce the signal themselves, by stimulated emission. The maser is the microwave predecessor of the laser.'+cite(7)],
+  ['The flywheel of official time','Laboratories such as NIST keep official time with groups of hydrogen masers that run continuously. Cesium fountains measure the masers and correct them.'+cite(3,7)],
+  ['Stable short term, drifting long term','A maser holds about one part in a quadrillion over a day. Over weeks its cavity slowly changes, and cesium is the better reference.'+cite(8)],
+  ['The 21 centimeter line','Radio astronomers use this same transition to map hydrogen gas across the galaxy. Its wavelength is 21 cm.'],
   ['Masers in orbit','Europe\'s Galileo navigation satellites carry hydrogen masers alongside rubidium clocks.'+cite(7)]]},
-{id:'sr',group:'Optical clocks',sym:'Sr',A:87,name:'Strontium-87',tag:'Thousands of atoms in a light trap',Z:38,N:49,shells:[2,8,18,8,2],kind:'pair',spin:1,
+{id:'sr',group:'Optical clocks',sym:'Sr',A:87,name:'Strontium-87',tag:'Thousands of atoms held in light',Z:38,N:49,shells:[2,8,18,8,2],kind:'pair',spin:1,
  f:'429 228 004 229 872.99',fn:429228004229872.99,light:'Red laser light',wave:'#ff3b22',lam:15,
- st:['Ground state: two outer electrons paired up','Excited state: one electron hopped out and flipped'],
- line:'Stable. The radioactive one from fallout is strontium-90.',
- why:['It ticks about 47,000 times faster than cesium, so every second is cut into far finer slices.','The jump is "almost forbidden". An excited atom can wait a couple of minutes before dropping back, which makes it incredibly picky about the color of light.','Every laser it needs can be made with ordinary laser diodes. That is a big reason so many labs chose it.'],
- tick:['Strontium has two outer electrons that normally pair up, with their spins opposed. In the clock jump, one of them hops to a higher orbit and flips its spin at the same time.','The rules of quantum mechanics nearly forbid that combination, so the atom only does it for one exact color of deep red light, at about 429 trillion cycles per second.'+cite(1)],
+ st:['Ground state: two outer electrons paired','Excited state: one electron raised, spin reversed'],
+ line:'Stable. The radioactive isotope found in fallout is strontium-90.',
+ why:['Its transition frequency is about 47,000 times higher than cesium\'s, so each second is divided far more finely.','The transition is nearly forbidden. An excited atom can remain excited for a couple of minutes, which makes the resonance extremely narrow.','All of the lasers it needs can be built from ordinary laser diodes, one reason many laboratories chose it.'],
+ tick:['Strontium has two outer electrons that normally pair with opposite spins. In the clock transition, one of them moves to a higher orbit and reverses its spin at the same time.','Quantum mechanics nearly forbids that combination, so the atom responds only to one precise color of deep red light, at about 429 trillion cycles per second.'+cite(1)],
  techs:[{id:'lattice',lw:1,lwT:'about 1 Hz or less',probe:'up to several seconds',ex:'JILA, NIST, PTB, RIKEN, SYRTE and many more'}],
  best:{u:8.1e-19,who:'JILA strontium lattice clock',c:[9]},
  facts:[['One second in 39 billion years','JILA\'s strontium clock has a systematic uncertainty of 8.1 parts in 10 quintillion, the lowest reported for any clock at the time.'+cite(9)],
-  ['429 trillion ticks a second','The clock light is deep red, at 698 nm. You could see it with your eyes.'+cite(1)],
-  ['The magic wavelength','Trapping atoms in light normally shifts their tick. At one special "magic" trap color, both clock states shift by the same amount, and the effect cancels.'+cite(9)],
-  ['Front-runner for the new second','Strontium lattice clocks run in more labs than any other optical clock, which makes strontium a leading candidate for redefining the second.'+cite(18)],
-  ['Not that strontium','Clock strontium is stable. The radioactive strontium-90 of nuclear fallout is a different isotope.']]},
-{id:'yb',group:'Optical clocks',sym:'Yb',A:171,name:'Ytterbium-171',tag:'Strontium\'s yellow rival',Z:70,N:101,shells:[2,8,18,32,8,2],kind:'pair',spin:1,
+  ['Visible red light','The clock light is deep red, at 698 nm, within the range the eye can see.'+cite(1)],
+  ['The magic wavelength','Holding atoms in light normally shifts their transition frequency. At one particular "magic" trap wavelength, both clock states shift by the same amount and the effect cancels.'+cite(9)],
+  ['A leading candidate','Strontium lattice clocks operate in more laboratories than any other optical clock, which makes strontium a leading candidate for redefining the second.'+cite(18)],
+  ['A stable isotope','The strontium used in clocks is stable. The radioactive strontium-90 of nuclear fallout is a different isotope.']]},
+{id:'yb',group:'Optical clocks',sym:'Yb',A:171,name:'Ytterbium-171',tag:'A second lattice clock atom',Z:70,N:101,shells:[2,8,18,32,8,2],kind:'pair',spin:1,
  f:'518 295 836 590 863.63',fn:518295836590863.63,light:'Yellow laser light',wave:'#ffcf1a',lam:13,
- st:['Ground state: two outer electrons paired up','Excited state: one electron hopped out and flipped'],
+ st:['Ground state: two outer electrons paired','Excited state: one electron raised, spin reversed'],
  line:'Stable.',
- why:['Same trick as strontium: two outer electrons and an almost-forbidden jump, at an even higher frequency.','Its nucleus is about as simple as a magnetic nucleus can be, so there are fewer states to sort through.','Having two very different atoms agree is how you know optical clocks can be trusted.'],
- tick:['Ytterbium works like strontium. One of its two outer electrons hops outward and flips its spin, a move the atom strongly resists.','The light that does it is yellow, at about 518 trillion cycles per second.'+cite(1)],
+ why:['It works like strontium: two outer electrons and a nearly forbidden transition, at a higher frequency.','Its nucleus has the simplest possible magnetic structure, so there are fewer states to manage.','Agreement between two very different atoms is strong evidence that optical clocks are reliable.'],
+ tick:['Ytterbium works like strontium. One of its two outer electrons moves outward and reverses its spin, a change the atom strongly resists.','The light that drives it is yellow, at about 518 trillion cycles per second.'+cite(1)],
  techs:[{id:'lattice',lw:1,lwT:'about 1 Hz or less',probe:'around half a second or more',ex:'NIST, RIKEN, INRIM, KRISS and others'}],
  best:{u:1.4e-18,who:'NIST ytterbium lattice clocks',c:[10]},
- facts:[['Yellow light','The clock laser is 578 nm, the yellow of a sodium streetlight.'+cite(1)],
-  ['Clocks that feel height','Time runs slower lower down. NIST\'s ytterbium clocks are good enough to notice a height change of about a centimeter.'+cite(10)],
-  ['One second in 23 billion years','That is NIST\'s 1.4 parts in a quintillion, in everyday words.'+cite(10)],
+ facts:[['Yellow light','The clock laser is at 578 nm, close to the yellow of a sodium streetlight.'+cite(1)],
+  ['Sensitive to height','Time runs slower at lower altitude. NIST\'s ytterbium clocks can detect a height change of about one centimeter.'+cite(10)],
+  ['One second in 23 billion years','That is NIST\'s reported uncertainty of 1.4 parts in a quintillion, expressed in everyday terms.'+cite(10)],
   ['Named for a village','Ytterbium is one of four elements named after Ytterby, a village in Sweden. The others are yttrium, terbium and erbium.'],
-  ['Also on the short list','Ytterbium-171 is an approved secondary representation of the second and a candidate for the new definition.'+cite(1,18)]]},
+  ['Also a candidate','Ytterbium-171 is an approved secondary representation of the second and a candidate for the new definition.'+cite(1,18)]]},
 {id:'srp',group:'Optical clocks',sym:'Sr',A:88,ion:1,name:'Strontium-88 ion',tag:'A clock made of one atom',Z:38,N:50,shells:[2,8,18,8,1],kind:'hop',spin:0,
  f:'444 779 044 095 486.3',fn:444779044095486.3,light:'Red laser light',wave:'#ff3b22',lam:15,cool:'#7c5cff',
- st:['Ground state: outer electron in a round orbit','Excited state: outer electron in a stretched orbit'],
+ st:['Ground state: outer electron in a round orbit','Excited state: outer electron in an elongated orbit'],
  line:'Stable.',
- why:['Take one electron away and the atom has a charge, so electric fields can hold a single one still for days.','With one electron gone, it has a single outer electron again, like cesium, and a simple jump to a long-lived higher orbit.','Its lasers are all easy to make, so the whole clock can be compact.'],
- tick:['A strontium ion has one outer electron. The clock jump moves that electron from its round orbit into a larger, differently shaped one.','Light is bad at causing that kind of shape change, so the electron lingers up there for about a third of a second, long enough to make a sharp tick at about 445 trillion cycles per second.'+cite(1)],
+ why:['With one electron removed the atom is charged, so electric fields can hold a single ion in place for days.','It then has a single outer electron, like cesium, and a simple transition to a long-lived higher orbit.','Its lasers are all straightforward to build, so the clock can be compact.'],
+ tick:['A strontium ion has one outer electron. The clock transition moves that electron from a round orbit to a larger orbit of a different shape.','Light drives that kind of change only weakly, so the electron stays in the upper orbit for about a third of a second. That is long enough for a narrow resonance at about 445 trillion cycles per second.'+cite(1)],
  techs:[{id:'ion',lw:4,lwT:'a few Hz',probe:'tens to hundreds of milliseconds',ex:'NRC in Canada, NPL in the UK'}],
  best:{t:'Recommended value good to 1.3 parts in 10¹⁵',c:[1]},
- facts:[['One atom, on its own','The whole clock is a single ion floating in a vacuum between metal electrodes.'],
-  ['You can watch it jump','When the ion is in the lower state it glows under the cooling laser. When it has jumped, it goes dark. A camera sees one atom blink.'],
-  ['A plain nucleus','Strontium-88 has even numbers of protons and neutrons and no nuclear magnetism at all, which keeps its energy levels simple.'],
-  ['Red, like its cousin','The clock light is 674 nm, a hair bluer than the neutral strontium clock at 698 nm.'+cite(1)],
-  ['Official understudy','This transition is one of the approved secondary representations of the second.'+cite(1)]]},
-{id:'ybp',group:'Optical clocks',sym:'Yb',A:171,ion:1,name:'Ytterbium-171 ion',tag:'The 1.6-year excited state',Z:70,N:101,shells:[2,8,18,32,8,1],kind:'deep',spin:1,
+ facts:[['A single atom','The whole reference is one ion held in a vacuum between metal electrodes.'],
+  ['Visible quantum jumps','In the lower state the ion fluoresces under the cooling laser. After the transition it goes dark. A camera can record a single atom switching on and off.'],
+  ['A simple nucleus','Strontium-88 has even numbers of protons and neutrons and no nuclear magnetism, which keeps its energy levels simple.'],
+  ['Red light','The clock light is at 674 nm, slightly shorter in wavelength than the neutral strontium clock at 698 nm.'+cite(1)],
+  ['Secondary representation','This transition is one of the approved secondary representations of the second.'+cite(1)]]},
+{id:'ybp',group:'Optical clocks',sym:'Yb',A:171,ion:1,name:'Ytterbium-171 ion',tag:'An excited state lasting 1.6 years',Z:70,N:101,shells:[2,8,18,32,8,1],kind:'deep',spin:1,
  f:'642 121 496 772 645.12',fn:642121496772645.12,light:'Blue laser light',wave:'#2f7dff',lam:12,cool:'#a48cff',
- st:['Ground state: one outer electron','Excited state: an inner electron jumped to the outside'],
+ st:['Ground state: one outer electron','Excited state: an inner electron raised to the outer shell'],
  line:'Stable.',
- why:['It has the most reluctant jump of any clock atom. Left alone, the excited state lasts about 1.6 years.','A heavy ion sits very still in its trap and can stay trapped for months.','It has two different clock jumps in the same ion, so the clock can check itself.'],
- tick:['This one is strange. Instead of the outer electron moving, an electron from deep inside the atom jumps out to join it.','That is so hard for light to do that an excited ion would wait about 1.6 years to drop back by itself. The laser that drives it is blue, at about 642 trillion cycles per second.'+cite(1,12)],
+ why:['It has the most strongly forbidden transition of any clock atom. Undisturbed, the excited state lasts about 1.6 years.','A heavy ion moves very little in its trap and can stay trapped for months.','It has two different clock transitions in the same ion, so one can be checked against the other.'],
+ tick:['This transition is unusual. The outer electron stays where it is, and an electron from an inner shell moves out to join it.','Light drives that change so weakly that an excited ion would take about 1.6 years to return to the ground state by itself. The laser that drives it is blue, at about 642 trillion cycles per second.'+cite(1,12)],
  techs:[{id:'ion',lw:1,lwT:'about 1 Hz, set by the laser',probe:'up to about a second',ex:'PTB in Germany, NPL in the UK'}],
  best:{u:3.2e-18,who:'PTB ytterbium ion clock',c:[11]},
- facts:[['The 1.6-year state','The excited state has a measured lifetime of 1.58 years. Most excited atoms drop back in billionths of a second.'+cite(12)],
-  ['Two clocks in one ion','Ytterbium ions have a second clock jump, at 436 nm. Both are approved secondary representations of the second.'+cite(1)],
+ facts:[['A 1.6-year excited state','The excited state has a measured lifetime of 1.58 years. Most excited atoms decay within billionths of a second.'+cite(12)],
+  ['Two clock transitions','Ytterbium ions have a second clock transition, at 436 nm. Both are approved secondary representations of the second.'+cite(1)],
   ['One second in 10 billion years','PTB\'s single-ion clock reached about 3 parts in a quintillion in 2016.'+cite(11)],
-  ['An inside job','In most clock atoms the outermost electron does the work. Here an electron from an inner shell does.'],
-  ['A microwave clock too','The same ion also has a cesium-style microwave tick at 12.6 GHz, used in some compact trapped-ion clocks.']]},
-{id:'alp',group:'Optical clocks',sym:'Al',A:27,ion:1,name:'Aluminum-27 ion',tag:'The record holder, with a helper',Z:13,N:14,shells:[2,8,2],kind:'pair',spin:1,
+  ['An inner-shell transition','In most clock atoms the outermost electron makes the transition. Here an electron from an inner shell does.'],
+  ['Also a microwave clock','The same ion has a cesium-style microwave transition at 12.6 GHz, used in some compact trapped-ion clocks.']]},
+{id:'alp',group:'Optical clocks',sym:'Al',A:27,ion:1,name:'Aluminum-27 ion',tag:'The most accurate, with a partner ion',Z:13,N:14,shells:[2,8,2],kind:'pair',spin:1,
  f:'1 121 015 393 207 859.16',fn:1121015393207859.16,light:'Ultraviolet laser light',wave:'#b58cff',lam:10,cool:'#7fd0ff',uv:1,
- st:['Ground state: two outer electrons paired up','Excited state: one electron hopped out and flipped'],
- line:'Stable. The same aluminum as kitchen foil.',
- why:['It barely notices heat or magnetic fields around it, the two things that bother other clock atoms most.','It ticks more than a quadrillion times a second, the fastest of the optical clock atoms here.','The catch: no practical laser can cool it or read it. It needs a partner ion to do both.'],
- tick:['An aluminum ion has two outer electrons, like strontium. One hops outward and flips its spin.','The light for that is deep ultraviolet, at about 1.12 quadrillion cycles per second. The tick is extremely steady, but aluminum can\'t be read out directly, so a magnesium ion trapped beside it does the reading.'+cite(1,13)],
+ st:['Ground state: two outer electrons paired','Excited state: one electron raised, spin reversed'],
+ line:'Stable. The same isotope as household aluminum.',
+ why:['It is very insensitive to temperature and magnetic fields, the two disturbances that affect other clock atoms most.','Its transition frequency is above one quadrillion cycles per second, the highest of the optical clock atoms shown here.','Its drawback is that no practical laser can cool it or read its state. A partner ion does both.'],
+ tick:['An aluminum ion has two outer electrons, like strontium. One moves outward and reverses its spin.','The light for this is deep ultraviolet, at about 1.12 quadrillion cycles per second. The transition is extremely stable, but aluminum cannot be read out directly, so a magnesium ion trapped beside it performs the readout.'+cite(1,13)],
  techs:[{id:'qlogic',lw:1,lwT:'about 1 Hz',probe:'up to 1 second',ex:'NIST\'s aluminum ion quantum logic clock'}],
  best:{u:5.5e-19,who:'NIST aluminum ion clock',c:[13,14]},
- facts:[['Most accurate clock, July 2025','NIST\'s aluminum ion clock reached a systematic uncertainty of 5.5 parts in 10 quintillion. That is one second in about 58 billion years.'+cite(13,14)],
-  ['It needs a buddy','Aluminum is hard to cool and probe with lasers, so a magnesium ion is trapped beside it. Magnesium cools the pair and reports aluminum\'s state.'+cite(13)],
-  ['Three weeks down to a day and a half','A steadier laser let the team probe the ion for a full second instead of 150 milliseconds, cutting the time to measure to the 19th decimal place.'+cite(13)],
-  ['Kitchen foil','Aluminum-27 is the only stable isotope. The atom in the world\'s most accurate clock is the same one in a soda can.'],
-  ['Invisible light','The clock laser is at 267 nm, far into the ultraviolet. This page draws it violet so you can see it.'+cite(1)]]},
-{id:'th',group:'Nuclear clocks',sym:'Th',A:229,name:'Thorium-229',tag:'A clock inside the nucleus',Z:90,N:139,shells:[2,8,18,32,18,10,2],kind:'nuke',spin:1,
+ facts:[['Most accurate clock, July 2025','NIST\'s aluminum ion clock reached a systematic uncertainty of 5.5 parts in 10 quintillion, equivalent to one second in about 58 billion years.'+cite(13,14)],
+  ['A partner ion','Aluminum is difficult to cool and probe with lasers, so a magnesium ion is trapped beside it. The magnesium ion cools the pair and reports the aluminum ion\'s state.'+cite(13)],
+  ['Three weeks reduced to a day and a half','A more stable laser let the team probe the ion for a full second instead of 150 milliseconds, which shortened the time needed to measure to the 19th decimal place.'+cite(13)],
+  ['An everyday element','Aluminum-27 is the only stable isotope of aluminum. The atom in the most accurate clock is the same one found in a beverage can.'],
+  ['Ultraviolet light','The clock laser is at 267 nm, well into the ultraviolet. This page draws it in violet so that it is visible.'+cite(1)]]},
+{id:'th',group:'Nuclear clocks',sym:'Th',A:229,name:'Thorium-229',tag:'A clock transition in the nucleus',Z:90,N:139,shells:[2,8,18,32,18,10,2],kind:'nuke',spin:1,
  f:'2 020 407 384 335 000',fn:2020407384335000,approx:'± 2 000',light:'Vacuum-ultraviolet laser light',wave:'#d9a6ff',lam:8,uv:1,
- st:['Ground state: the nucleus at rest','Isomer: the nucleus itself is excited'],
- line:'Radioactive: half-life about 7,900 years.',
- why:['The tick is in the nucleus, not the electrons. The nucleus is tiny and wrapped in 90 electrons, so the outside world barely reaches it.','It is the only nucleus known with a jump small enough for a laser to drive. Most nuclear jumps need X-rays or gamma rays.','Because the nucleus is so well shielded, thorium can sit inside a solid crystal. A future clock might be a small solid block.'],
- tick:['Here the electrons are just spectators. The protons and neutrons inside the nucleus shift into a slightly different arrangement, called an isomer.','For almost every nucleus that takes thousands of times more energy than a laser can deliver. Thorium-229 is the exception. Its jump needs ultraviolet light at 148 nm, about 2.02 quadrillion cycles per second.'+cite(15,16)],
+ st:['Ground state: the nucleus at rest','Isomer: the nucleus in its excited state'],
+ line:'Radioactive, with a half-life of about 7,900 years.',
+ why:['The transition is in the nucleus, not the electrons. The nucleus is very small and surrounded by 90 electrons, so outside disturbances barely reach it.','It is the only nucleus known with a transition low enough in energy for a laser to drive. Most nuclear transitions need X-rays or gamma rays.','Because the nucleus is so well shielded, thorium can be embedded in a solid crystal. A future clock could be a small solid-state device.'],
+ tick:['Here the electrons take no part. The protons and neutrons in the nucleus shift into a slightly different arrangement, called an isomer.','For almost every nucleus, that takes thousands of times more energy than a laser can supply. Thorium-229 is the exception. Its transition needs ultraviolet light at 148 nm, about 2.02 quadrillion cycles per second.'+cite(15,16)],
  techs:[{id:'crystal',lw:300000,lwT:'about 300 kHz so far, set by the laser',probe:'minutes of shining, minutes of watching',ex:'JILA, TU Wien and PTB, UCLA'}],
  best:{t:'Prototype stage as of 2026',c:[17]},
- facts:[['The clock is the nucleus','Every other atom on this page ticks with its electrons. Thorium-229 ticks with its nucleus.'+cite(15)],
-  ['Measured in 2024','A JILA-led team pinned the frequency to 2,020,407,384,335 kHz, give or take 2 kHz, a million times better than before.'+cite(15,16,17)],
-  ['A glow that lasts ten minutes','In a calcium fluoride crystal, excited nuclei take about ten minutes to release their light.'+cite(17)],
-  ['Not a clock yet','The first two prototype nuclear clocks were reported in June 2026. They perform about like a commercial cesium clock, well short of a fountain, but this is the very beginning.'+cite(17)],
-  ['Mildly radioactive','Thorium-229 decays with a half-life of about 7,900 years, and has to be made. It is not found in nature in useful amounts.'+cite(17)],
-  ['Why bother?','A nuclear tick depends on different forces than an electron tick. Comparing the two is a sensitive test of whether the constants of nature are truly constant.'+cite(15)]]}
+ facts:[['The nucleus is the clock','Every other atom on this page uses a transition of its electrons. Thorium-229 uses a transition of its nucleus.'+cite(15)],
+  ['Measured in 2024','A JILA-led team measured the frequency as 2,020,407,384,335 kHz with an uncertainty of 2 kHz, about a million times more precise than before.'+cite(15,16,17)],
+  ['A ten-minute decay','In a calcium fluoride crystal, excited nuclei take about ten minutes to emit their light.'+cite(17)],
+  ['Not yet a clock','The first two prototype nuclear clocks were reported in June 2026. Their stability is comparable to a commercial cesium clock and well short of a fountain. The field is at an early stage.'+cite(17)],
+  ['Weakly radioactive','Thorium-229 decays with a half-life of about 7,900 years and has to be produced artificially. It does not occur in nature in useful amounts.'+cite(17)],
+  ['Why build one?','A nuclear transition depends on different forces than an electron transition. Comparing the two is a sensitive test of whether the constants of nature change over time.'+cite(15)]]}
 ];
 
 /* ---------- small helpers ---------- */
@@ -525,9 +525,9 @@ function drawAtom(T,dt){
   c.beginPath();c.roundRect(bx,ay-11,tw,22,6);c.fillStyle=hexA(PAL.pn,.92);c.fill();c.strokeStyle=PAL.ln;c.stroke();c.fillStyle=PAL.ink;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,bx+7,ay+.5);c.textBaseline='alphabetic'};
  if(!small){const R=250*sc;
   lab(a.N?`Nucleus: ${a.Z} protons, ${a.N} neutrons`:'Nucleus: a single proton',cx+R*.52,cy+R*.86,cx+m.Rn*sc*.6,cy+m.Rn*sc*.6,'l');
-  if(m.coreN){const rr=m.rad[Math.max(0,m.rad.length-2)]*sc;lab(`${m.coreN-(a.kind==='deep'?1:0)} inner electrons, paired up`,Math.max(250,cx-R*.5),cy-R*.8,cx-rr*.6,cy-rr*.45,'r')}
-  if(cp0)lab(a.kind==='deep'?'The clock electron (from an inner shell)':'The clock electron',cx+R*1.0<w-170?cx+R*.62:cx+R*.3,cy-R*.9,cp0[0],cp0[1],'l');
-  else lab('The clock is the nucleus',cx+R*.5,cy-R*.86,cx+m.Rn*sc*.5,cy-m.Rn*sc*.5,'l')}
+  if(m.coreN){const rr=m.rad[Math.max(0,m.rad.length-2)]*sc;lab(`${m.coreN-(a.kind==='deep'?1:0)} inner electrons, paired`,Math.max(250,cx-R*.5),cy-R*.8,cx-rr*.6,cy-rr*.45,'r')}
+  if(cp0)lab(a.kind==='deep'?'Clock electron (from an inner shell)':'Clock electron',cx+R*1.0<w-170?cx+R*.62:cx+R*.3,cy-R*.9,cp0[0],cp0[1],'l');
+  else lab('The nucleus is the clock',cx+R*.5,cy-R*.86,cx+m.Rn*sc*.5,cy-m.Rn*sc*.5,'l')}
 }
 function stepTick(dt,T){
  if(S.wp>=0){S.wp+=dt/1.25;if(S.wp>.72){const d=dt/.55,b=S.s;S.s=S.tgt?Math.min(1,S.s+d):Math.max(0,S.s-d);if((b<.5)!==(S.s<.5)){S.flash=1;hudState()}}if(S.wp>=1.25){S.wp=-1;S.s=S.tgt;S.next=T+2.1}}
@@ -571,7 +571,7 @@ fountain(c,S,p,T,a){
  for(let i=0;i<34;i++){const g=Math.sqrt(-2*Math.log(rnd(i)*.96+.02)),an=rnd(i+40)*TAU;let s3=S===0?(e>rnd(i+8)?0:-1):st>=1?(rnd(i+9)<.88?1:0):st;ball(c,X+Math.cos(an)*g*sp*.8,y+Math.sin(an)*g*sp*.7,3.6,stCol(s3),det&&s3===1?1.2:0)}
  if(S===3){const cx=X+62,cy=y;c.beginPath();c.arc(cx,cy,13,0,TAU);c.fillStyle=PAL.pn;c.fill();c.strokeStyle=PAL.sup;c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.sin(T*8)*10,cy-Math.cos(T*8)*10);c.stroke()}
  const L=430;for(const [s2,yy,on] of [['Drift tube: atoms coast here in the dark',90,S===3],['Microwave cavity',224,S===2||S===4],['Detection laser and sensor',274,S===5],['Laser cooling zone',334,S<2]]){c.strokeStyle=hexA(PAL.ink,.3);c.lineWidth=1;c.beginPath();c.moveTo(X+50,yy-4);c.lineTo(L-8,yy-4);c.stroke();txt(c,s2,L,yy,{al:'left',on})}
- if(S===3)txt(c,'About one second between the two nudges',L,116,{al:'left',col:PAL.ink});
+ if(S===3)txt(c,'About one second between the two pulses',L,116,{al:'left',col:PAL.ink});
  if(S===5)meter(c,X+110,240,56,.2+.68*e,'');txt(c,'up',X-58,60);c.strokeStyle=PAL.dim;c.beginPath();c.moveTo(X-58,120);c.lineTo(X-58,70);c.moveTo(X-63,78);c.lineTo(X-58,70);c.lineTo(X-53,78);c.stroke()},
 cell(c,S,p,T,a){
  const e=ss(p),flip=S===2?e:S===3?1:0,pump=S===0?e:1,dark=(1-pump)*.75+flip*.6;
@@ -585,7 +585,7 @@ cell(c,S,p,T,a){
  txt(c,'Lamp or laser',90,152,{on:S===0});txt(c,'Glass cell of warm vapor',400,128,{on:S===0||S===2});txt(c,'Microwave cavity',400,92,{on:S===1});txt(c,'Light sensor',690,160,{on:S===2||S===3});
  part(c,330,326,140,40,S===3?hexA(PAL.ac,.2):PAL.metal2,8);txt(c,'Quartz oscillator',400,351,{col:PAL.ink});
  c.strokeStyle=hexA(PAL.ink,S===3?.8:.3);c.lineWidth=1.5;c.setLineDash([5,4]);c.beginPath();c.moveTo(696,226);c.lineTo(696,346);c.lineTo(470,346);c.moveTo(330,346);c.lineTo(240,346);c.lineTo(240,250);c.lineTo(262,250);c.stroke();c.setLineDash([]);
- if(S===1)txt(c,'Wrong frequency: nothing happens',400,308,{col:PAL.ink});if(S===2&&p>.4)txt(c,'Right frequency: atoms flip and the cell darkens',400,308,{col:PAL.ink})},
+ if(S===1)txt(c,'Off resonance: no change',400,308,{col:PAL.ink});if(S===2&&p>.4)txt(c,'On resonance: atoms change state and the cell darkens',400,308,{col:PAL.ink})},
 maser(c,S,p,T,a){
  part(c,30,170,60,60,PAL.metal,10);txt(c,'H₂',60,205,{col:PAL.ink,b:1});
  part(c,110,180,90,40,hexA('#ff5fb0',.25+.2*Math.sin(T*8)),20);
@@ -596,7 +596,7 @@ maser(c,S,p,T,a){
  for(let i=0;i<26;i++){const an=T*(.5+rnd(i))*(i%2?1:-1)+rnd(i+1)*TAU,r=70*Math.abs(Math.sin(T*(.4+rnd(i+2)*.5)+rnd(i+3)*TAU));const x=555+Math.cos(an)*r,y=200+Math.sin(an)*r;const ph=(T*.35+rnd(i+6))%1,lo=sing&&ph>.5;ball(c,x,y,4.6,stCol(lo?0:1));if(sing&&ph>.5&&ph<.62){c.beginPath();c.arc(x,y,6+(ph-.5)*160,0,TAU);c.strokeStyle=hexA(PAL.ac,1-(ph-.5)/.12);c.lineWidth=1.5;c.stroke()}}
  c.strokeStyle=PAL.ink;c.lineWidth=1.5;c.beginPath();c.arc(648,270,9,0,TAU);c.moveTo(657,270);c.lineTo(700,270);c.lineTo(700,330);c.stroke();part(c,640,330,130,44,S===4?hexA(PAL.ac,.2):PAL.metal2,8);txt(c,'Receiver + quartz',705,357,{col:PAL.ink});
  if(S===4){c.lineWidth=2;wave(c,700,278,700,326,PAL.ac,12,4,T*8)}
- txt(c,'Discharge',155,168,{on:S===0});txt(c,'Sorting magnet',280,106,{on:S===1});txt(c,'Storage bulb inside a microwave cavity',555,78,{on:S===2||S===3});txt(c,'Lower-state atoms are thrown away',280,306);if(S===3)txt(c,'1,420,405,752 Hz',555,330,{col:PAL.ink,b:1})},
+ txt(c,'Discharge',155,168,{on:S===0});txt(c,'Sorting magnet',280,106,{on:S===1});txt(c,'Storage bulb inside a microwave cavity',555,78,{on:S===2||S===3});txt(c,'Lower-state atoms are deflected away',280,306);if(S===3)txt(c,'1,420,405,752 Hz',555,330,{col:PAL.ink,b:1})},
 lattice(c,S,p,T,a){
  const e=ss(p),wc=a.wave,n=9,x0=240,dx=40;
  if(S>=1){const al=S===1?e:1;beam(c,120,210,690,210,'#c0392b',9,.5*al);part(c,690,180,12,60,PAL.metal,3);for(let i=0;i<n;i++){c.beginPath();c.ellipse(x0+i*dx,210,11,40,0,0,TAU);c.fillStyle=hexA('#ff5a3c',.22*al);c.fill();c.strokeStyle=hexA('#ff5a3c',.5*al);c.lineWidth=1;c.stroke()}}
@@ -606,7 +606,7 @@ lattice(c,S,p,T,a){
  for(let i=0;i<54;i++){const g=Math.sqrt(-2*Math.log(rnd(i)*.96+.02)),an=rnd(i+40)*TAU,R=S===0?lerp(120,34,e):34;const cx=400+Math.cos(an+T*.4)*g*R*.6,cy=210+Math.sin(an+T*.4)*g*R*.45;const w=i%n,tx=x0+w*dx+(rnd(i+2)-.5)*6,ty=210+(rnd(i+3)-.5)*56+Math.sin(T*3+i)*1.5;const k=S===0?0:S===1?e:1,x=lerp(cx,tx,k),y=lerp(cy,ty,k);const up=rnd(i+12)<frac,fl=S===3&&!up&&p<.7;ball(c,x,y,4.4,stCol(S===2&&up?(e<.9?.5:1):up?1:0),fl?1.3:0)}
  camera(c,400,70,S===3?(p<.7?1:.2):0);txt(c,'Camera',400,42,{on:S===3});
  txt(c,'Cooling lasers',160,80,{on:S===0});txt(c,'Lattice laser (a standing wave of light)',470,292,{on:S===1});txt(c,'Clock laser',150,190,{on:S===2});txt(c,'Mirror',696,170);
- if(S===3&&p>.3)txt(c,'52% jumped',400,120,{col:PAL.ink,b:1});
+ if(S===3&&p>.3)txt(c,'52% in the upper state',400,120,{col:PAL.ink,b:1});
  const by=336;for(const [i,s2] of ['Ultra-steady laser','Frequency comb','Countable signal'].entries()){const x=170+i*230;part(c,x-88,by-20,176,40,S===4?hexA(PAL.ac,.16):PAL.metal2,8);txt(c,s2,x,by+5,{col:PAL.ink});if(i<2){c.strokeStyle=PAL.dim;c.lineWidth=1.5;c.beginPath();c.moveTo(x+92,by);c.lineTo(x+138,by);c.moveTo(x+131,by-5);c.lineTo(x+138,by);c.lineTo(x+131,by+5);c.stroke()}}
  if(S===4){c.strokeStyle=wc;c.lineWidth=1.5;for(let i=0;i<14;i++){const x=340+i*9;c.beginPath();c.moveTo(x,by-24);c.lineTo(x,by-24-10-8*Math.sin(i/13*Math.PI));c.stroke()}}},
 ion(c,S,p,T,a){
@@ -619,10 +619,10 @@ ion(c,S,p,T,a){
  const glow=coolOn&&st===0;ball(c,x,y,9,stCol(st),glow?1.6:0);
  if(glow)for(let i=0;i<6;i++){const an=i/6*TAU+T*2,r=18+((T*40+i*9)%34);c.beginPath();c.arc(x+Math.cos(an)*r,y+Math.sin(an)*r,1.8,0,TAU);c.fillStyle=cool;c.fill()}
  camera(c,400,54,S===3?(glow?1:0):S===1?.7:0);txt(c,'Camera',516,59,{al:'right',on:S===3});
- if(S===3)txt(c,jumped?'Dark: it jumped':'Bright: it stayed put',400,100,{col:PAL.ink,b:1});
- if(S===2&&p>.6)txt(c,jumped?'This time it jumps':'This time it doesn\'t',400,236,{col:PAL.ink});
+ if(S===3)txt(c,jumped?'Dark: upper state':'Bright: lower state',400,100,{col:PAL.ink,b:1});
+ if(S===2&&p>.6)txt(c,jumped?'This time it makes the transition':'This time it does not',400,236,{col:PAL.ink});
  txt(c,'Electrodes swap + and − millions of times a second',400,316,{on:S===0});txt(c,'Cooling laser',70,350,{on:S===1||S===3,al:'left'});txt(c,'Clock laser',118,184,{on:S===2,al:'left'});
- if(S===4){const n=Math.floor(e*24);for(let i=0;i<24;i++){c.fillStyle=i<n?(rnd(i+scn.cyc)<.5?PAL.up:PAL.lo):hexA(PAL.dim,.25);c.fillRect(256+i*12,364,9,16)}txt(c,'Hundreds of tries: what fraction jumped?',400,356,{col:PAL.ink})}},
+ if(S===4){const n=Math.floor(e*24);for(let i=0;i<24;i++){c.fillStyle=i<n?(rnd(i+scn.cyc)<.5?PAL.up:PAL.lo):hexA(PAL.dim,.25);c.fillRect(256+i*12,364,9,16)}txt(c,'Hundreds of repetitions give a fraction',400,356,{col:PAL.ink})}},
 qlogic(c,S,p,T,a){
  const e=ss(p),jumped=scn.cyc%2===0,cool=a.cool;trap(c,T,S===0);
  const amp=S===0?18:S===1?lerp(18,1,e):1,rock=S===3?Math.sin(T*8)*7*Math.sin(p*Math.PI):0,jx=Math.sin(T*7)*amp,jy=Math.cos(T*5.3)*amp*.5;
@@ -635,11 +635,11 @@ qlogic(c,S,p,T,a){
  ball(c,ax,y,9,stCol(ast));ball(c,mx,y,8,'#7fd0ff',bright?1.6:0);
  txt(c,'Al⁺',ax,y-18,{col:PAL.ink,b:1});txt(c,'Mg⁺',mx,y-18,{col:PAL.ink,b:1});
  camera(c,400,54,S===4?(bright?1:0):0);
- txt(c,'Clock ion',ax-16,y+34,{al:'right',on:S===2});txt(c,'Helper ion',mx+16,y+34,{al:'left',on:S===1||S===4});
- if(S===2&&p>.6)txt(c,jumped?'Aluminum jumps':'Aluminum stays put',300,160,{col:PAL.ink});
- if(S===3)txt(c,'The pair rocks together, and the motion carries the answer',400,316,{col:PAL.ink});
- if(S===4)txt(c,bright?'Helper glows: aluminum jumped':'Helper stays dark: aluminum didn\'t jump',400,100,{col:PAL.ink,b:1});
- if(S===1)txt(c,'Cooling laser on the helper only',640,352,{on:1});if(S===0)txt(c,'Two ions, held in one trap',400,316,{on:1})},
+ txt(c,'Clock ion',ax-16,y+34,{al:'right',on:S===2});txt(c,'Partner ion',mx+16,y+34,{al:'left',on:S===1||S===4});
+ if(S===2&&p>.6)txt(c,jumped?'Aluminum makes the transition':'Aluminum stays in the ground state',300,160,{col:PAL.ink});
+ if(S===3)txt(c,'The shared motion of the pair carries the state across',400,316,{col:PAL.ink});
+ if(S===4)txt(c,bright?'Partner fluoresces: aluminum is in the upper state':'Partner stays dark: aluminum is in the ground state',400,100,{col:PAL.ink,b:1});
+ if(S===1)txt(c,'Cooling laser on the partner ion only',640,352,{on:1});if(S===0)txt(c,'Two ions, held in one trap',400,316,{on:1})},
 crystal(c,S,p,T,a){
  const e=ss(p),wc=a.wave;
  part(c,24,170,136,60,S===1?hexA(PAL.ac,.16):PAL.metal2,8);txt(c,'Infrared laser',92,196,{col:PAL.ink});txt(c,'+ frequency comb',92,214,{col:PAL.ink,sz:SCF-1});
@@ -650,8 +650,8 @@ crystal(c,S,p,T,a){
  let count=0;for(let i=0;i<26;i++){const x=356+rnd(i)*170,y=146+rnd(i+30)*122,inB=Math.abs(y-200)<34,th=rnd(i+60);let st=0;if(inB){if(S===2)st=e*.9>th?1:0;if(S===3){st=p*1.15<th?1:0;if(!st){count++;const ph=clamp((p*1.15-th)*5);if(ph<1){c.lineWidth=1.6;wave(c,x,y,lerp(x,690,ph),lerp(y,96,ph),hexA(wc,1-ph*.6),7,4,T*8)}}else count+=0}}
   ball(c,x,y,S===0?5+Math.sin(T*3+i)*.8:5,stCol(st),st?1:0)}
  part(c,664,70,60,48,PAL.metal2,8);txt(c,'Light sensor',694,60,{on:S===3});if(S===3)txt(c,count+' photons',694,138,{col:PAL.ink,b:1});
- txt(c,'Clear crystal with thorium-229 nuclei inside',441,112,{on:S===0||S===2});
- if(S===2)txt(c,'148 nm light (invisible, drawn violet)',441,304,{col:PAL.ink});if(S===3)txt(c,'Laser off. The glow fades over about ten minutes.',441,304,{col:PAL.ink});
+ txt(c,'Transparent crystal containing thorium-229 nuclei',441,112,{on:S===0||S===2});
+ if(S===2)txt(c,'148 nm light (invisible, drawn violet)',441,304,{col:PAL.ink});if(S===3)txt(c,'Laser off. The emission fades over about ten minutes.',441,304,{col:PAL.ink});
  if(S===4){const bx=300,by=372;c.strokeStyle=PAL.dim;c.lineWidth=1;c.beginPath();c.moveTo(bx,by);c.lineTo(bx+200,by);c.stroke();c.strokeStyle=PAL.ac;c.lineWidth=2;c.beginPath();for(let i=0;i<=100;i++){const x=(i-50)/9,yy=by-52/(1+x*x);i?c.lineTo(bx+i*2,yy):c.moveTo(bx+i*2,yy)}c.stroke();const k=Math.floor(e*9);for(let i=0;i<=k;i++){const x=(i*12.5-50)/9;ball(c,bx+i*25,by-52/(1+x*x),3.5,PAL.up)}txt(c,'Compared against a strontium clock',bx+320,by-20,{col:PAL.ink})}}
 };
 const scn={cv:$('#scnC'),step:0,play:true,DUR:4.5,pT:0,sT:0,cyc:0,speed:.5};
@@ -675,8 +675,8 @@ function drawTuner(){
  const n=30,lit=Math.round(p*n);for(let i=0;i<n;i++){const on=rnd(i+77)*n<lit;ball(c,lerp(x0+8,x1-8,i/(n-1)),h-14,Math.min(6,(x1-x0)/n*.4),on?PAL.up:PAL.lo,on?.7:0)}
  const t=cur.techs[techI],off=tu.x*t.lw,ab=Math.abs(off);
  const fo=ab>=1000?(ab/1000).toPrecision(3)+' kHz':ab>=10?Math.round(ab)+' Hz':ab.toFixed(2)+' Hz';
- $('#tuOff').textContent=ab<t.lw*.02?'Right on the atom\'s frequency':`${fo} too ${off>0?'high':'low'}: off by 1 part in ${words(cur.fn/ab)}`;
- $('#tuP').textContent=Math.round(p*100)+'% flipped'}
+ $('#tuOff').textContent=ab<t.lw*.02?'On resonance':`${fo} too ${off>0?'high':'low'}: off by 1 part in ${words(cur.fn/ab)}`;
+ $('#tuP').textContent=Math.round(p*100)+'% in the upper state'}
 function stepLock(T){if(!tu.lock)return;const t=(T-tu.lock.t0)/3.2;if(t>=1){tu.x=0;tu.lock=null}else{const cen=tu.lock.x0*Math.exp(-4.5*t);tu.x=clamp(cen+(Math.sin(t*38)>0?.5:-.5)*(1-t),-3,3)}$('#tuS').value=tu.x;drawTuner()}
 
 /* ---------- frequency ruler ---------- */
@@ -720,40 +720,40 @@ function buildNav(){let g='',h='';for(const a of ATOMS){if(a.group!==g){g=a.grou
 function renderAtom(){
  const a=cur,e=a.Z-(a.ion||0);
  document.querySelectorAll('.atom').forEach(b=>b.setAttribute('aria-current',b.dataset.id===a.id));
- const kindTxt={flip:`The outer electron behaves like a tiny bar magnet, and so does the nucleus. One tick is the electron's magnet turning over, from pointing against the nucleus's magnet to pointing along with it. In the model, watch the small arrow on the bright electron flip.`,pair:'One of the two outer electrons hops out to a larger orbit, and its magnet turns over as it goes. In the model, watch the bright electron move outward and its arrow flip.',hop:'The single outer electron moves from its round orbit to a larger, stretched one. In the model, watch the bright electron\'s path change shape.',deep:'An electron from one of the inner shells jumps all the way out to the outer shell. In the model, watch the bright electron leave the inside of the atom.',nuke:'The protons and neutrons in the nucleus shift into a slightly different arrangement. The electrons do nothing. In the model, watch the nucleus glow and wobble.'}[a.kind];
+ const kindTxt={flip:`The outer electron behaves like a small bar magnet, and so does the nucleus. In the clock transition the electron's magnet reverses, from opposing the nuclear magnet to aligning with it. In the model, the arrow on the highlighted electron reverses.`,pair:'One of the two outer electrons moves to a larger orbit and its spin reverses at the same time. In the model, the highlighted electron moves outward and its arrow reverses.',hop:'The single outer electron moves from a round orbit to a larger, elongated one. In the model, the highlighted electron\'s path changes shape.',deep:'An electron from an inner shell moves out to the outer shell. In the model, the highlighted electron leaves the interior of the atom.',nuke:'The protons and neutrons in the nucleus shift into a slightly different arrangement. The electrons take no part. In the model, the nucleus brightens and its motion increases.'}[a.kind];
  $('#info').innerHTML=`<span class="tag">${a.group.replace(/s$/,'')}</span><h2 class="t">${a.name}</h2><p class="sub" style="margin-top:-4px">${a.tag}. ${a.line}</p>
- <table class="kv"><tbody><tr><th>Protons</th><td class="mono">${a.Z}</td></tr><tr><th>Neutrons</th><td class="mono">${a.N}</td></tr><tr><th>Electrons</th><td class="mono">${e}${a.ion?' (one removed)':''}</td></tr><tr><th>Ticks per second</th><td class="mono">${words(a.fn)}</td></tr><tr><th>Kind of light</th><td>${a.light}</td></tr></tbody></table>
- <h3>What one tick is</h3><p>${kindTxt}</p>
- <h3>Why clockmakers like it</h3><ul class="plain">${a.why.map(x=>`<li>${x}</li>`).join('')}</ul>
- <div class="flag info"><b>What you're looking at</b>${a.kind==='nuke'?'The clump in the middle is the nucleus. The electrons around it are only spectators here: the clock jump happens inside the nucleus.':'The clump in the middle is the nucleus. The small electrons are the inner ones: they come in pairs that cancel each other out. The big bright one is the clock electron, and its arrow is its "spin", which makes it a tiny magnet.'} Press <b style="display:inline;font-size:inherit">Flip it</b> to send in ${a.light.toLowerCase()} and watch the clock jump. The wave is far wider than the atom, so it washes over the whole thing. ${a.kind==='nuke'?'Only the nucleus is tuned to respond to it.':'Every electron feels it, but only the clock electron is tuned to respond.'}</div>
- <div class="flag"><b>Cartoon vs. reality</b>Real electrons are not balls on tracks. Each is a fuzzy cloud, and its position is never that definite. The scale is off too: if the nucleus were really as big as drawn here, the outer electron would be about a kilometer away.</div>`;
+ <table class="kv"><tbody><tr><th>Protons</th><td class="mono">${a.Z}</td></tr><tr><th>Neutrons</th><td class="mono">${a.N}</td></tr><tr><th>Electrons</th><td class="mono">${e}${a.ion?' (one removed)':''}</td></tr><tr><th>Transition frequency</th><td class="mono">${words(a.fn)} Hz</td></tr><tr><th>Radiation</th><td>${a.light}</td></tr></tbody></table>
+ <h3>The clock transition</h3><p>${kindTxt}</p>
+ <h3>Why it is used in clocks</h3><ul class="plain">${a.why.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="flag info"><b>What you're looking at</b>${a.kind==='nuke'?'The cluster at the center is the nucleus. The electrons around it take no part here: the clock transition happens inside the nucleus.':'The cluster at the center is the nucleus. The small electrons are the inner ones, which are paired so that their magnetism cancels. The large highlighted one is the clock electron. Its arrow shows its spin, which makes it a small magnet.'} Press <b style="display:inline;font-size:inherit">Send a pulse</b> to apply ${a.light.toLowerCase()} and drive the transition. The wave is far wider than the atom, so it passes over all of it. ${a.kind==='nuke'?'Only the nucleus is resonant with it.':'Every electron is exposed to it, but only the clock electron is resonant with it.'}</div>
+ <div class="flag"><b>Model vs. reality</b>Real electrons are not particles on fixed orbits. Each is a diffuse cloud without a definite position. The scale is also not accurate: if the nucleus were the size drawn here, the outer electron would be about a kilometer away.</div>`;
  $('#lgWi').style.background=a.wave||'var(--ac)';$('#lgWt').textContent=a.light+(a.uv?' (really invisible)':'');
  $('#core').style.display=model(a).coreN?'':'none';
  S.s=0;S.tgt=0;S.wp=-1;S.next=performance.now()/1000+1.4;hudState();
  // tick tab
- $('#tkTag').innerHTML=symH(a)+' · '+a.light;$('#tkH').textContent={flip:'A tiny magnet flips',pair:'An electron hops and flips',hop:'An electron changes orbit',deep:'An electron jumps from deep inside',nuke:'The nucleus changes shape'}[a.kind];
+ $('#tkTag').innerHTML=symH(a)+' · '+a.light;$('#tkH').textContent={flip:'The electron\'s magnet reverses',pair:'An electron changes orbit and spin',hop:'An electron changes orbit',deep:'An inner electron moves outward',nuke:'The nucleus rearranges'}[a.kind];
  $('#tkText').innerHTML=a.tick.map(x=>`<p>${x}</p>`).join('');
- $('#tkNums').innerHTML=`<tbody><tr><th>${a.exact?'Tick frequency (exact, by definition)':'Tick frequency (measured)'}</th><td class="mono">${fHz(a)}${a.exact?'':cite(a.id==='th'?16:a.id==='h'?8:1)}</td></tr><tr><th>Ticks every second</th><td class="mono">${words(a.fn)}</td></tr><tr><th>Wavelength</th><td class="mono">${lambda(a.fn)}</td></tr><tr><th>Kind of light</th><td>${a.light}</td></tr><tr><th>Lower state</th><td>${a.st[0].replace(': ',', ')}</td></tr><tr><th>Upper state</th><td>${a.st[1].replace(': ',', ')}</td></tr></tbody>`;
+ $('#tkNums').innerHTML=`<tbody><tr><th>${a.exact?'Transition frequency (exact, by definition)':'Transition frequency (measured)'}</th><td class="mono">${fHz(a)}${a.exact?'':cite(a.id==='th'?16:a.id==='h'?8:1)}</td></tr><tr><th>In words</th><td class="mono">${words(a.fn)} cycles per second</td></tr><tr><th>Wavelength</th><td class="mono">${lambda(a.fn)}</td></tr><tr><th>Radiation</th><td>${a.light}</td></tr><tr><th>Lower state</th><td>${a.st[0].replace(': ',', ')}</td></tr><tr><th>Upper state</th><td>${a.st[1].replace(': ',', ')}</td></tr></tbody>`;
  techI=0;renderTech();
  // facts tab
- $('#fxTag').innerHTML=symH(a)+' · '+a.tag;$('#fxH').textContent=a.name+': fun facts';
+ $('#fxTag').innerHTML=symH(a)+' · '+a.tag;$('#fxH').textContent=a.name+': facts';
  $('#fgrid').innerHTML=a.facts.map(f=>`<div class="fact"><b>${f[0]}</b>${f[1]}</div>`).join('');
  document.querySelectorAll('#cmp tr').forEach(r=>r.classList.toggle('on',r.dataset.id===a.id));
  drawRuler()}
 function renderTech(){
  const a=cur,t=a.techs[techI],def=TECH[t.id];
- $('#techs').innerHTML=a.techs.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===techI}">${TECH[x.id].name}</button>`).join('')+(a.techs.length>1?'<span class="sub">This atom is used in more than one kind of clock.</span>':'');
- $('#mcH').textContent='How '+an(def.name.toLowerCase())+' clock gets it to tick';$('#mcBlurb').textContent=def.blurb;
+ $('#techs').innerHTML=a.techs.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===techI}">${TECH[x.id].name}</button>`).join('')+(a.techs.length>1?'<span class="sub">This atom is used in more than one type of clock.</span>':'');
+ $('#mcH').textContent='How '+an(def.name.toLowerCase())+' clock drives the transition';$('#mcBlurb').textContent=def.blurb;
  $('#steps').innerHTML=def.steps.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');setStep(0);
  const q=a.fn/t.lw;
- $('#mcNums').innerHTML=`<tbody><tr><th>Time the atoms get, per try</th><td>${t.probe}</td></tr><tr><th>Width of the sweet spot</th><td>${t.lwT||('about '+t.lw+' Hz')}, which is 1 part in ${words(q)} of the tick frequency</td></tr><tr><th>Where you find it</th><td>${t.ex}</td></tr>`+(a.best.u&&techI===0?`<tr><th>Best published accuracy</th><td>One second in ${years(a.best.u)} years (${a.best.who})${cite(...a.best.c)}</td></tr>`:'')+'</tbody>';
+ $('#mcNums').innerHTML=`<tbody><tr><th>Interrogation time per cycle</th><td>${t.probe}</td></tr><tr><th>Resonance width</th><td>${t.lwT||('about '+t.lw+' Hz')}, which is 1 part in ${words(q)} of the transition frequency</td></tr><tr><th>Examples</th><td>${t.ex}</td></tr>`+(a.best.u&&techI===0?`<tr><th>Best published accuracy</th><td>One second in ${years(a.best.u)} years (${a.best.who})${cite(...a.best.c)}</td></tr>`:'')+'</tbody>';
  $('#mcMore').innerHTML=t.link?`<a class="btn" href="${t.link[0]}">${t.link[1]} →</a>`:'';
  $('#tuW').textContent=a.wave?'laser light':'microwaves';
- $('#tuNote').textContent=`For ${a.name.toLowerCase()} in ${an(def.name.toLowerCase())} clock, the peak is ${t.lwT||('about '+t.lw+' Hz')} wide, out of ${words(a.fn)} Hz. The slider covers three peak-widths either side. A real clock averages many tries to find the center of the peak far more finely than its width.`;
+ $('#tuNote').textContent=`For ${a.name.toLowerCase()} in ${an(def.name.toLowerCase())} clock, the resonance is ${t.lwT||('about '+t.lw+' Hz')} wide, out of ${words(a.fn)} Hz. The slider covers three widths on either side. A clock averages many measurements to locate the center of the peak far more precisely than its width.`;
  tu.x=1.4;tu.lock=null;$('#tuS').value=1.4;drawTuner()}
 function buildStatic(){
  $('#refs').innerHTML=REFS.map((r,i)=>`<li id="r${i+1}"><a href="${r[0]}">${sx(r[1])}</a>, ${sx(r[2])}</li>`).join('');
- $('#cmp').innerHTML=ATOMS.map(a=>`<tr data-id="${a.id}"><td><b>${symH(a)}</b> ${a.name.replace(/-\d+/,'')}</td><td>${{flip:'Electron\'s magnet',pair:'Electron hop + flip',hop:'Electron orbit',deep:'Inner electron',nuke:'The nucleus'}[a.kind]}</td><td class="mono">${a.f.replace(/ /g,'\u2009')}</td><td>${a.light.replace(' laser light','')}, ${lambda(a.fn)}</td><td>${a.techs.map(t=>TECH[t.id].name).join(', ')}</td><td>${a.best.u?`1 s in ${years(a.best.u)} years`:sx(a.best.t)}${cite(...a.best.c)}</td></tr>`).join('');
+ $('#cmp').innerHTML=ATOMS.map(a=>`<tr data-id="${a.id}"><td><b>${symH(a)}</b> ${a.name.replace(/-\d+/,'')}</td><td>${{flip:'Electron spin reversal',pair:'Electron orbit and spin',hop:'Electron orbit',deep:'Inner-shell electron',nuke:'Nuclear'}[a.kind]}</td><td class="mono">${a.f.replace(/ /g,'\u2009')}</td><td>${a.light.replace(' laser light','')}, ${lambda(a.fn)}</td><td>${a.techs.map(t=>TECH[t.id].name).join(', ')}</td><td>${a.best.u?`1 s in ${years(a.best.u)} years`:sx(a.best.t)}${cite(...a.best.c)}</td></tr>`).join('');
  $('#cmp').addEventListener('click',e=>{if(e.target.closest('a'))return;const r=e.target.closest('tr');if(r)pick(r.dataset.id)})}
 function pick(id,quiet){const a=ATOMS.find(x=>x.id===id);if(!a)return;cur=a;renderAtom();if(!quiet)setHash()}
 function setTab(t,quiet){tab=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(!quiet)setHash();requestAnimationFrame(()=>{drawRuler();drawTuner()})}

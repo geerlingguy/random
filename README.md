@@ -8,7 +8,7 @@ Random stuff I'm testing or working on.
   - [Rubidium Fountain Clock](https://random.jeffgeerling.com/rubidium-fountain.html): A scrolling 3D walkthrough of one shot of a USNO rubidium fountain atomic clock.
   - [NIST-7 Cesium Beam Clock](https://random.jeffgeerling.com/nist-7.html): A scrolling 3D walkthrough of NIST-7, the last US cesium beam primary frequency standard.
   - [NIST-F4 Cesium Fountain Clock](https://random.jeffgeerling.com/nist-f4.html): A scrolling 3D walkthrough of the NIST-F4 lab and one shot of the US primary frequency standard.
-  - [Clock Atoms](https://random.jeffgeerling.com/clock-atoms.html): Animated cartoon models of the atoms used in atomic clocks (cesium, rubidium, hydrogen, strontium, ytterbium, aluminum, thorium), what makes each one tick, and how each kind of clock uses them.
+  - [Clock Atoms](https://random.jeffgeerling.com/clock-atoms.html): Animated models of the atoms used in atomic clocks (cesium, rubidium, hydrogen, strontium, ytterbium, aluminum, thorium), the transition each clock is built on, and how each type of clock drives it.
   - [Clock Stability Lab](https://random.jeffgeerling.com/clock-stability-lab.html): Drop in a PPS analyzer or time interval counter log to plot Allan deviation and phase.
 
 All pages are listed at [random.jeffgeerling.com](https://random.jeffgeerling.com/).
