@@ -69,6 +69,7 @@ main{display:flex;flex-direction:column;min-height:0}
 .chip[aria-pressed=true]{background:var(--chipon);color:var(--chipink)}
 .chip.go{background:var(--ac);color:var(--pn);font-weight:600}
 #ctl .sp{flex:1}#ctl small{font-size:12px}
+#stage{container-type:inline-size}@container (max-width:660px){#legend{display:none}}
 #info{border-left:1px solid var(--ln);background:var(--pn);overflow:auto;padding:16px 18px 28px}
 .tag{font:500 12px/1.3 "IBM Plex Mono",monospace;color:var(--ac);letter-spacing:.02em;text-transform:uppercase}
 h2.t{font-size:24px;line-height:1.2;font-weight:600;margin:6px 0 8px;text-wrap:balance}
@@ -162,6 +163,7 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
     <button class="chip" id="auto" aria-pressed="true">Repeat</button>
     <button class="chip" id="core" aria-pressed="true">Show inner electrons</button>
     <button class="chip" id="spin" aria-pressed="true">Rotate</button>
+    <button class="chip" id="labs" aria-pressed="true">Labels</button>
     <span class="sp"></span><small>Drag to rotate</small>
    </div>
   </div>
@@ -454,7 +456,7 @@ const symH=a=>`<sup>${a.A}</sup>${a.sym}${a.ion?'<sup>+</sup>':''}`;
 
 /* ---------- state ---------- */
 let cur=ATOMS[0],tab='atom',techI=0;
-const S={s:0,tgt:0,wp:-1,auto:true,next:1.6,core:true,turn:true,flash:0};
+const S={s:0,tgt:0,wp:-1,auto:true,next:1.6,core:true,turn:true,labels:true,flash:0};
 const view={yaw:.5,pitch:.5};
 
 /* ---------- build the atom models ---------- */
@@ -519,15 +521,21 @@ function drawAtom(T,dt){
  if(a.spin)arrow(c,cx,cy,(a.kind==='nuke'?s*.9:0)+Math.sin(T*3)*.04,(m.Rn+26)*sc,PAL.ink,3.2);
  // flash ring when the state changes
  if(S.flash>0){const t=1-S.flash,q=cp0||[cx,cy];c.beginPath();c.arc(q[0],q[1],eR+t*60*sc*2,0,TAU);c.strokeStyle=hexA(clockCol,.8*S.flash);c.lineWidth=3;c.stroke();S.flash-=dt*1.6}
- if(S.wp>=0&&!small){c.font='500 12px "IBM Plex Sans",sans-serif';c.fillStyle=PAL.dim;c.textAlign='left';c.fillText(a.light+(a.uv?' (drawn violet)':''),cx-250*sc,cy-250*sc*.98-10)}
- // labels
- const lab=(txt,ax,ay,tx,ty,al)=>{c.font='500 12.5px "IBM Plex Sans",sans-serif';const tw=c.measureText(txt).width+14,bx=clamp(al==='r'?ax-tw:ax,8,w-tw-8);c.beginPath();c.moveTo(tx<bx+tw/2?bx:bx+tw,ay);c.lineTo(tx,ty);c.strokeStyle=hexA(PAL.ink,.55);c.lineWidth=1;c.stroke();c.beginPath();c.arc(tx,ty,2.5,0,TAU);c.fillStyle=PAL.ink;c.fill();
-  c.beginPath();c.roundRect(bx,ay-11,tw,22,6);c.fillStyle=hexA(PAL.pn,.92);c.fill();c.strokeStyle=PAL.ln;c.stroke();c.fillStyle=PAL.ink;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,bx+7,ay+.5);c.textBaseline='alphabetic'};
- if(!small){const R=250*sc;
-  lab(a.N?`Nucleus: ${a.Z} protons, ${a.N} neutrons`:'Nucleus: a single proton',cx+R*.52,cy+R*.86,cx+m.Rn*sc*.6,cy+m.Rn*sc*.6,'l');
-  if(m.coreN){const rr=m.rad[Math.max(0,m.rad.length-2)]*sc;lab(`${m.coreN-(a.kind==='deep'?1:0)} inner electrons, paired`,Math.max(250,cx-R*.5),cy-R*.8,cx-rr*.6,cy-rr*.45,'r')}
-  if(cp0)lab(a.kind==='deep'?'Clock electron (from an inner shell)':'Clock electron',cx+R*1.0<w-170?cx+R*.62:cx+R*.3,cy-R*.9,cp0[0],cp0[1],'l');
-  else lab('The nucleus is the clock',cx+R*.5,cy-R*.86,cx+m.Rn*sc*.5,cy-m.Rn*sc*.5,'l')}
+ // labels: placed clear of the state box, legend and controls; a label with no free spot is left out
+ if(S.labels){
+  {const o=atomCv.getBoundingClientRect(),lb=($('#ctl').offsetHeight+22)+'px',lg=$('#legend');if(lg.style.bottom!==lb)lg.style.bottom=lb;drawAtom.hud=['#state','#legend','#ctl'].map(q=>{const r=$(q).getBoundingClientRect();return r.width?{x:r.left-o.left-6,y:r.top-o.top-6,w:r.width+12,h:r.height+12}:null}).filter(Boolean)}
+  const used=drawAtom.hud.slice(),hit=(p,q)=>p.x<q.x+q.w&&q.x<p.x+p.w&&p.y<q.y+q.h&&q.y<p.y+p.h;
+  const spot=(tw,cands)=>{for(const [x,y] of cands){const r={x,y:y-11,w:tw,h:22};if(x<6||x+tw>w-6||y<17||y>h-17||used.some(u=>hit(r,u)))continue;used.push({x:x-3,y:y-14,w:tw+6,h:28});return r}return null};
+  const st=drawAtom.hud[0]||{y:0,h:0},ctl=drawAtom.hud[drawAtom.hud.length-1]||{y:h},top=st.y+st.h+14,bot=ctl.y-14;
+  const lab=(txt,tx,ty,side,vert)=>{c.font='500 12.5px "IBM Plex Sans",sans-serif';const tw=c.measureText(txt).width+14,xr=w-tw-10,xl=10,ys=vert==='t'?[23,top,top+27,top+54,top+81]:[bot,bot-27,bot-54,bot-81],xs=side==='r'?[xr,xl]:[xl,xr];
+   const r=spot(tw,xs.flatMap(x=>ys.map(y=>[x,y])));if(!r)return;const ay=r.y+11;
+   if(tx!=null){c.beginPath();c.moveTo(tx<r.x+tw/2?r.x:r.x+tw,ay);c.lineTo(tx,ty);c.strokeStyle=hexA(PAL.ink,.55);c.lineWidth=1;c.stroke();c.beginPath();c.arc(tx,ty,2.5,0,TAU);c.fillStyle=PAL.ink;c.fill()}
+   c.beginPath();c.roundRect(r.x,r.y,tw,22,6);c.fillStyle=hexA(PAL.pn,.92);c.fill();c.strokeStyle=PAL.ln;c.lineWidth=1;c.stroke();c.fillStyle=tx==null?PAL.dim:PAL.ink;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,r.x+7,ay+.5);c.textBaseline='alphabetic'};
+  if(cp0)lab(a.kind==='deep'?'Clock electron (from an inner shell)':'Clock electron',cp0[0],cp0[1],'r','t');
+  else lab('The nucleus is the clock',cx+m.Rn*sc*.5,cy-m.Rn*sc*.5,'r','t');
+  if(m.coreN){const rr=m.rad[Math.max(0,m.rad.length-2)]*sc;lab(`${m.coreN-(a.kind==='deep'?1:0)} inner electrons, paired`,cx-rr*.6,cy-rr*.45,'l','t')}
+  lab(a.N?`Nucleus: ${a.Z} protons, ${a.N} neutrons`:'Nucleus: a single proton',cx+m.Rn*sc*.6,cy+m.Rn*sc*.6,'r','b');
+  if(S.wp>=0)lab('Incoming: '+a.light.toLowerCase()+(a.uv?' (drawn violet)':''),null,null,'r','t')}
 }
 function stepTick(dt,T){
  if(S.wp>=0){S.wp+=dt/1.25;if(S.wp>.72){const d=dt/.55,b=S.s;S.s=S.tgt?Math.min(1,S.s+d):Math.max(0,S.s-d);if((b<.5)!==(S.s<.5)){S.flash=1;hudState()}}if(S.wp>=1.25){S.wp=-1;S.s=S.tgt;S.next=T+2.1}}
@@ -765,7 +773,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 document.addEventListener('click',e=>{const r=e.target.closest('a[data-ref]');if(r){e.preventDefault();setTab('facts',true);const li=$('#r'+r.dataset.ref);li.scrollIntoView({block:'center'});history.replaceState(null,'','#r'+r.dataset.ref);document.querySelectorAll('.refs li').forEach(x=>x.style.background='');li.style.background='color-mix(in srgb,var(--ac) 14%,transparent)'}});
 $('#flip').onclick=doFlip;
 const tog=(id,key,fn)=>$(id).onclick=e=>{S[key]=!S[key];e.currentTarget.setAttribute('aria-pressed',S[key]);fn&&fn()};
-tog('#auto','auto',()=>{S.next=performance.now()/1000+.3});tog('#core','core');tog('#spin','turn');
+tog('#auto','auto',()=>{S.next=performance.now()/1000+.3});tog('#core','core');tog('#spin','turn');tog('#labs','labels');
 {const st=$('#stage');let px=0,py=0,dn=false;st.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dn=true;px=e.clientX;py=e.clientY;st.classList.add('drag');st.setPointerCapture(e.pointerId)});
  st.addEventListener('pointermove',e=>{if(!dn)return;view.yaw+=(e.clientX-px)*.008;view.pitch=clamp(view.pitch+(e.clientY-py)*.006,-.2,1.35);px=e.clientX;py=e.clientY});
  const up=()=>{dn=false;st.classList.remove('drag')};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)}
