@@ -61,7 +61,7 @@ main{display:flex;flex-direction:column;min-height:0}
 #rungs i:nth-child(1){top:6px}#rungs i:nth-child(2){bottom:6px}
 #rungs u{position:absolute;left:11px;width:12px;height:12px;border-radius:50%;background:var(--lo);top:17px;transition:top .5s,background .5s;border:1.5px solid rgba(0,0,0,.4)}
 #rungs.up u{top:0;background:var(--up)}
-#legend{left:12px;bottom:60px;display:grid;gap:3px;pointer-events:none}
+#legend{left:12px;top:70px;display:grid;gap:3px;pointer-events:none}
 #legend span{display:flex;align-items:center;gap:6px}#legend i{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.35)}
 #ctl{left:12px;right:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 8px}
 .chip{font-size:13px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:999px;padding:0 12px;min-height:32px;cursor:pointer;white-space:nowrap}
@@ -541,11 +541,11 @@ function drawAtom(T,dt){
  if(S.flash>0){const t=1-S.flash,q=cp0||[cx,cy];c.beginPath();c.arc(q[0],q[1],eR+t*60*sc*2,0,TAU);c.strokeStyle=hexA(clockCol,.8*S.flash);c.lineWidth=3;c.stroke();S.flash-=dt*1.6}
  // labels: placed clear of the state box, legend and controls; a label with no free spot is left out
  if(S.labels){
-  {const o=atomCv.getBoundingClientRect(),lb=($('#ctl').offsetHeight+($('#try').hidden?22:50))+'px',lg=$('#legend');if(lg.style.bottom!==lb)lg.style.bottom=lb;drawAtom.hud=['#state','#legend','#ctl'].map(q=>{const r=$(q).getBoundingClientRect();return r.width?{x:r.left-o.left-6,y:r.top-o.top-6,w:r.width+12,h:r.height+12}:null}).filter(Boolean)}
+  {const o=atomCv.getBoundingClientRect(),sb=$('#state'),lb=(sb.offsetTop+sb.offsetHeight+8)+'px',lg=$('#legend');if(lg.style.top!==lb)lg.style.top=lb;drawAtom.hud=['#state','#legend','#ctl'].map(q=>{const r=$(q).getBoundingClientRect();return r.width?{x:r.left-o.left-6,y:r.top-o.top-6,w:r.width+12,h:r.height+12}:null}).filter(Boolean)}
   const used=drawAtom.hud.slice(),hit=(p,q)=>p.x<q.x+q.w&&q.x<p.x+p.w&&p.y<q.y+q.h&&q.y<p.y+p.h;
   const spot=(tw,cands)=>{for(const [x,y] of cands){const r={x,y:y-11,w:tw,h:22};if(x<6||x+tw>w-6||y<17||y>h-17||used.some(u=>hit(r,u)))continue;used.push({x:x-3,y:y-14,w:tw+6,h:28});return r}return null};
   const st=drawAtom.hud[0]||{y:0,h:0},ctl=drawAtom.hud[drawAtom.hud.length-1]||{y:h},top=st.y+st.h+14,bot=ctl.y-14;
-  const lab=(txt,tx,ty,side,vert)=>{c.font='500 12.5px "IBM Plex Sans",sans-serif';const tw=c.measureText(txt).width+14,xr=w-tw-10,xl=10,ys=vert==='t'?[23,top,top+27,top+54,top+81]:[bot,bot-27,bot-54,bot-81],xs=side==='r'?[xr,xl]:[xl,xr];
+  const lab=(txt,tx,ty,side,vert)=>{c.font='500 12.5px "IBM Plex Sans",sans-serif';const tw=c.measureText(txt).width+14,xr=w-tw-10,xl=10,ys=vert==='t'?[23,top,top+27,top+54,top+81,top+108,top+135,top+162,top+189]:[bot,bot-27,bot-54,bot-81],xs=side==='r'?[xr,xl]:[xl,xr];
    const r=spot(tw,xs.flatMap(x=>ys.map(y=>[x,y])));if(!r)return;const ay=r.y+11;
    if(tx!=null){c.beginPath();c.moveTo(tx<r.x+tw/2?r.x:r.x+tw,ay);c.lineTo(tx,ty);c.strokeStyle=hexA(PAL.ink,.55);c.lineWidth=1;c.stroke();c.beginPath();c.arc(tx,ty,2.5,0,TAU);c.fillStyle=PAL.ink;c.fill()}
    c.beginPath();c.roundRect(r.x,r.y,tw,22,6);c.fillStyle=hexA(PAL.pn,.92);c.fill();c.strokeStyle=PAL.ln;c.lineWidth=1;c.stroke();c.fillStyle=tx==null?PAL.dim:PAL.ink;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,r.x+7,ay+.5);c.textBaseline='alphabetic'};
