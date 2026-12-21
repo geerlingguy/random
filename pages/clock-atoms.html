@@ -69,6 +69,12 @@ main{display:flex;flex-direction:column;min-height:0}
 .chip[aria-pressed=true]{background:var(--chipon);color:var(--chipink)}
 .chip.go{background:var(--ac);color:var(--pn);font-weight:600}
 #ctl .sp{flex:1}#ctl small{font-size:12px}
+#flip{position:relative}
+.try{position:absolute;left:50%;bottom:calc(100% + 9px);translate:-50% 0;padding:3px 9px;border-radius:7px;background:var(--ink);color:var(--pn);font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;animation:try 1.2s ease-in-out infinite}
+.try[hidden]{display:none}
+.try::after{content:"";position:absolute;left:50%;top:100%;translate:-50% 0;border:5px solid transparent;border-top-color:var(--ink)}
+@keyframes try{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-7px)}38%{transform:translateY(0)}46%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.try{animation:none}}
 #stage{container-type:inline-size}@container (max-width:660px){#legend{display:none}}
 #info{border-left:1px solid var(--ln);background:var(--pn);overflow:auto;padding:16px 18px 28px}
 .tag{font:500 12px/1.3 "IBM Plex Mono",monospace;color:var(--ac);letter-spacing:.02em;text-transform:uppercase}
@@ -159,8 +165,8 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
     <span id="lgW"><i id="lgWi"></i><span id="lgWt"></span></span>
    </div>
    <div class="hud" id="ctl">
-    <button class="chip go" id="flip">Send a pulse</button>
-    <button class="chip" id="auto" aria-pressed="true">Repeat</button>
+    <button class="chip go" id="flip">Send a pulse<span class="try" id="try" aria-hidden="true">Try it!</span></button>
+    <button class="chip" id="auto" aria-pressed="false">Repeat</button>
     <button class="chip" id="core" aria-pressed="true">Show inner electrons</button>
     <button class="chip" id="spin" aria-pressed="true">Rotate</button>
     <button class="chip" id="labs" aria-pressed="true">Labels</button>
@@ -460,7 +466,7 @@ const symH=a=>`<sup>${a.A}</sup>${a.sym}${a.ion?'<sup>+</sup>':''}`;
 
 /* ---------- state ---------- */
 let cur=ATOMS[0],tab='atom',techI=0;
-const S={s:0,tgt:0,wp:-1,auto:true,next:1.6,core:true,turn:true,labels:true,flash:0};
+const S={s:0,tgt:0,wp:-1,auto:false,next:1.6,core:true,turn:true,labels:true,flash:0};
 const view={yaw:.5,pitch:.5};
 
 /* ---------- build the atom models ---------- */
@@ -498,10 +504,10 @@ function drawAtom(T,dt){
    items.push({z:z-.02,d:()=>{c.beginPath();seg.forEach((q,j)=>j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.strokeStyle=hexA(col,al*(1.15-.7*far(z)));c.lineWidth=lw*seg[3][3];c.lineCap='butt';c.setLineDash(dash||[]);c.lineDashOffset=o;c.stroke();c.setLineDash([]);c.lineDashOffset=0}})}};
  // incoming light: a broad wave, far wider than the atom, washing over all of it
  if(S.wp>=0){const R=250*sc,wc=a.wave||PAL.ac,dx=Math.cos(.6),dy=Math.sin(.6),pc=lerp(-1.9*R,1.4*R,S.wp/1.25),lam=Math.max(14,a.lam*2.6*sc),wid=R*.75,hit=Math.exp(-((pc/(R*.8))**2));
-  const g=c.createRadialGradient(cx,cy,0,cx,cy,R*1.1);g.addColorStop(0,hexA(wc,.26*hit));g.addColorStop(1,hexA(wc,0));c.fillStyle=g;c.beginPath();c.arc(cx,cy,R*1.1,0,TAU);c.fill();
+  const g=c.createRadialGradient(cx,cy,0,cx,cy,R*1.1);g.addColorStop(0,hexA(wc,.16*hit));g.addColorStop(1,hexA(wc,0));c.fillStyle=g;c.beginPath();c.arc(cx,cy,R*1.1,0,TAU);c.fill();
   // one linear gradient along the direction of travel: brightness follows a sine, so crests fade smoothly into troughs
   const span=wid*2.4,x0=cx+dx*(pc-span),y0=cy+dy*(pc-span),lg=c.createLinearGradient(x0,y0,cx+dx*(pc+span),cy+dy*(pc+span)),ns=Math.min(400,Math.ceil(span*2/lam*14));
-  for(let i=0;i<=ns;i++){const o=(i/ns*2-1)*span;lg.addColorStop(i/ns,hexA(wc,.34*Math.exp(-((o/wid)**2))*(.5+.5*Math.cos(o/lam*TAU))))}
+  for(let i=0;i<=ns;i++){const o=(i/ns*2-1)*span;lg.addColorStop(i/ns,hexA(wc,.14*Math.exp(-((o/wid)**2))*(.5+.5*Math.cos(o/lam*TAU))))}
   c.fillStyle=lg;c.fillRect(0,0,w,h)}
  // core electrons
  if(S.core){for(const r of m.rings){const fn=ring(r.u,r.v,r.r,0);path(fn,PAL.e,.3,1);for(let i=0;i<r.n;i++){const p=fn(r.ph+i/r.n*TAU+T*r.w);items.push({z:p[2],d:()=>ball(c,p[0],p[1],Math.max(2,3.9*sc*p[3]),PAL.e,0,far(p[2])*.8)})}}}
@@ -533,7 +539,7 @@ function drawAtom(T,dt){
  if(S.flash>0){const t=1-S.flash,q=cp0||[cx,cy];c.beginPath();c.arc(q[0],q[1],eR+t*60*sc*2,0,TAU);c.strokeStyle=hexA(clockCol,.8*S.flash);c.lineWidth=3;c.stroke();S.flash-=dt*1.6}
  // labels: placed clear of the state box, legend and controls; a label with no free spot is left out
  if(S.labels){
-  {const o=atomCv.getBoundingClientRect(),lb=($('#ctl').offsetHeight+22)+'px',lg=$('#legend');if(lg.style.bottom!==lb)lg.style.bottom=lb;drawAtom.hud=['#state','#legend','#ctl'].map(q=>{const r=$(q).getBoundingClientRect();return r.width?{x:r.left-o.left-6,y:r.top-o.top-6,w:r.width+12,h:r.height+12}:null}).filter(Boolean)}
+  {const o=atomCv.getBoundingClientRect(),lb=($('#ctl').offsetHeight+($('#try').hidden?22:50))+'px',lg=$('#legend');if(lg.style.bottom!==lb)lg.style.bottom=lb;drawAtom.hud=['#state','#legend','#ctl'].map(q=>{const r=$(q).getBoundingClientRect();return r.width?{x:r.left-o.left-6,y:r.top-o.top-6,w:r.width+12,h:r.height+12}:null}).filter(Boolean)}
   const used=drawAtom.hud.slice(),hit=(p,q)=>p.x<q.x+q.w&&q.x<p.x+p.w&&p.y<q.y+q.h&&q.y<p.y+p.h;
   const spot=(tw,cands)=>{for(const [x,y] of cands){const r={x,y:y-11,w:tw,h:22};if(x<6||x+tw>w-6||y<17||y>h-17||used.some(u=>hit(r,u)))continue;used.push({x:x-3,y:y-14,w:tw+6,h:28});return r}return null};
   const st=drawAtom.hud[0]||{y:0,h:0},ctl=drawAtom.hud[drawAtom.hud.length-1]||{y:h},top=st.y+st.h+14,bot=ctl.y-14;
@@ -781,9 +787,9 @@ function readHash(){const m=location.hash.slice(1).split('/');if(/^r\d+$/.test(m
 /* ---------- events ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.tab)});
 document.addEventListener('click',e=>{const r=e.target.closest('a[data-ref]');if(r){e.preventDefault();setTab('facts',true);const li=$('#r'+r.dataset.ref);li.scrollIntoView({block:'center'});history.replaceState(null,'','#r'+r.dataset.ref);document.querySelectorAll('.refs li').forEach(x=>x.style.background='');li.style.background='color-mix(in srgb,var(--ac) 14%,transparent)'}});
-$('#flip').onclick=doFlip;
+$('#flip').onclick=()=>{$('#try').hidden=true;doFlip()};
 const tog=(id,key,fn)=>$(id).onclick=e=>{S[key]=!S[key];e.currentTarget.setAttribute('aria-pressed',S[key]);fn&&fn()};
-tog('#auto','auto',()=>{S.next=performance.now()/1000+.3});tog('#core','core');tog('#spin','turn');tog('#labs','labels');
+tog('#auto','auto',()=>{$('#try').hidden=true;S.next=performance.now()/1000+.3});tog('#core','core');tog('#spin','turn');tog('#labs','labels');
 {const st=$('#stage');let px=0,py=0,dn=false;st.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dn=true;px=e.clientX;py=e.clientY;st.classList.add('drag');st.setPointerCapture(e.pointerId)});
  st.addEventListener('pointermove',e=>{if(!dn)return;view.yaw+=(e.clientX-px)*.008;view.pitch=clamp(view.pitch+(e.clientY-py)*.006,-.2,1.35);px=e.clientX;py=e.clientY});
  const up=()=>{dn=false;st.classList.remove('drag')};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)}
