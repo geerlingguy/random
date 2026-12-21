@@ -552,7 +552,7 @@ function drawAtom(T,dt){
   if(cp0)lab(a.kind==='deep'?'Clock electron (from an inner shell)':'Clock electron',cp0[0],cp0[1],'r','t');
   else lab('The nucleus is the clock',cx+m.Rn*sc*.5,cy-m.Rn*sc*.5,'r','t');
   if(m.coreN){const rr=m.rad[Math.max(0,m.rad.length-2)]*sc;lab(`${m.coreN-(a.kind==='deep'?1:0)} inner electrons, paired`,cx-rr*.6,cy-rr*.45,'l','t')}
-  lab(a.N?`Nucleus: ${a.Z} protons, ${a.N} neutrons`:'Nucleus: a single proton',cx+m.Rn*sc*.6,cy+m.Rn*sc*.6,'r','b');
+  lab('Nucleus',cx+m.Rn*sc*.6,cy+m.Rn*sc*.6,'r','b');
   if(S.wp>=0)lab('Incoming: '+a.light.toLowerCase()+(a.uv?' (drawn violet)':''),null,null,'r','t')}
 }
 function stepTick(dt,T){
