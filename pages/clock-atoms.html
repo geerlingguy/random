@@ -87,13 +87,14 @@ ul.plain{padding-left:18px;margin:0 0 11px}ul.plain li{margin-bottom:7px;font-si
 .two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
 .widget{background:var(--bg);border-radius:10px;padding:10px 12px}
 .widget canvas{display:block;width:100%;height:170px}#rulC{height:170px}
-.big{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim);flex-wrap:wrap}
+.big{font-size:13px;line-height:1.4;color:var(--dim)}.big output{display:block}.big span{display:block;min-height:2.8em}
 .big output{font:500 17px/1.3 "IBM Plex Mono",monospace;color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--ac);height:32px;margin:0}
+.spd{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}.spd input{width:150px}.spd output{color:var(--ink);min-width:3.2em}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
 .machine{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;align-items:start}
 .scn{background:var(--bg);border-radius:10px;overflow-x:auto}
-.scn canvas{display:block;width:100%;min-width:560px;aspect-ratio:2/1}
+.scn canvas{display:block;width:100%;min-width:480px;aspect-ratio:2/1}
 ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:s}
 ol.steps li{counter-increment:s;border-radius:10px;padding:7px 10px 7px 38px;position:relative;cursor:pointer;font-size:13.5px;color:var(--dim);border:1px solid transparent}
 ol.steps li::before{content:counter(s);position:absolute;left:9px;top:8px;width:21px;height:21px;border-radius:50%;background:var(--chip);color:var(--ink);font:500 12px/21px "IBM Plex Mono",monospace;text-align:center}
@@ -180,7 +181,7 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
    <p id="mcBlurb"></p>
    <div class="machine">
     <div><div class="scn"><canvas id="scnC" aria-label="Animated diagram of the clock's steps"></canvas></div>
-     <div class="chips" style="margin:8px 0 0"><button class="chip" id="scPP">Pause</button><span class="sub">Cyan atoms are in the lower state, yellow in the upper state, purple in both at once.</span></div></div>
+     <div class="chips" style="margin:8px 0 0"><button class="chip" id="scPP">Pause</button><label class="spd">Speed <input type="range" id="scSp" min="0.1" max="2" step="0.05" value="0.5" aria-label="Animation speed"><output id="scSpO" class="mono">0.5×</output></label><span class="sub" style="flex-basis:100%">Cyan atoms are in the lower state, yellow in the upper state, purple in both at once.</span></div></div>
     <div><ol class="steps" id="steps"></ol></div>
    </div>
    <table class="kv" id="mcNums" style="max-width:720px"></table>
@@ -192,7 +193,7 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
     <p>Drag the slider to change the frequency of the <span id="tuW"></span> hitting the atoms. Near the right frequency, atoms flip. A little off, and almost none do. A real clock does this all day: it checks slightly low and slightly high, and nudges itself toward the middle of the peak.</p>
     <p class="sub" id="tuNote"></p></div>
    <div class="widget">
-    <div class="big"><span id="tuOff"></span><output id="tuP"></output></div>
+    <div class="big"><output id="tuP"></output><span id="tuOff"></span></div>
     <canvas id="tuC" height="170"></canvas>
     <input type="range" id="tuS" min="-3" max="3" step="0.01" value="1.4" aria-label="Frequency offset">
     <div class="chips" style="margin:2px 0 0"><button class="chip" id="tuLock">Let the clock lock on</button></div>
@@ -201,7 +202,7 @@ table.kv{margin:10px 0 14px}table.kv th{font:400 13.5px/1.5 "IBM Plex Sans",sans
 
   <div class="card">
    <h3>Where this tick sits</h3>
-   <p>A faster tick cuts every second into more slices, like a ruler with finer marks. Microwave atoms tick billions of times a second. Optical atoms tick hundreds of trillions of times, in visible or ultraviolet light. Select any atom on the scale.</p>
+   <p>A faster tick cuts every second into more slices, like a ruler with finer marks. Microwave atoms tick billions of times a second. Optical atoms tick hundreds of trillions of times, in visible or ultraviolet light. Hover over a range (or tap it) to expand it, and select any atom on the scale.</p>
    <canvas id="rulC" height="170" style="display:block;width:100%"></canvas>
   </div>
  </div></div></section>
@@ -311,7 +312,7 @@ const ATOMS=[
  tick:['The outer electron is a tiny magnet. So is the nucleus. They can point the same way or opposite ways, and the two arrangements differ by a very small, very exact amount of energy.','Microwaves at exactly 9,192,631,770 cycles per second flip the electron from one arrangement to the other. Since 1967 that number has been the definition of the second.'+cite(1,21)],
  techs:[{id:'fountain',lw:1,probe:'about 1 second',ex:'NIST-F4 and about a dozen others worldwide',link:['nist-f4.html','Walk through NIST-F4 in 3D']},{id:'beam',lw:65,probe:'about 7 milliseconds',ex:'NBS-1 to NIST-7, and commercial cesium clocks',link:['nist-7.html','Walk through NIST-7 in 3D']}],
  best:{u:2.2e-16,who:'NIST-F4',c:[3,4]},
- facts:[['One second, by definition','Since 1967, one second has been exactly 9,192,631,770 ticks of cesium-133. Before that, the second was a fraction of the year.'+cite(1,21)],
+ facts:[['The definition of the second','Since 1967, one second has been <a href="https://bipm.org/en/si-base-units/second">defined by the BIPM</a> as exactly 9,192,631,770 ticks of cesium-133. Before that, the second was a fraction of the year.'+cite(1,21)],
   ['One second in 140 million years','NIST-F4, the newest US cesium fountain, is good to 2.2 parts in 10 quadrillion.'+cite(3,4)],
   ['Not the scary cesium','Cesium-133 is the only stable isotope, and it makes up all natural cesium. The radioactive one from reactor accidents is cesium-137.'+cite(5)],
   ['Melts in your hand','Cesium metal melts at 28 °C (83 °F) and reacts violently with water. A clock only holds a few grams, sealed in vacuum.'+cite(5)],
@@ -442,7 +443,7 @@ const stCol=s=>s<0?PAL.n:s<=.02?PAL.lo:s>=.98?PAL.up:s<.5?mix(PAL.lo,PAL.sup,s*2
 function wave(c,x1,y1,x2,y2,col,lam,amp,ph,env){const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;c.beginPath();for(let d=0;d<=L;d+=1.5){const f=d/L,a=amp*(env?env(f):1),o=a*Math.sin(d/lam*TAU-ph);const x=x1+ux*d-uy*o,y=y1+uy*d+ux*o;d?c.lineTo(x,y):c.moveTo(x,y)}c.strokeStyle=col;c.stroke()}
 function arrow(c,x,y,ang,len,col,w){const dx=Math.sin(ang),dy=-Math.cos(ang),x2=x+dx*len,y2=y+dy*len,x1=x-dx*len*.55,y1=y-dy*len*.55,h=Math.max(5,w*2.6);
  for(const [st,lw] of [[PAL.pn,w+2.5],[col,w]]){c.strokeStyle=st;c.fillStyle=st;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-dx*h*.6,y2-dy*h*.6);c.stroke();const e=st===col?0:1.4;c.beginPath();c.moveTo(x2+dx*e,y2+dy*e);c.lineTo(x2-dx*h-dy*(h*.62+e),y2-dy*h+dx*(h*.62+e));c.lineTo(x2-dx*h+dy*(h*.62+e),y2-dy*h-dx*(h*.62+e));c.closePath();c.fill()}}
-const words=f=>{const u=[[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion']];for(const [v,n] of u)if(f>=v){const x=f/v;return (x>=100?Math.round(x):x.toPrecision(3))+' '+n}return f};
+const words=f=>{const u=[[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion'],[1e6,'million'],[1e3,'thousand']];for(const [v,n] of u)if(f>=v){const x=f/v;return (x>=100?Math.round(x):x.toPrecision(3))+' '+n}return String(Math.round(f))};
 const lambda=f=>{const m=299792458/f;return m>1e-3?(m*100).toPrecision(3)+' cm':(m*1e9).toFixed(1)+' nm'};
 const years=u=>{const y=1/(u*31557600);return y>=1e9?(y/1e9).toPrecision(2)+' billion':Math.round(y/1e7)*10+' million'};
 const fHz=a=>a.f.replace(/ /g,'\u2009')+(a.approx?' '+a.approx.replace(/ /g,'\u2009'):'')+' Hz';
@@ -539,7 +540,7 @@ function part(c,x,y,w,h,fill,r=6,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if
 function beam(c,x1,y1,x2,y2,col,w=5,a=.75){c.save();c.lineCap='round';c.strokeStyle=hexA(col,a*.35);c.lineWidth=w*2.4;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.strokeStyle=hexA(col,a);c.lineWidth=w*.6;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
 function meter(c,x,y,h,v,label){part(c,x,y,16,h,PAL.pn,4);c.fillStyle=PAL.up;c.fillRect(x+2,y+h-2-(h-4)*clamp(v),12,(h-4)*clamp(v));txt(c,label,x+8,y+h+16)}
 function trap(c,T,flashy){ // side view of a linear ion trap
- const pol=Math.sin(T*(flashy?9:5))>0;for(const [y,sg] of [[118,1],[282,-1]]){const on=pol===(sg>0);part(c,215,y-11,370,22,on?hexA(PAL.ac,.55):PAL.metal,11);txt(c,on?'+':'−',228,y+5,{col:PAL.ink,b:1})}
+ const pol=Math.sin(T*(flashy?6:4))>0;for(const [y,sg] of [[118,1],[282,-1]]){const on=pol===(sg>0);part(c,215,y-11,370,22,on?hexA(PAL.ac,.55):PAL.metal,11);txt(c,on?'+':'−',228,y+5,{col:PAL.ink,b:1})}
  c.fillStyle=PAL.metal;for(const d of [1,-1]){const x=400-d*235;c.beginPath();c.moveTo(x,186);c.lineTo(x+d*46,200);c.lineTo(x,214);c.closePath();c.fill();c.strokeStyle=hexA(PAL.ink,.45);c.stroke()}
  c.strokeStyle=hexA(PAL.ac,.16);c.lineWidth=1;for(let i=0;i<7;i++){const x=260+i*46;c.beginPath();c.moveTo(x,131);c.quadraticCurveTo(x+(pol?8:-8),200,x,269);c.stroke()}}
 function camera(c,x,y,bright,label){part(c,x-26,y-16,52,32,PAL.metal2,6);c.beginPath();c.arc(x,y,10,0,TAU);c.fillStyle=bright>0?hexA(PAL.lo,.25+.75*bright):'#0b0f12';c.fill();c.strokeStyle=hexA(PAL.ink,.5);c.stroke();if(label)txt(c,label,x,y-24)}
@@ -561,12 +562,12 @@ fountain(c,S,p,T,a){
  part(c,X-40,204,80,30,hexA(PAL.cu,.6),6);part(c,X-30,252,60,34,hexA(PAL.metal,.35),6);c.beginPath();c.arc(X,330,34,0,TAU);c.fillStyle=hexA(PAL.metal,.35);c.fill();c.strokeStyle=hexA(PAL.ink,.45);c.stroke();
  const la=S===0?.9:S===1?.9*(1-p):.0;if(la>0)for(const d of [[1,1],[1,-1],[1,0]])for(const s2 of [1,-1])beam(c,X+s2*d[0]*70,330+s2*d[1]*46,X,330,PAL.las,3,la);
  if(S===1&&p<.6)beam(c,X,372,X,330,PAL.las,4,.9);
- if(S===2||S===4){c.lineWidth=2;wave(c,X-34,219,X+34,219,PAL.ac,14,7,T*9)}
+ if(S===2||S===4){c.lineWidth=2;wave(c,X-34,219,X+34,219,PAL.ac,14,7,T*8)}
  let y,st,sp=5;const e=ss(p);
  if(S===0){y=330;st=-1+e;sp=lerp(22,6,e)}else if(S===1){y=lerp(330,236,e);st=0}else if(S===2){y=lerp(236,202,p);st=.5*e}else if(S===3){y=202-150*4*p*(1-p);st=.5;sp=6+p*5}else if(S===4){y=lerp(202,236,p);st=.5+.5*e;sp=11}else{y=lerp(236,300,e);st=1;sp=12}
  const det=S===5&&Math.abs(y-269)<16;beam(c,X-110,269,X+60,269,PAL.las,3,det?.95:.25);part(c,X+60,254,34,30,PAL.metal2,6);
  for(let i=0;i<34;i++){const g=Math.sqrt(-2*Math.log(rnd(i)*.96+.02)),an=rnd(i+40)*TAU;let s3=S===0?(e>rnd(i+8)?0:-1):st>=1?(rnd(i+9)<.88?1:0):st;ball(c,X+Math.cos(an)*g*sp*.8,y+Math.sin(an)*g*sp*.7,3.6,stCol(s3),det&&s3===1?1.2:0)}
- if(S===3){const cx=X+62,cy=y;c.beginPath();c.arc(cx,cy,13,0,TAU);c.fillStyle=PAL.pn;c.fill();c.strokeStyle=PAL.sup;c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.sin(T*9)*10,cy-Math.cos(T*9)*10);c.stroke()}
+ if(S===3){const cx=X+62,cy=y;c.beginPath();c.arc(cx,cy,13,0,TAU);c.fillStyle=PAL.pn;c.fill();c.strokeStyle=PAL.sup;c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.sin(T*8)*10,cy-Math.cos(T*8)*10);c.stroke()}
  const L=430;for(const [s2,yy,on] of [['Drift tube: atoms coast here in the dark',90,S===3],['Microwave cavity',224,S===2||S===4],['Detection laser and sensor',274,S===5],['Laser cooling zone',334,S<2]]){c.strokeStyle=hexA(PAL.ink,.3);c.lineWidth=1;c.beginPath();c.moveTo(X+50,yy-4);c.lineTo(L-8,yy-4);c.stroke();txt(c,s2,L,yy,{al:'left',on})}
  if(S===3)txt(c,'About one second between the two nudges',L,116,{al:'left',col:PAL.ink});
  if(S===5)meter(c,X+110,240,56,.2+.68*e,'');txt(c,'up',X-58,60);c.strokeStyle=PAL.dim;c.beginPath();c.moveTo(X-58,120);c.lineTo(X-58,70);c.moveTo(X-63,78);c.lineTo(X-58,70);c.lineTo(X-53,78);c.stroke()},
@@ -585,20 +586,20 @@ cell(c,S,p,T,a){
  if(S===1)txt(c,'Wrong frequency: nothing happens',400,308,{col:PAL.ink});if(S===2&&p>.4)txt(c,'Right frequency: atoms flip and the cell darkens',400,308,{col:PAL.ink})},
 maser(c,S,p,T,a){
  part(c,30,170,60,60,PAL.metal,10);txt(c,'H₂',60,205,{col:PAL.ink,b:1});
- part(c,110,180,90,40,hexA('#ff5fb0',.25+.2*Math.sin(T*11)),20);
+ part(c,110,180,90,40,hexA('#ff5fb0',.25+.2*Math.sin(T*8)),20);
  part(c,250,120,60,50,PAL.metal,6);part(c,250,230,60,50,PAL.metal,6);txt(c,'N',280,150,{col:PAL.ink});txt(c,'S',280,262,{col:PAL.ink});
  part(c,440,90,230,220,hexA(PAL.cu,.25),14,PAL.cu);c.beginPath();c.arc(555,200,82,0,TAU);c.fillStyle=hexA(PAL.lo,.07);c.fill();c.strokeStyle=hexA(PAL.ink,.5);c.lineWidth=1.5;c.stroke();
  const sing=S>=3;if(sing){c.lineWidth=2;for(let i=0;i<4;i++)wave(c,448,130+i*47,662,130+i*47,hexA(PAL.ac,.3+.15*Math.sin(T*3+i)),42,7,T*8)}
  for(let i=0;i<16;i++){const u=(T*.32+i/16)%1,x=92+u*400;if(x<120){ball(c,x,200+(rnd(i)-.5)*14,4.2,PAL.n);ball(c,x+7,200+(rnd(i)-.5)*14+3,4.2,PAL.n)}else{const up=rnd(i+2)<.5,st=up?1:0;let y=200+(rnd(i)-.5)*12;if(x>280&&!up)y+=(x-280)*(rnd(i+4)<.5?.9:-.9);if(x>280&&up)y=lerp(y,200,clamp((x-280)/120));if(up||x<420)ball(c,x,y,4.4,stCol(st))}}
  for(let i=0;i<26;i++){const an=T*(.5+rnd(i))*(i%2?1:-1)+rnd(i+1)*TAU,r=70*Math.abs(Math.sin(T*(.4+rnd(i+2)*.5)+rnd(i+3)*TAU));const x=555+Math.cos(an)*r,y=200+Math.sin(an)*r;const ph=(T*.35+rnd(i+6))%1,lo=sing&&ph>.5;ball(c,x,y,4.6,stCol(lo?0:1));if(sing&&ph>.5&&ph<.62){c.beginPath();c.arc(x,y,6+(ph-.5)*160,0,TAU);c.strokeStyle=hexA(PAL.ac,1-(ph-.5)/.12);c.lineWidth=1.5;c.stroke()}}
  c.strokeStyle=PAL.ink;c.lineWidth=1.5;c.beginPath();c.arc(648,270,9,0,TAU);c.moveTo(657,270);c.lineTo(700,270);c.lineTo(700,330);c.stroke();part(c,640,330,130,44,S===4?hexA(PAL.ac,.2):PAL.metal2,8);txt(c,'Receiver + quartz',705,357,{col:PAL.ink});
- if(S===4){c.lineWidth=2;wave(c,700,278,700,326,PAL.ac,12,4,T*10)}
+ if(S===4){c.lineWidth=2;wave(c,700,278,700,326,PAL.ac,12,4,T*8)}
  txt(c,'Discharge',155,168,{on:S===0});txt(c,'Sorting magnet',280,106,{on:S===1});txt(c,'Storage bulb inside a microwave cavity',555,78,{on:S===2||S===3});txt(c,'Lower-state atoms are thrown away',280,306);if(S===3)txt(c,'1,420,405,752 Hz',555,330,{col:PAL.ink,b:1})},
 lattice(c,S,p,T,a){
  const e=ss(p),wc=a.wave,n=9,x0=240,dx=40;
  if(S>=1){const al=S===1?e:1;beam(c,120,210,690,210,'#c0392b',9,.5*al);part(c,690,180,12,60,PAL.metal,3);for(let i=0;i<n;i++){c.beginPath();c.ellipse(x0+i*dx,210,11,40,0,0,TAU);c.fillStyle=hexA('#ff5a3c',.22*al);c.fill();c.strokeStyle=hexA('#ff5a3c',.5*al);c.lineWidth=1;c.stroke()}}
  if(S===0)for(let k=0;k<6;k++){const an=k*TAU/6+.3;beam(c,400+Math.cos(an)*190,210+Math.sin(an)*105,400,210,'#3d7bff',4,.55)}
- if(S===2){beam(c,96,210,690,210,wc,3,.9);c.lineWidth=2;wave(c,96,210,230,210,wc,10,7,T*12)}
+ if(S===2){beam(c,96,210,690,210,wc,3,.9);c.lineWidth=2;wave(c,96,210,230,210,wc,10,7,T*8)}
  const frac=S===2?e*.52:S>=3?.52:0;
  for(let i=0;i<54;i++){const g=Math.sqrt(-2*Math.log(rnd(i)*.96+.02)),an=rnd(i+40)*TAU,R=S===0?lerp(120,34,e):34;const cx=400+Math.cos(an+T*.4)*g*R*.6,cy=210+Math.sin(an+T*.4)*g*R*.45;const w=i%n,tx=x0+w*dx+(rnd(i+2)-.5)*6,ty=210+(rnd(i+3)-.5)*56+Math.sin(T*3+i)*1.5;const k=S===0?0:S===1?e:1,x=lerp(cx,tx,k),y=lerp(cy,ty,k);const up=rnd(i+12)<frac,fl=S===3&&!up&&p<.7;ball(c,x,y,4.4,stCol(S===2&&up?(e<.9?.5:1):up?1:0),fl?1.3:0)}
  camera(c,400,70,S===3?(p<.7?1:.2):0);txt(c,'Camera',400,42,{on:S===3});
@@ -607,11 +608,11 @@ lattice(c,S,p,T,a){
  const by=336;for(const [i,s2] of ['Ultra-steady laser','Frequency comb','Countable signal'].entries()){const x=170+i*230;part(c,x-88,by-20,176,40,S===4?hexA(PAL.ac,.16):PAL.metal2,8);txt(c,s2,x,by+5,{col:PAL.ink});if(i<2){c.strokeStyle=PAL.dim;c.lineWidth=1.5;c.beginPath();c.moveTo(x+92,by);c.lineTo(x+138,by);c.moveTo(x+131,by-5);c.lineTo(x+138,by);c.lineTo(x+131,by+5);c.stroke()}}
  if(S===4){c.strokeStyle=wc;c.lineWidth=1.5;for(let i=0;i<14;i++){const x=340+i*9;c.beginPath();c.moveTo(x,by-24);c.lineTo(x,by-24-10-8*Math.sin(i/13*Math.PI));c.stroke()}}},
 ion(c,S,p,T,a){
- const e=ss(p),jumped=Math.floor(T/22.5)%2===0,cool=a.cool||'#7c5cff';trap(c,T,S===0);
+ const e=ss(p),jumped=scn.cyc%2===0,cool=a.cool||'#7c5cff';trap(c,T,S===0);
  const amp=S===0?lerp(34,22,e):S===1?lerp(22,1.5,e):1.5,x=400+Math.sin(T*7)*amp,y=200+Math.cos(T*5.3)*amp*.6;
  if(S===0&&p<.5){const q=p*2;ball(c,400+q*150,200-q*130,3.2,PAL.e);txt(c,'one electron removed',470+q*60,96,{col:PAL.ink})}
  const coolOn=S===1||S===3;if(coolOn)beam(c,170,330,x,y,cool,4,.85);
- if(S===2){beam(c,120,200,x,y,a.wave,3,.95);c.lineWidth=2;wave(c,120,200,210,200,a.wave,10,7,T*12)}
+ if(S===2){beam(c,120,200,x,y,a.wave,3,.95);c.lineWidth=2;wave(c,120,200,210,200,a.wave,10,7,T*8)}
  let st=0;if(S===2)st=jumped?e:0;if(S>=3)st=jumped?1:0;
  const glow=coolOn&&st===0;ball(c,x,y,9,stCol(st),glow?1.6:0);
  if(glow)for(let i=0;i<6;i++){const an=i/6*TAU+T*2,r=18+((T*40+i*9)%34);c.beginPath();c.arc(x+Math.cos(an)*r,y+Math.sin(an)*r,1.8,0,TAU);c.fillStyle=cool;c.fill()}
@@ -619,14 +620,14 @@ ion(c,S,p,T,a){
  if(S===3)txt(c,jumped?'Dark: it jumped':'Bright: it stayed put',400,100,{col:PAL.ink,b:1});
  if(S===2&&p>.6)txt(c,jumped?'This time it jumps':'This time it doesn\'t',400,236,{col:PAL.ink});
  txt(c,'Electrodes swap + and − millions of times a second',400,316,{on:S===0});txt(c,'Cooling laser',70,350,{on:S===1||S===3,al:'left'});txt(c,'Clock laser',118,184,{on:S===2,al:'left'});
- if(S===4){const n=Math.floor(e*24);for(let i=0;i<24;i++){c.fillStyle=i<n?(rnd(i+Math.floor(T/22.5))<.5?PAL.up:PAL.lo):hexA(PAL.dim,.25);c.fillRect(256+i*12,364,9,16)}txt(c,'Hundreds of tries: what fraction jumped?',400,356,{col:PAL.ink})}},
+ if(S===4){const n=Math.floor(e*24);for(let i=0;i<24;i++){c.fillStyle=i<n?(rnd(i+scn.cyc)<.5?PAL.up:PAL.lo):hexA(PAL.dim,.25);c.fillRect(256+i*12,364,9,16)}txt(c,'Hundreds of tries: what fraction jumped?',400,356,{col:PAL.ink})}},
 qlogic(c,S,p,T,a){
- const e=ss(p),jumped=Math.floor(T/22.5)%2===0,cool=a.cool;trap(c,T,S===0);
- const amp=S===0?18:S===1?lerp(18,1,e):1,rock=S===3?Math.sin(T*14)*7*Math.sin(p*Math.PI):0,jx=Math.sin(T*7)*amp,jy=Math.cos(T*5.3)*amp*.5;
+ const e=ss(p),jumped=scn.cyc%2===0,cool=a.cool;trap(c,T,S===0);
+ const amp=S===0?18:S===1?lerp(18,1,e):1,rock=S===3?Math.sin(T*8)*7*Math.sin(p*Math.PI):0,jx=Math.sin(T*7)*amp,jy=Math.cos(T*5.3)*amp*.5;
  const ax=372+jx-rock,mx=428+jx+rock,y=200+jy;
  c.strokeStyle=hexA(PAL.ink,.5);c.lineWidth=1.5;c.beginPath();for(let i=0;i<=10;i++){const x=lerp(ax+9,mx-9,i/10),yy=y+(i%2?5:-5)*(i>0&&i<10);i?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke();
  if(S===1||S===4)beam(c,640,330,mx,y,cool,4,.85);
- if(S===2){beam(c,120,200,ax,y,a.wave,3,.95);c.lineWidth=2;wave(c,120,200,210,200,a.wave,8,7,T*12)}
+ if(S===2){beam(c,120,200,ax,y,a.wave,3,.95);c.lineWidth=2;wave(c,120,200,210,200,a.wave,8,7,T*8)}
  if(S===3){beam(c,220,330,ax,y,'#59d0a8',3,p<.5?.8:.15);beam(c,580,330,mx,y,'#59d0a8',3,p>=.5?.8:.15)}
  const ast=S===2?(jumped?e:0):S>=3?(jumped?1:0):0,bright=S===1||(S===4&&jumped);
  ball(c,ax,y,9,stCol(ast));ball(c,mx,y,8,'#7fd0ff',bright?1.6:0);
@@ -641,23 +642,23 @@ crystal(c,S,p,T,a){
  const e=ss(p),wc=a.wave;
  part(c,24,170,136,60,S===1?hexA(PAL.ac,.16):PAL.metal2,8);txt(c,'Infrared laser',92,196,{col:PAL.ink});txt(c,'+ frequency comb',92,214,{col:PAL.ink,sz:SCF-1});
  part(c,200,176,56,48,hexA(PAL.lo,.12),8);txt(c,'Xenon gas',228,164,{on:S===1});
- const on=S===1||S===2;if(on){beam(c,160,200,200,200,'#c0392b',4,.8);beam(c,256,200,S===1?lerp(256,330,e):690,200,wc,4,.85);c.lineWidth=2;wave(c,262,200,326,200,wc,7,6,T*14)}
+ const on=S===1||S===2;if(on){beam(c,160,200,200,200,'#c0392b',4,.8);beam(c,256,200,S===1?lerp(256,330,e):690,200,wc,4,.85);c.lineWidth=2;wave(c,262,200,326,200,wc,7,6,T*8)}
  c.beginPath();c.moveTo(336,130);c.lineTo(516,130);c.lineTo(546,160);c.lineTo(546,280);c.lineTo(366,280);c.lineTo(336,250);c.closePath();c.fillStyle=hexA(PAL.lo,S===0?.16:.09);c.fill();c.strokeStyle=hexA(PAL.ink,.5);c.lineWidth=1.3;c.stroke();
  c.fillStyle=hexA(PAL.dim,.35);for(let i=0;i<9;i++)for(let j=0;j<7;j++){c.beginPath();c.arc(352+i*22+j*3,146+j*21,1.6,0,TAU);c.fill()}
- let count=0;for(let i=0;i<26;i++){const x=356+rnd(i)*170,y=146+rnd(i+30)*122,inB=Math.abs(y-200)<34,th=rnd(i+60);let st=0;if(inB){if(S===2)st=e*.9>th?1:0;if(S===3){st=p*1.15<th?1:0;if(!st){count++;const ph=clamp((p*1.15-th)*5);if(ph<1){c.lineWidth=1.6;wave(c,x,y,lerp(x,690,ph),lerp(y,96,ph),hexA(wc,1-ph*.6),7,4,T*14)}}else count+=0}}
+ let count=0;for(let i=0;i<26;i++){const x=356+rnd(i)*170,y=146+rnd(i+30)*122,inB=Math.abs(y-200)<34,th=rnd(i+60);let st=0;if(inB){if(S===2)st=e*.9>th?1:0;if(S===3){st=p*1.15<th?1:0;if(!st){count++;const ph=clamp((p*1.15-th)*5);if(ph<1){c.lineWidth=1.6;wave(c,x,y,lerp(x,690,ph),lerp(y,96,ph),hexA(wc,1-ph*.6),7,4,T*8)}}else count+=0}}
   ball(c,x,y,S===0?5+Math.sin(T*3+i)*.8:5,stCol(st),st?1:0)}
  part(c,664,70,60,48,PAL.metal2,8);txt(c,'Light sensor',694,60,{on:S===3});if(S===3)txt(c,count+' photons',694,138,{col:PAL.ink,b:1});
  txt(c,'Clear crystal with thorium-229 nuclei inside',441,112,{on:S===0||S===2});
  if(S===2)txt(c,'148 nm light (invisible, drawn violet)',441,304,{col:PAL.ink});if(S===3)txt(c,'Laser off. The glow fades over about ten minutes.',441,304,{col:PAL.ink});
  if(S===4){const bx=300,by=372;c.strokeStyle=PAL.dim;c.lineWidth=1;c.beginPath();c.moveTo(bx,by);c.lineTo(bx+200,by);c.stroke();c.strokeStyle=PAL.ac;c.lineWidth=2;c.beginPath();for(let i=0;i<=100;i++){const x=(i-50)/9,yy=by-52/(1+x*x);i?c.lineTo(bx+i*2,yy):c.moveTo(bx+i*2,yy)}c.stroke();const k=Math.floor(e*9);for(let i=0;i<=k;i++){const x=(i*12.5-50)/9;ball(c,bx+i*25,by-52/(1+x*x),3.5,PAL.up)}txt(c,'Compared against a strontium clock',bx+320,by-20,{col:PAL.ink})}}
 };
-const scn={cv:$('#scnC'),step:0,t0:0,play:true,DUR:4.5,pT:0};
+const scn={cv:$('#scnC'),step:0,play:true,DUR:4.5,pT:0,sT:0,cyc:0,speed:.5};
 function drawScene(T){
  const {c,w,h}=fit(scn.cv);c.clearRect(0,0,w,h);const k=w/800;c.save();c.scale(k,k);SCF=clamp(12.5/k,13,17);
- if(scn.play)scn.pT+=T-scn.last;scn.last=T;
+ const d=scn.play?Math.min(.1,T-scn.last)*scn.speed:0;scn.pT+=d;scn.sT+=d;scn.last=T;
  let p=scn.pT/scn.DUR;const t=cur.techs[techI],def=TECH[t.id];
- if(p>=1){scn.pT=0;p=0;setStep((scn.step+1)%def.steps.length)}
- SCENES[t.id](c,scn.step,p,T,cur);c.restore()}
+ if(p>=1){p=0;const n=(scn.step+1)%def.steps.length;if(!n)scn.cyc++;setStep(n)}
+ SCENES[t.id](c,scn.step,p,scn.sT,cur);c.restore()}
 function setStep(i){scn.step=i;scn.pT=0;[...$('#steps').children].forEach((li,j)=>li.classList.toggle('on',j===i))}
 
 /* ---------- tuner ---------- */
@@ -678,19 +679,38 @@ function stepLock(T){if(!tu.lock)return;const t=(T-tu.lock.t0)/3.2;if(t>=1){tu.x
 
 /* ---------- frequency ruler ---------- */
 let rulHits=[];
+const BANDS=[[9,11.48,'Microwaves',[1e9,2e9,5e9,1e10,2e10,5e10,1e11,2e11]],[11.48,14.6,'Infrared',[1e12,2e12,5e12,1e13,2e13,5e13,1e14,2e14]],[14.6,14.9,'Visible',[4.5e14,5e14,5.5e14,6e14,6.5e14,7e14,7.5e14]],[14.9,15.6,'Ultraviolet',[1e15,1.5e15,2e15,2.5e15,3e15,3.5e15]]];
+const RSPAN=BANDS.map(b=>(b[1]-b[0])/6.6),rul={fr:RSPAN.slice(),tgt:RSPAN,hover:-1,x0:14,W:1};
+// expand band h, keeping the pointer (at fraction u of the width) inside it
+function rulHover(h,u){rul.hover=h;if(h<0){rul.tgt=RSPAN;return}const f=.64,sum=(a,b)=>RSPAN.slice(a,b).reduce((x,y)=>x+y,0),L=sum(0,h),R=sum(h+1,4),rel=clamp((u-L)/RSPAN[h]);
+ const a=clamp(u-rel*f,L?.07:0,1-f-(R?.07:0));rul.tgt=RSPAN.map((v,i)=>i===h?f:i<h?v/L*a:v/R*(1-f-a))}
+function stepRuler(dt){const t=rul.tgt;let mv=false;for(let i=0;i<4;i++){const d=t[i]-rul.fr[i];if(Math.abs(d)>.0008){rul.fr[i]+=d*Math.min(1,dt*9);mv=true}else rul.fr[i]=t[i]}if(mv)drawRuler()}
+const fTick=f=>f>=1e15?+(f/1e15).toFixed(2)+' PHz':f>=1e12?+(f/1e12).toFixed(1)+' THz':+(f/1e9).toFixed(1)+' GHz';
 function drawRuler(){
- const cv=$('#rulC'),{c,w,h}=fit(cv);if(w<60)return;c.clearRect(0,0,w,h);const L0=9,L1=15.6,x0=14,x1=w-14,X=l=>lerp(x0,x1,(l-L0)/(L1-L0)),ya=h-40;
- const bands=[[9,11.48,'Microwaves',hexA(PAL.ac,.14)],[11.48,14.6,'Infrared',hexA('#c0392b',.12)],[14.6,14.9,'Visible',null],[14.9,15.6,'Ultraviolet',hexA('#9a78ff',.16)]];
- for(const [a,b,n,col] of bands){if(col){c.fillStyle=col}else{const g=c.createLinearGradient(X(a),0,X(b),0);['#d6281c','#f2a81d','#f4e21d','#3cc24a','#2f7dff','#7a3cf0'].forEach((k,i)=>g.addColorStop(i/5,hexA(k,.75)));c.fillStyle=g}c.fillRect(X(a),ya-9,X(b)-X(a),18);c.font='500 11.5px "IBM Plex Sans",sans-serif';c.fillStyle=PAL.dim;c.textAlign='center';if(X(b)-X(a)>58||n!=='Visible')c.fillText(n,(X(a)+X(b))/2,ya+24)}
- c.font='500 10.5px "IBM Plex Mono",monospace';for(const [l,s] of [[9,'1 GHz'],[12,'1 THz'],[15,'1 PHz']]){c.fillStyle=PAL.dim;c.textAlign=l===9?'left':'center';c.fillText(s,X(l),ya+38);c.fillRect(X(l)-.5,ya-13,1,26)}
+ const cv=$('#rulC'),{c,w,h}=fit(cv);if(w<60)return;c.clearRect(0,0,w,h);const x0=14,W=w-28,ya=h-40;rul.x0=x0;rul.W=W;
+ const st=[0];for(const f of rul.fr)st.push(st[st.length-1]+f);
+ const X=l=>{let i=BANDS.findIndex(b=>l<=b[1]);if(i<0)i=3;const b=BANDS[i];return x0+W*(st[i]+clamp((l-b[0])/(b[1]-b[0]))*rul.fr[i])};
+ const fills=[hexA(PAL.ac,.14),hexA('#c0392b',.12),null,hexA('#9a78ff',.16)];
+ BANDS.forEach(([a,b,n,ticks],i)=>{const xa=X(a),xb=x0+W*st[i+1];if(fills[i]){c.fillStyle=fills[i]}else{const g=c.createLinearGradient(xa,0,xb,0);['#d6281c','#f2a81d','#f4e21d','#3cc24a','#2f7dff','#7a3cf0'].forEach((k,j)=>g.addColorStop(j/5,hexA(k,.75)));c.fillStyle=g}c.fillRect(xa,ya-9,xb-xa,18);
+  if(rul.hover===i){c.strokeStyle=hexA(PAL.ink,.5);c.lineWidth=1;c.strokeRect(xa+.5,ya-9.5,xb-xa-1,19)}
+  c.font='500 11.5px "IBM Plex Sans",sans-serif';const big=rul.fr[i]>RSPAN[i]*1.5&&rul.fr[i]>.4;
+  if(xb-xa>c.measureText(n).width+10&&!big){c.fillStyle=PAL.dim;c.textAlign='center';c.fillText(n,(xa+xb)/2,ya+24)}
+  c.font='500 10.5px "IBM Plex Mono",monospace';
+  if(big){c.textAlign='center';for(const f of ticks){const x=X(Math.log10(f));c.fillStyle=PAL.dim;c.fillRect(x-.5,ya-13,1,26);c.fillText(fTick(f),x,ya+24)}c.font='500 11.5px "IBM Plex Sans",sans-serif';c.fillStyle=PAL.ink;c.fillText(n,(xa+xb)/2,ya+38)}
+  else for(const f of ticks)if([1e9,1e12,1e15].includes(f)){const x=X(Math.log10(f));if(rul.hover>=0&&xb-xa<50)continue;c.fillStyle=PAL.dim;c.textAlign=f===1e9?'left':'center';c.fillText(fTick(f),x,ya+38);c.fillRect(x-.5,ya-13,1,26)}});
  const pts=ATOMS.map(a=>({a,x:X(Math.log10(a.fn))})).sort((p,q)=>p.x-q.x);rulHits=[];
  c.font='600 12.5px "IBM Plex Sans",sans-serif';let lastX=[-99,-99,-99,-99];
- pts.forEach((p,i)=>{const lbl=p.a.sym+(p.a.ion?'⁺':''),tw=c.measureText(lbl).width+12;let row=0;while(row<3&&p.x-tw/2<lastX[row]+3)row++;lastX[row]=p.x+tw/2;const y=ya-30-row*24,on=p.a===cur;
+ pts.forEach(p=>{const lbl=p.a.sym+(p.a.ion?'⁺':''),tw=c.measureText(lbl).width+12;let row=0;while(row<3&&p.x-tw/2<lastX[row]+3)row++;lastX[row]=p.x+tw/2;const y=ya-30-row*24,on=p.a===cur;
   c.strokeStyle=on?PAL.ac:hexA(PAL.ink,.4);c.lineWidth=on?2:1;c.beginPath();c.moveTo(p.x,ya-9);c.lineTo(p.x,y+10);c.stroke();
   c.beginPath();c.roundRect(p.x-tw/2,y-10,tw,20,6);c.fillStyle=on?PAL.ac:PAL.pn;c.fill();c.strokeStyle=on?PAL.ac:PAL.ln;c.lineWidth=1;c.stroke();c.fillStyle=on?PAL.pn:PAL.ink;c.textAlign='center';c.textBaseline='middle';c.fillText(lbl,p.x,y+.5);c.textBaseline='alphabetic';
   rulHits.push({x:p.x-tw/2,y:y-10,w:tw,h:20,id:p.a.id})})}
-$('#rulC').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=rulHits.find(b=>x>=b.x-3&&x<=b.x+b.w+3&&y>=b.y-3&&y<=b.y+b.h+3);if(hit)pick(hit.id)});
-$('#rulC').addEventListener('mousemove',e=>{const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;e.currentTarget.style.cursor=rulHits.some(b=>x>=b.x-3&&x<=b.x+b.w+3&&y>=b.y-3&&y<=b.y+b.h+3)?'pointer':''});
+{const cv=$('#rulC'),at=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]},hitAt=(x,y)=>rulHits.find(b=>x>=b.x-3&&x<=b.x+b.w+3&&y>=b.y-3&&y<=b.y+b.h+3),
+ uAt=x=>(x-rul.x0)/rul.W,bandAt=x=>{let u=uAt(x),i=0;if(u<0||u>1)return -1;while(i<3&&u>rul.tgt[i]){u-=rul.tgt[i];i++}return i};
+ let mouse=true;
+ cv.addEventListener('pointerdown',e=>{mouse=e.pointerType==='mouse'});
+ cv.addEventListener('click',e=>{const [x,y]=at(e),hit=hitAt(x,y);if(hit)pick(hit.id);else if(!mouse){const b=bandAt(x);rulHover(rul.hover===b?-1:b,uAt(x));drawRuler()}});
+ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const [x,y]=at(e);cv.style.cursor=hitAt(x,y)?'pointer':'';const b=bandAt(x);if(b!==rul.hover){rulHover(b,uAt(x));drawRuler()}});
+ cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;rulHover(-1);drawRuler()})}
 
 /* ---------- DOM ---------- */
 function buildNav(){let g='',h='';for(const a of ATOMS){if(a.group!==g){g=a.group;h+=`<h2>${g}</h2>`}h+=`<button class="atom" data-id="${a.id}"><span class="tile"><sup>${a.A}</sup>${a.sym}${a.ion?'<i>+</i>':''}</span><span><b>${a.name}</b><span>${a.tag}</span></span></button>`}
@@ -750,6 +770,7 @@ tog('#auto','auto',()=>{S.next=performance.now()/1000+.3});tog('#core','core');t
 $('#techs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){techI=+b.dataset.i;renderTech()}});
 $('#steps').addEventListener('click',e=>{const li=e.target.closest('li');if(li)setStep([...li.parentNode.children].indexOf(li))});
 $('#scPP').onclick=e=>{scn.play=!scn.play;e.currentTarget.textContent=scn.play?'Pause':'Play'};
+$('#scSp').oninput=e=>{scn.speed=+e.target.value;$('#scSpO').textContent=scn.speed.toFixed(scn.speed%.1<.001||scn.speed%.1>.099?1:2)+'×'};
 $('#tuS').oninput=e=>{tu.lock=null;tu.x=+e.target.value;drawTuner()};
 $('#tuLock').onclick=()=>{tu.lock={t0:performance.now()/1000,x0:tu.x}};
 addEventListener('resize',()=>{drawRuler();drawTuner()});addEventListener('hashchange',readHash);
@@ -759,7 +780,7 @@ buildNav();buildStatic();renderAtom();readHash();
 let lastT=performance.now()/1000;scn.last=lastT;
 function frame(now){requestAnimationFrame(frame);const T=now/1000,dt=Math.min(.05,T-lastT);lastT=T;
  if(tab==='atom'){scn.last=T;if(S.turn)view.yaw+=dt*.22;stepTick(dt,T);drawAtom(T,dt)}
- else if(tab==='tick'){drawScene(T);stepLock(T)}
+ else if(tab==='tick'){drawScene(T);stepLock(T);stepRuler(dt)}
  else scn.last=T}
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawRuler();drawTuner()});
