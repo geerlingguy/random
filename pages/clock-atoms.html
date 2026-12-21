@@ -485,6 +485,11 @@ function drawAtom(T,dt){
  const P=(x,y,z)=>{const x1=x*cyw+z*syw,z1=-x*syw+z*cyw;return [cx+x1*sc,cy-(y*cp-z1*sp)*sc,y*sp+z1*cp]};
  const ring=(u,v,r,e)=>t=>{const X=r*Math.cos(t)+r*e*.6,Y=r*(1-e*.45)*Math.sin(t);return P(u[0]*X+v[0]*Y,u[1]*X+v[1]*Y,u[2]*X+v[2]*Y)};
  const path=(fn,col,lw,dash)=>{c.beginPath();for(let i=0;i<=72;i++){const p=fn(i/72*TAU);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.stroke();c.setLineDash([])};
+ // incoming light: a broad wave, far wider than the atom, washing over all of it
+ if(S.wp>=0){const R=250*sc,wc=a.wave||PAL.ac,dx=Math.cos(.6),dy=Math.sin(.6),pc=lerp(-1.9*R,1.4*R,S.wp/1.25),lam=Math.max(14,a.lam*2.6*sc),wid=R*.75,hit=Math.exp(-((pc/(R*.8))**2));
+  const g=c.createRadialGradient(cx,cy,0,cx,cy,R*1.1);g.addColorStop(0,hexA(wc,.26*hit));g.addColorStop(1,hexA(wc,0));c.fillStyle=g;c.beginPath();c.arc(cx,cy,R*1.1,0,TAU);c.fill();
+  c.lineCap='round';const n=Math.ceil(wid*2.2/lam);
+  for(let i=-n;i<=n;i++){const o=i*lam,al=.3*Math.exp(-((o/wid)**2));if(al<.01)continue;const px=cx+dx*(pc+o),py=cy+dy*(pc+o),L=R*1.5;for(const [lw,k] of [[.56,.4],[.3,.55],[.12,.6]]){c.lineWidth=lam*lw;c.strokeStyle=hexA(wc,al*k);c.beginPath();c.moveTo(px-dy*L,py+dx*L);c.quadraticCurveTo(px+dx*lam*.25,py+dy*lam*.25,px+dy*L,py-dx*L);c.stroke()}}}
  const items=[];
  // core electrons
  if(S.core){for(const r of m.rings){const fn=ring(r.u,r.v,r.r,0);path(fn,hexA(PAL.e,.22),1);for(let i=0;i<r.n;i++){const p=fn(r.ph+i/r.n*TAU+T*r.w);items.push({z:p[2],d:()=>ball(c,p[0],p[1],Math.max(2,3.6*sc*(1+p[2]/900)),PAL.e)})}}}
@@ -514,10 +519,7 @@ function drawAtom(T,dt){
  if(a.spin)arrow(c,cx,cy,(a.kind==='nuke'?s*.9:0)+Math.sin(T*3)*.04,(m.Rn+26)*sc,PAL.ink,3.2);
  // flash ring when the state changes
  if(S.flash>0){const t=1-S.flash,q=cp0||[cx,cy];c.beginPath();c.arc(q[0],q[1],eR+t*60*sc*2,0,TAU);c.strokeStyle=hexA(clockCol,.8*S.flash);c.lineWidth=3;c.stroke();S.flash-=dt*1.6}
- // incoming light
- if(S.wp>=0){const tg=cp0||[cx,cy],R=250*sc,x1=cx-R*1.02,y1=cy-R*.98,wc=a.wave||PAL.ac,e=lerp(-.25,1.05,S.wp);
-  c.lineWidth=2.4;c.lineCap='round';wave(c,x1,y1,tg[0],tg[1],wc,a.lam*Math.max(.7,sc*1.6),9,T*9,f=>Math.exp(-(((f-e)/.24)**2)));
-  c.font='500 12px "IBM Plex Sans",sans-serif';c.fillStyle=PAL.dim;c.textAlign='left';if(!small)c.fillText(a.light+(a.uv?' (drawn violet)':''),x1+4,y1-10)}
+ if(S.wp>=0&&!small){c.font='500 12px "IBM Plex Sans",sans-serif';c.fillStyle=PAL.dim;c.textAlign='left';c.fillText(a.light+(a.uv?' (drawn violet)':''),cx-250*sc,cy-250*sc*.98-10)}
  // labels
  const lab=(txt,ax,ay,tx,ty,al)=>{c.font='500 12.5px "IBM Plex Sans",sans-serif';const tw=c.measureText(txt).width+14,bx=clamp(al==='r'?ax-tw:ax,8,w-tw-8);c.beginPath();c.moveTo(tx<bx+tw/2?bx:bx+tw,ay);c.lineTo(tx,ty);c.strokeStyle=hexA(PAL.ink,.55);c.lineWidth=1;c.stroke();c.beginPath();c.arc(tx,ty,2.5,0,TAU);c.fillStyle=PAL.ink;c.fill();
   c.beginPath();c.roundRect(bx,ay-11,tw,22,6);c.fillStyle=hexA(PAL.pn,.92);c.fill();c.strokeStyle=PAL.ln;c.stroke();c.fillStyle=PAL.ink;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,bx+7,ay+.5);c.textBaseline='alphabetic'};
@@ -723,7 +725,7 @@ function renderAtom(){
  <table class="kv"><tbody><tr><th>Protons</th><td class="mono">${a.Z}</td></tr><tr><th>Neutrons</th><td class="mono">${a.N}</td></tr><tr><th>Electrons</th><td class="mono">${e}${a.ion?' (one removed)':''}</td></tr><tr><th>Ticks per second</th><td class="mono">${words(a.fn)}</td></tr><tr><th>Kind of light</th><td>${a.light}</td></tr></tbody></table>
  <h3>What one tick is</h3><p>${kindTxt}</p>
  <h3>Why clockmakers like it</h3><ul class="plain">${a.why.map(x=>`<li>${x}</li>`).join('')}</ul>
- <div class="flag info"><b>What you're looking at</b>${a.kind==='nuke'?'The clump in the middle is the nucleus. The electrons around it are only spectators here: the clock jump happens inside the nucleus.':'The clump in the middle is the nucleus. The small electrons are the inner ones: they come in pairs that cancel each other out. The big bright one is the clock electron, and its arrow is its "spin", which makes it a tiny magnet.'} Press <b style="display:inline;font-size:inherit">Flip it</b> to send in ${a.light.toLowerCase()} and watch the clock jump.</div>
+ <div class="flag info"><b>What you're looking at</b>${a.kind==='nuke'?'The clump in the middle is the nucleus. The electrons around it are only spectators here: the clock jump happens inside the nucleus.':'The clump in the middle is the nucleus. The small electrons are the inner ones: they come in pairs that cancel each other out. The big bright one is the clock electron, and its arrow is its "spin", which makes it a tiny magnet.'} Press <b style="display:inline;font-size:inherit">Flip it</b> to send in ${a.light.toLowerCase()} and watch the clock jump. The wave is far wider than the atom, so it washes over the whole thing. ${a.kind==='nuke'?'Only the nucleus is tuned to respond to it.':'Every electron feels it, but only the clock electron is tuned to respond.'}</div>
  <div class="flag"><b>Cartoon vs. reality</b>Real electrons are not balls on tracks. Each is a fuzzy cloud, and its position is never that definite. The scale is off too: if the nucleus were really as big as drawn here, the outer electron would be about a kilometer away.</div>`;
  $('#lgWi').style.background=a.wave||'var(--ac)';$('#lgWt').textContent=a.light+(a.uv?' (really invisible)':'');
  $('#core').style.display=model(a).coreN?'':'none';
