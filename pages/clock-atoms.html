@@ -552,7 +552,7 @@ function drawAtom(T,dt){
   const st=drawAtom.hud[0]||{y:0,h:0},ctl=drawAtom.hud[drawAtom.hud.length-1]||{y:h},top=st.y+st.h+14,bot=ctl.y-14;
   const lab=(txt,tx,ty,side,vert)=>{c.font='500 12.5px "IBM Plex Sans",sans-serif';const tw=c.measureText(txt).width+14,xr=w-tw-10,xl=10,ys=vert==='t'?[23,top,top+27,top+54,top+81,top+108,top+135,top+162,top+189]:[bot,bot-27,bot-54,bot-81],xs=side==='r'?[xr,xl]:[xl,xr];
    const r=spot(tw,xs.flatMap(x=>ys.map(y=>[x,y])));if(!r)return;const ay=r.y+11;
-   if(tx!=null){c.beginPath();c.moveTo(tx<r.x+tw/2?r.x:r.x+tw,ay);c.lineTo(tx,ty);c.strokeStyle=hexA(PAL.ink,.55);c.lineWidth=1;c.stroke();c.beginPath();c.arc(tx,ty,2.5,0,TAU);c.fillStyle=PAL.ink;c.fill()}
+   if(tx!=null){c.beginPath();c.moveTo(clamp(tx,r.x+8,r.x+tw-8),ty>ay?r.y+22:r.y);c.lineTo(tx,ty);c.strokeStyle=hexA(PAL.ink,.55);c.lineWidth=1;c.stroke();c.beginPath();c.arc(tx,ty,2.5,0,TAU);c.fillStyle=PAL.ink;c.fill()}
    c.beginPath();c.roundRect(r.x,r.y,tw,22,6);c.fillStyle=hexA(PAL.pn,.92);c.fill();c.strokeStyle=PAL.ln;c.lineWidth=1;c.stroke();c.fillStyle=tx==null?PAL.dim:PAL.ink;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,r.x+7,ay+.5);c.textBaseline='alphabetic'};
   if(cp0)lab(a.kind==='deep'?'Clock electron (from an inner shell)':'Clock electron',cp0[0],cp0[1],'r','t');
   else lab('The nucleus is the clock',cx+m.Rn*sc*.5,cy-m.Rn*sc*.5,'r','t');
